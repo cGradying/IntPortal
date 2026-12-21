@@ -35,6 +35,8 @@ export interface GhRelease {
 }
 
 export const REPO = "cGradying/IntPortal";
+/** The site's own address. Link previews need full image URLs, so og:image uses it. */
+export const SITE_URL = "https://intportal.app";
 export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=12`;

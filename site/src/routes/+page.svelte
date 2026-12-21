@@ -10,7 +10,7 @@
   import { GROUP_ICON } from "$lib/groupIcon";
   import { device } from "$lib/device";
   import { firstFor, PLATFORMS } from "$lib/platforms";
-  import { REPO_URL } from "$lib/releases";
+  import { REPO_URL, SITE_URL } from "$lib/releases";
 
   let { data } = $props();
   const campuses = Object.keys(HAND_DRAWN);
@@ -101,7 +101,7 @@
   <meta name="description" content="An unofficial student app. Your schedule, grades and deadlines from your school's portal, on your phone. PUP's SIS and eMabini today, more schools coming. Works offline. Stays on your phone. Free for Android, iPhone, computers and the browser." />
   <meta property="og:title" content="IntPortal: your school portal, on your phone" />
   <meta property="og:description" content="Free, unofficial student app. Your schedule, grades and deadlines from PUP SIS and eMabini, on your phone. Works offline." />
-  <meta property="og:image" content="/og.png" />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 

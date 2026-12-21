@@ -3,7 +3,7 @@
   import Lar from "$app_lib/lar/Lar.svelte";
   import NextStep from "$lib/NextStep.svelte";
   import PixelPortal from "$lib/PixelPortal.svelte";
-  import { REPO_URL } from "$lib/releases";
+  import { REPO_URL, SITE_URL } from "$lib/releases";
 
   const PROFILE = "https://github.com/cGradying";
   const roles = ["AI Researcher and Enthusiast", "Aspiring AI Data Engineer", "Data Analyst", "Software and Game Engineer", "Fullstack Developer"];
@@ -20,7 +20,7 @@
   <title>About · IntPortal</title>
   <meta name="description" content="IntPortal is made by one student at the Polytechnic University of the Philippines: cGradying." />
   <meta property="og:title" content="About · IntPortal" />
-  <meta property="og:image" content="/og.png" />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
 <div class="wrap">

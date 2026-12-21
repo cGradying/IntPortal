@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://intportal.pages.dev"><b>Website</b></a> ·
-  <a href="https://intportal.pages.dev/download">Download</a> ·
+  <a href="https://intportal.app"><b>Website</b></a> ·
+  <a href="https://intportal.app/download">Download</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/cGradying/IntPortal/issues">Report a problem</a>
 </p>
@@ -59,7 +59,7 @@ Every feature is listed in [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Install
 
-The [website](https://intportal.pages.dev/download) picks the right file for your device. Every file is also on the [latest release](https://github.com/cGradying/IntPortal/releases/latest).
+The [website](https://intportal.app/download) picks the right file for your device. Every file is also on the [latest release](https://github.com/cGradying/IntPortal/releases/latest).
 
 | Device | File | Notes |
 |---|---|---|
@@ -100,7 +100,7 @@ flowchart TD
 | `src-tauri/` | Commands, keychain, store opening, and the iOS and Android projects |
 | `src/` | The app's screens |
 | `plugins/` | Native code for the widget and Live Activity, calendar, camera and model downloads |
-| `site/` | The website at [intportal.pages.dev](https://intportal.pages.dev) |
+| `site/` | The website at [intportal.app](https://intportal.app) |
 | `reel/` | The intro video, rendered from code |
 
 How the pieces fit and what must stay true is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

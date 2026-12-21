@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 // altstore.io and sidestore.io are link targets in the iPhone steps (060 C2), never loads.
-const ALLOW = new Set(["github.com", "api.github.com", "www.w3.org", "svelte.dev", "altstore.io", "sidestore.io"]);
+// intportal.app is the site itself, named in full for link previews.
+const ALLOW = new Set(["intportal.app", "github.com", "api.github.com", "www.w3.org", "svelte.dev", "altstore.io", "sidestore.io"]);
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : files.push(join(d, f))));
 walk(fileURLToPath(new URL("../build", import.meta.url)));
@@ -17,6 +18,11 @@ for (const f of files.filter((f) => /\.(html|js|css|json)$/.test(f) && !/[\\/]bu
   for (const m of readFileSync(f, "utf8").matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)) {
     if (!ALLOW.has(m[1].toLowerCase())) bad.set(m[1], f);
   }
+}
+// Messenger and Facebook skip a preview image without a full address, or one that isn't there.
+for (const f of files.filter((f) => f.endsWith(".html") && !/[\\/]build[\\/](app[\\/]|404\.html$)/.test(f))) {
+  const img = readFileSync(f, "utf8").match(/property="og:image" content="https:\/\/intportal\.app(\/[^"]+)"/)?.[1];
+  if (!img || !files.some((x) => x.replaceAll("\\", "/").endsWith(`/build${img}`))) bad.set("og:image without a full address or a file", f);
 }
 // 057 C1: Three.js only in the hero's chunk, reached by a dynamic import(): no page's HTML preloads
 // it and no other script imports it statically, so no other page loads it.
