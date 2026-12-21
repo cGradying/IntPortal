@@ -49,7 +49,7 @@
 </script>
 
 <svelte:head>
-  <title>Every feature · IntPortal</title>
+  <title>Every feature: schedule, grades, deadlines, study · IntPortal</title>
   <meta name="description" content="Everything IntPortal does, from signing in to your school's portal to the study game, reminders and the desktop app. Each feature with its own page." />
   <meta property="og:title" content="Every feature · IntPortal" />
   <meta property="og:image" content="{SITE_URL}/og.png" />

@@ -94,15 +94,32 @@
   const shipped = $derived(
     data.release?.date ? new Date(data.release.date).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" }) : null,
   );
+  // What the site and the app are, for search engines (schema.org).
+  const about = JSON.stringify([
+    { "@context": "https://schema.org", "@type": "WebSite", name: "IntPortal", url: `${SITE_URL}/` },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "IntPortal",
+      url: `${SITE_URL}/`,
+      image: `${SITE_URL}/og.png`,
+      description: "Unofficial student app that keeps your schedule, grades and deadlines from PUP SIS and eMabini on your phone.",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Android, iOS, macOS, Windows, Linux",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "PHP" },
+    },
+  ]);
 </script>
 
 <svelte:head>
-  <title>IntPortal: your schedule, grades and deadlines, on your phone</title>
-  <meta name="description" content="An unofficial student app. Your schedule, grades and deadlines from your school's portal, on your phone. PUP's SIS and eMabini today, more schools coming. Works offline. Stays on your phone. Free for Android, iPhone, computers and the browser." />
+  <title>IntPortal: PUP SIS and eMabini on your phone (unofficial)</title>
+  <meta name="description" content="Free, unofficial student app. Your schedule, grades and deadlines from PUP SIS and eMabini, on your phone. Works offline. For Android, iPhone and computers." />
   <meta property="og:title" content="IntPortal: your school portal, on your phone" />
   <meta property="og:description" content="Free, unofficial student app. Your schedule, grades and deadlines from PUP SIS and eMabini, on your phone. Works offline." />
   <meta property="og:image" content="{SITE_URL}/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <!-- eslint-disable-next-line svelte/no-at-html-tags: our own constant text -->
+  {@html `<script type="application/ld+json">${about}<\/script>`}
 </svelte:head>
 
 <Hero>

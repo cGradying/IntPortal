@@ -9,3 +9,6 @@
 
 /service-worker.js
   Cache-Control: no-cache
+
+/app/*
+  X-Robots-Tag: noindex

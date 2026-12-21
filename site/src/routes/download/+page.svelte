@@ -6,8 +6,8 @@
 </script>
 
 <svelte:head>
-  <title>Download IntPortal</title>
-  <meta name="description" content="IntPortal for Android, iPhone, Mac, Windows, Linux and the browser, with install help for each." />
+  <title>Download IntPortal for Android, iPhone, Mac, Windows and Linux</title>
+  <meta name="description" content="IntPortal for Android, iPhone, Mac, Windows and Linux: free downloads, with install help for each." />
   <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
