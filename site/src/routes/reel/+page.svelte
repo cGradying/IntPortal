@@ -2,6 +2,7 @@
   // The reel (spec 054). Its files land in static/reel/ when it is rendered;
   // until then the page says so instead of showing a broken player.
   import { onMount } from "svelte";
+  import { SITE_URL } from "$lib/releases";
   const files = import.meta.glob("/static/reel/*", { query: "?url", import: "default" });
   const has = (name: string) => Object.keys(files).includes(`/static/reel/${name}`);
   const ready = has("intportal-16x9.mp4") && has("intportal-9x16.mp4");
@@ -12,6 +13,7 @@
 <svelte:head>
   <title>The reel · IntPortal</title>
   <meta name="description" content="IntPortal in under a minute: the portal, LAR, your day, and where to get it." />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
 <section class="wrap">

@@ -3,6 +3,7 @@
   import type { Lane, RoadItem } from "$lib/content/types";
   import PixelIcon from "$app_lib/PixelIcon.svelte";
   import NextStep from "$lib/NextStep.svelte";
+  import { SITE_URL } from "$lib/releases";
 
   let { data } = $props();
   const lane = (l: Lane) => data.items.filter((i: RoadItem) => i.lane === l);
@@ -21,7 +22,7 @@
   <title>Roadmap · IntPortal</title>
   <meta name="description" content="What's shipped in IntPortal, what's being built, what's next and what comes later, straight from the specs and issues it's built from." />
   <meta property="og:title" content="Roadmap · IntPortal" />
-  <meta property="og:image" content="/og.png" />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
 <div class="wrap">

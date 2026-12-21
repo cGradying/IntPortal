@@ -5,7 +5,7 @@
   import Share from "$lib/Share.svelte";
   import { FAQ, FIXES } from "$lib/content/help";
   import { PLATFORMS } from "$lib/platforms";
-  import { REPO_URL } from "$lib/releases";
+  import { REPO_URL, SITE_URL } from "$lib/releases";
 
   // 058 C5: /help#q-… opens that answer, on load and when search or a link
   // changes the hash on this page.
@@ -28,7 +28,7 @@
   <title>Help · IntPortal</title>
   <meta name="description" content="Installing IntPortal on Android, iPhone, Mac, Windows and Linux, answers to common questions, and fixes for when something's wrong." />
   <meta property="og:title" content="Help · IntPortal" />
-  <meta property="og:image" content="/og.png" />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
 <div class="wrap">

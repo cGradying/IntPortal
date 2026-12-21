@@ -6,7 +6,7 @@
   import Share from "$lib/Share.svelte";
   import { releaseId } from "$lib/content/changelog";
   import { GROUP_ICON } from "$lib/groupIcon";
-  import { REPO_URL } from "$lib/releases";
+  import { REPO_URL, SITE_URL } from "$lib/releases";
 
   let { data } = $props();
   const f = $derived(data.feature);
@@ -17,7 +17,7 @@
   <meta name="description" content="{f.line} {f.body[0] ?? ''}" />
   <meta property="og:title" content="{f.name} · IntPortal" />
   <meta property="og:description" content={f.line} />
-  <meta property="og:image" content={f.media && !f.media.video ? f.media.src : "/og.png"} />
+  <meta property="og:image" content="{SITE_URL}{f.media && !f.media.video ? f.media.src : '/og.png'}" />
 </svelte:head>
 
 <article class="wrap page-head">

@@ -6,6 +6,7 @@
   import { notes } from "$lib/notes";
   import NextStep from "$lib/NextStep.svelte";
   import Share from "$lib/Share.svelte";
+  import { SITE_URL } from "$lib/releases";
 
   let { data } = $props();
   const md = notes;
@@ -28,7 +29,7 @@
   <title>What's new · IntPortal</title>
   <meta name="description" content="Every IntPortal release, newest first: what changed for students, and what's still missing." />
   <meta property="og:title" content="What's new · IntPortal" />
-  <meta property="og:image" content="/og.png" />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
 <div class="wrap">

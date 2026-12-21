@@ -1,5 +1,6 @@
 <script lang="ts">
   import NextStep from "$lib/NextStep.svelte";
+  import { SITE_URL } from "$lib/releases";
   let { data } = $props();
   // 060 C14: PRIVACY.md's title and first paragraph become the shared page head.
   const cut = $derived(data.html.indexOf("</p>") + 4);
@@ -10,6 +11,7 @@
 <svelte:head>
   <title>Privacy · IntPortal</title>
   <meta name="description" content="What IntPortal does with your data: it stays on your phone, and your login only goes to your school. No account, no server, no analytics." />
+  <meta property="og:image" content="{SITE_URL}/og.png" />
 </svelte:head>
 
 <article class="wrap">
