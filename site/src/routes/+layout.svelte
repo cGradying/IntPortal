@@ -3,7 +3,8 @@
   import "../site.css";
   import Nav from "$lib/Nav.svelte";
   import Footer from "$lib/Footer.svelte";
-  import { REPO_URL } from "$lib/releases";
+  import { REPO_URL, SITE_URL } from "$lib/releases";
+  import { page } from "$app/state";
   import { afterNavigate, beforeNavigate, onNavigate } from "$app/navigation";
   // 060 C22: the two Latin body fonts, fetched with the page instead of after its CSS.
   import montserrat from "@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url";
@@ -42,6 +43,13 @@
 </script>
 
 <svelte:head>
+  <!-- One address per page for search engines, since intportal.pages.dev serves the same site. -->
+  {#if !page.error}
+    <link rel="canonical" href="{SITE_URL}{page.url.pathname}" />
+    <meta property="og:url" content="{SITE_URL}{page.url.pathname}" />
+    <meta property="og:site_name" content="IntPortal" />
+    <meta property="og:type" content="website" />
+  {/if}
   <link rel="preload" href={montserrat} as="font" type="font/woff2" crossorigin="anonymous" />
   <link rel="preload" href={sourceSans} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>

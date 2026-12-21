@@ -25,7 +25,7 @@
 <svelte:window onbeforeprint={printAll} onhashchange={reveal} />
 
 <svelte:head>
-  <title>Help · IntPortal</title>
+  <title>Help: install, common questions and fixes · IntPortal</title>
   <meta name="description" content="Installing IntPortal on Android, iPhone, Mac, Windows and Linux, answers to common questions, and fixes for when something's wrong." />
   <meta property="og:title" content="Help · IntPortal" />
   <meta property="og:image" content="{SITE_URL}/og.png" />

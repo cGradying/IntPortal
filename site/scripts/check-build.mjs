@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 // altstore.io and sidestore.io are link targets in the iPhone steps (060 C2), never loads.
-// intportal.app is the site itself, named in full for link previews.
-const ALLOW = new Set(["intportal.app", "github.com", "api.github.com", "www.w3.org", "svelte.dev", "altstore.io", "sidestore.io"]);
+// intportal.app is the site itself, named in full for link previews; schema.org is a name, never a load.
+const ALLOW = new Set(["intportal.app", "schema.org", "github.com", "api.github.com", "www.w3.org", "svelte.dev", "altstore.io", "sidestore.io"]);
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : files.push(join(d, f))));
 walk(fileURLToPath(new URL("../build", import.meta.url)));
@@ -24,6 +24,15 @@ for (const f of files.filter((f) => f.endsWith(".html") && !/[\\/]build[\\/](app
   const img = readFileSync(f, "utf8").match(/property="og:image" content="https:\/\/intportal\.app(\/[^"]+)"/)?.[1];
   if (!img || !files.some((x) => x.replaceAll("\\", "/").endsWith(`/build${img}`))) bad.set("og:image without a full address or a file", f);
 }
+// Search engines: each page names its own address, and the sitemap lists exactly the pages built.
+const listed = new Set([...readFileSync(new URL("../build/sitemap.xml", import.meta.url), "utf8").matchAll(/<loc>([^<]+)</g)].map((m) => m[1]));
+for (const f of files.filter((f) => f.endsWith(".html") && !/[\\/]build[\\/](app[\\/]|404\.html$)/.test(f))) {
+  const url = readFileSync(f, "utf8").match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const own = "https://intportal.app" + f.replaceAll("\\", "/").split("/build").pop().replace(/(index)?\.html$/, "");
+  if (url !== own) bad.set(`canonical is ${url}, not ${own},`, f);
+  if (!listed.delete(own)) bad.set(`${own} missing from sitemap.xml`, f);
+}
+for (const url of listed) bad.set(`sitemap.xml lists ${url}, which isn't a page`, "build/");
 // 057 C1: Three.js only in the hero's chunk, reached by a dynamic import(): no page's HTML preloads
 // it and no other script imports it statically, so no other page loads it.
 const chunks = files.filter((f) => /[\\/]_app[\\/]immutable[\\/].*\.js$/.test(f));
