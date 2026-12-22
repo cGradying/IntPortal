@@ -199,7 +199,7 @@ impl Backup {
             study_events: store.study_events()?,
             study_bests: Some(store.bests()?),
             habit: Some(habit),
-            exam_runs: Some(store.exam_runs()?),
+            exam_runs: store.kept("exam_runs"),
             themes,
             photos: store.backup_photos()?,
         })
@@ -282,7 +282,7 @@ mod tests {
     }
 
     fn exam_run() -> ExamRun {
-        ExamRun { deadline: "own:own1".into(), date: Date::new(2026, 12, 9), decks: vec!["d".into()], after: None }
+        ExamRun { deadline: "own:own1".into(), date: Date::new(2026, 12, 9), decks: vec!["d".into()], asked: None, after: None }
     }
 
     fn file(s: &Store) -> String {
@@ -333,6 +333,15 @@ mod tests {
         assert_eq!((streak(&days, &Habit::default(), Date::new(2026, 12, 4)).days, days.len()), (60, 60), "and the phone's own days are replaced");
         assert!(s.study_events().unwrap().is_empty());
         assert_eq!((s.bests().unwrap()["d"], s.habit().unwrap().goal, s.exam_runs().unwrap().len()), (140, 30, 1), "a file that says nothing about them leaves the phone's alone");
+    }
+
+    #[test]
+    fn a_file_from_before_the_first_exam_run_leaves_the_phones_alone() {
+        let s = Store::in_memory().unwrap();
+        let early = Backup::parse(&file(&s)).unwrap();
+        s.save_exam_runs(&[exam_run()]).unwrap();
+        s.restore(&early).unwrap();
+        assert_eq!(s.exam_runs().unwrap(), [exam_run()]);
     }
 
     #[test]

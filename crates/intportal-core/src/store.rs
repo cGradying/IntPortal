@@ -782,6 +782,12 @@ impl Store {
         self.put("habit", h)
     }
 
+    /// What is kept under `key`, for a backup: nothing when there is none or it can't be read. A file that says
+    /// nothing leaves the phone's alone on restore, and one bad row never stops a backup.
+    pub(crate) fn kept<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
+        self.get(key).ok().flatten()
+    }
+
     /// The exam runs (067), as saved. `exam_run::current` gives them the date their exam has now.
     pub fn exam_runs(&self) -> Result<Vec<ExamRun>, StoreError> {
         self.get_or_default("exam_runs")
