@@ -5,11 +5,13 @@
 
 pub mod backup;
 pub mod calendar;
+pub mod card;
 pub mod campus;
 pub mod coach;
 pub mod deadline;
 pub mod deck_file;
 pub mod demo;
+pub mod exam_run;
 pub mod grades;
 pub mod mabini;
 pub mod model;
@@ -17,6 +19,7 @@ pub mod notes;
 pub mod own_class;
 pub mod nudge;
 pub mod portal;
+pub mod quests;
 pub mod scan;
 pub mod schedule;
 pub mod schools;

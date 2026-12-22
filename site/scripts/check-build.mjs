@@ -27,7 +27,9 @@ for (const f of files.filter((f) => f.endsWith(".html") && !/[\\/]build[\\/](app
 // Search engines: each page names its own address, and the sitemap lists exactly the pages built.
 const listed = new Set([...readFileSync(new URL("../build/sitemap.xml", import.meta.url), "utf8").matchAll(/<loc>([^<]+)</g)].map((m) => m[1]));
 for (const f of files.filter((f) => f.endsWith(".html") && !/[\\/]build[\\/](app[\\/]|404\.html$)/.test(f))) {
-  const url = readFileSync(f, "utf8").match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const html = readFileSync(f, "utf8");
+  if (html.includes('<meta name="robots" content="noindex"')) continue; // not for search engines, so not listed
+  const url = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   const own = "https://intportal.app" + f.replaceAll("\\", "/").split("/build").pop().replace(/(index)?\.html$/, "");
   if (url !== own) bad.set(`canonical is ${url}, not ${own},`, f);
   if (!listed.delete(own)) bad.set(`${own} missing from sitemap.xml`, f);

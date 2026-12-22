@@ -56,8 +56,15 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
 ### C. Quests
 
-- **C11. Three a day.** Picked by rule from what is true that morning: one about cards, one about school (tick a deadline, plan tomorrow, add a note to a class), and one harder. No quest is offered that the student can't finish that day.
-- **C12. They work offline and expire quietly.** At midnight three new ones replace them. An unfinished quest leaves no mark.
+- **C11. Three a day.** Picked by rule from what is true that morning: one about cards, one about school (tick a deadline, plan tomorrow, add a note to a class), and one harder. No quest is offered that the student can't finish that day. What was already done that day counts.
+
+  | Slot | Quests, taking turns by day | When none fits |
+  |---|---|---|
+  | Cards | answer half the goal; answer the cards due, when that is the goal or less | add 5 cards |
+  | School | finish a deadline that is overdue or due by tomorrow, but an exam or quiz in class only from its own day; write a note for tomorrow; add to the note of one of today's classes | write something in any note |
+  | Harder | with as many cards as the goal: one and a half times the goal right, study 5 minutes (10 with a goal over 10), or meet the goal; answer the cards due, when that is over the goal and 60 or less | make today a study day |
+
+- **C12. They work offline and expire quietly.** At midnight three new ones replace them. An unfinished quest leaves no mark. A quest pays once, and a day never pays for more than three, whatever the phone's clock does. "The cards due" are the ones due when the quest was picked. More can fall due later without undoing it.
 
 ### D. Where it shows
 
@@ -70,7 +77,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 ### E. Race your ghost
 
 - **C18. Your best run is kept.** A finished Quiz run keeps its cards, the face each one was dealt with, the choices, the answers and the times.
-- **C19. The ghost runs beside you.** Quiz offers "Race your best". It deals the same cards in the same order, and a second bar shows where the best run was at this moment. Winning replaces the ghost.
+- **C19. The ghost runs beside you.** Quiz offers "Race your best". It deals the same cards in the same order, and a second bar shows where the best run was at this moment. Winning replaces the ghost. One clock decides it: the time each card was in front, plus 10 seconds for a miss, so guessing fast doesn't win. Dealing and results take no time off it. Cards that aren't due are answered as practice.
 - **C20. Changed decks.** A ghost whose cards were edited or removed is retired, and Quiz says so.
 
 ### F. Something to show
@@ -94,6 +101,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 - Study day done: "That's today."
 - Rest day used: "Yesterday was a rest day. {n} left."
 - Win it back: "Your {n}-day streak ended. {2 × goal} cards today brings it back."
+- Quests: "Answer 5 cards", "Answer the 7 cards due", "Add 5 cards", "Finish {deadline}", "Write a note for tomorrow", "Add to your {subject} note", "Write something in your notes", "Meet your goal of 10 cards", "Get 15 right", "Study for 5 minutes", "Make today a study day"
 - Ceiling: "That's all the XP for today. The cards still count."
 - Reminder: "{goal} cards for today? About {n} min."
 - Ghost: "Race your best", "Ahead by {n} s", "Behind by {n} s", "New best run". Retired: "This deck changed, so the old run is gone."
@@ -105,7 +113,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 - `store.rs`: tables `study_events` and `study_days`, both added to `wipe`, `restore` and the backup. The answers of the last 90 days that have any are kept; older ones go and their day's total stays. A row that can't be read is skipped. The `id` is 16 random bytes and an insert with a known id does nothing.
 - The update marks the old `Stats.streak` days up to `last_day` as studied, whatever their count was, so no streak is lost. A backup made before this spec is read the same way.
 - Deck file: `.ipdeck`, JSON, size and card count checked before it's read.
-- `crates/intportal-core/src/quests.rs` (new, pure): `pick(&Facts, day) -> [Quest; 3]`, `done(&Quest, &Facts)`.
+- `crates/intportal-core/src/quests.rs` (pure): `Board { day, quests: [Quest; 3], done }` with `pick(&Facts)` and `check(&Facts)`, `Quest::done(&Facts)` and `Quest::line()`. `Store::quests(&Facts)` keeps today's board and pays. A screen calls it after every answer, tick and saved note, or a quest finished just before midnight goes unpaid. Backups carry what was paid, in the day's total, not the board.
 - `src/lib/study/ghost.ts` (new, pure). It replays the saved deal; it doesn't deal again.
 
 ## Errors
