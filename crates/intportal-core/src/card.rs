@@ -47,7 +47,8 @@ pub enum Get {
     Mark(Mark),
 }
 
-/// Days of the year an item can be got on, as (month, day), both included. It may run past the new year.
+/// Days of the year an item can be got on, as (month, day), both included. It may run past the new year, and
+/// neither end is February 29.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Season {
     pub from: (u8, u8),
@@ -138,8 +139,7 @@ fn term(day: Date) -> (i32, bool) {
 /// A streak mark pays on the day the streak gets there, once a term. A streak carried into a new term pays
 /// again once that many of its days are in the term, so keeping one is never worth less than starting over.
 pub fn earned(f: &Facts) -> u32 {
-    // A day with answers and no XP is from before the log: there, any first answer pays.
-    let past = f.days.values().filter(|t| t.xp == 0).fold(0u64, |n, t| n + u64::from(t.answers));
+    let past: u64 = f.days.values().map(|t| u64::from(t.old)).sum();
     let mut fame = total_xp(f.days) / XP_PER_FAME + (past * PAST_XP / XP_PER_FAME).min(PAST_MOST);
     let mut paid = BTreeSet::new();
     let (mut now, mut in_term) = (None, 0);
@@ -172,14 +172,16 @@ impl Facts<'_> {
     }
 }
 
-/// Text for a card other people see: one line, nothing invisible, and never a student number (C4).
+/// Text for a card other people see: one line, nothing invisible, and never a student number (C4). The nine
+/// digits are enough to know one by, so any nine written like that are refused.
 fn line(text: &str, most: usize) -> Result<String, String> {
-    static NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\d{4}\W*\d{5}\W*[a-z]{2}\W*\d").unwrap());
-    let hidden = |c: char| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}');
+    static NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d{4}[\W_]*\d{5}").unwrap());
+    // Characters that show as nothing or as a blank, or turn the text around.
+    let hidden = |c: char| c.is_control() || matches!(c, '\u{ad}' | '\u{115f}' | '\u{1160}' | '\u{2800}' | '\u{3164}' | '\u{ffa0}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}');
     let text: String = text.chars().map(|c| if c.is_whitespace() { ' ' } else { c }).filter(|c| !hidden(*c)).collect();
     let text = text.split(' ').filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ");
     if NUMBER.is_match(&text) {
-        return Err("Leave your student number off the card. Other people see it.".into());
+        return Err("Leave your student number off the card, and other long numbers. Other people see it.".into());
     }
     Ok(text.chars().take(most).collect::<String>().trim_end().to_string())
 }
@@ -189,8 +191,14 @@ impl Card {
     pub fn write(&mut self, nick: &str, campus: &str, program: &str, year: &str, now: i64) -> Result<(), String> {
         let some = |text: &str| line(text, LINE).map(|t| (!t.is_empty()).then_some(t));
         let (nick, campus, program, year) = (line(nick, NICK)?, some(campus)?, some(program)?, some(year)?);
-        *self = Card { nick, campus, program, year, edited: now, ..std::mem::take(self) };
+        *self = Card { nick, campus, program, year, ..std::mem::take(self) };
+        self.touch(now);
         Ok(())
+    }
+
+    /// The last change wins on two phones, so a later one is always later, even after a clock that was fast.
+    fn touch(&mut self, now: i64) {
+        self.edited = now.max(self.edited.saturating_add(1));
     }
 
     fn owns(&self, item: &str) -> bool {
@@ -234,22 +242,30 @@ impl Card {
             return;
         }
         self.wearing.retain(|id| id != item.id);
-        let same: Vec<String> = self.worn(items).iter().filter(|i| i.kind == item.kind).map(|i| i.id.to_string()).collect();
-        let room = if item.kind == Kind::Sticker { STICKERS } else { 1 };
-        let off = &same[..(same.len() + 1).saturating_sub(room)];
-        self.wearing.retain(|id| !off.contains(id));
         self.wearing.push(item.id.into());
-        self.edited = now;
+        let on: Vec<&str> = self.worn(items).iter().map(|i| i.id).collect();
+        // One this version doesn't have stays, for the version that does.
+        self.wearing.retain(|id| on.contains(&id.as_str()) || !items.iter().any(|i| i.id == id));
+        self.touch(now);
     }
 
     pub fn take_off(&mut self, item: &str, now: i64) {
         self.wearing.retain(|id| id != item);
-        self.edited = now;
+        self.touch(now);
     }
 
-    /// What the card shows: worn items that are owned and that this app has.
+    /// What the card shows: worn items that are owned and that this app has, the last ones put on, one of each
+    /// kind and five stickers.
     pub fn worn<'a>(&self, items: &'a [Item]) -> Vec<&'a Item> {
-        self.wearing.iter().filter(|id| self.owns(id)).filter_map(|id| items.iter().find(|i| i.id == *id)).collect()
+        let mut out: Vec<&Item> = vec![];
+        for item in self.wearing.iter().rev().filter(|id| self.owns(id)).filter_map(|id| items.iter().find(|i| i.id == *id)) {
+            let room = if item.kind == Kind::Sticker { STICKERS } else { 1 };
+            if out.iter().filter(|i| i.kind == item.kind).count() < room && !out.contains(&item) {
+                out.push(item);
+            }
+        }
+        out.reverse();
+        out
     }
 }
 
@@ -340,6 +356,7 @@ mod tests {
         assert_eq!(at(2027, 3, 2), 240 + 7);
         // Six days before the term, so it reaches seven on the first day of it.
         let late = run(on(2027, 1, 26), 14, 1);
+        assert_eq!(fame(&late.range(..=on(2027, 2, 1)).map(|(d, t)| (*d, t.clone())).collect(), on(2027, 2, 1)), 20, "paid that day");
         assert_eq!(fame(&late, on(2027, 2, 8)), 21, "reaching it pays, and seven days later it doesn't again");
     }
 
@@ -348,6 +365,10 @@ mod tests {
         let old = Stats { streak: 40, last_day: Some(on(2026, 12, 20)), reviews_today: 10, total_reviews: 900, days: vec![(on(2026, 12, 19), 20), (on(2026, 12, 20), 10)] };
         let mut days = from_stats(&old);
         assert_eq!(fame(&days, on(2026, 12, 20)), 540 + 120, "900 reviews, and marks at 7 and 30 days");
+        let same_day = days.get_mut(&on(2026, 12, 20)).unwrap();
+        (same_day.answers, same_day.xp) = (11, 10);
+        assert_eq!(fame(&days, on(2026, 12, 20)), 541 + 120, "studying again on the day of the update adds to it");
+        (days.get_mut(&on(2026, 12, 20)).unwrap()).xp = 0;
         days.extend(run(on(2026, 12, 21), 1, 30));
         assert_eq!(fame(&days, on(2026, 12, 21)), 543 + 120, "then only what is new");
         let forged = Stats { total_reviews: u32::MAX, ..old };
@@ -405,6 +426,8 @@ mod tests {
             card.wear(it(id), ITEMS, 1);
         }
         assert_eq!(card.wearing, ["s2", "s3", "s4", "s5", "gold", "s6"]);
+        let two = Card { wearing: vec!["plain".into(), "gold".into(), "gold".into()], ..card.clone() };
+        assert_eq!(two.worn(ITEMS).iter().map(|i| i.id).collect::<Vec<_>>(), ["gold"], "never two frames, whatever was saved");
         card.take_off("gold", 2);
         card.wearing.push("dropped".into());
         assert_eq!(card.worn(ITEMS).len(), 5, "an item the app doesn't have shows as nothing");
@@ -418,13 +441,16 @@ mod tests {
         let mut card = Card::default();
         card.write("  Isko\n\u{202e}ng   Bayan ", "Sta. Mesa", "", "2nd year", 5).unwrap();
         assert_eq!((card.nick.as_str(), card.campus.as_deref(), card.program.as_deref(), card.year.as_deref()), ("Isko ng Bayan", Some("Sta. Mesa"), None, Some("2nd year")));
-        for number in ["2026-00000-MN-0", "me 202600000mn0", "2026 - 00000 - mn - 0", "2026-0\u{200b}0000-MN-0"] {
+        for number in ["2026-00000-MN-0", "me 202600000mn0", "2026 - 00000 - mn - 0", "2026-0\u{200b}0000-MN-0", "2026-00000", "2026_00000_MN_0", "2026-00000-M N-0", "2026-00\u{ad}000"] {
             assert!(card.write("Isko", "", number, "", 6).is_err(), "{number}");
             assert!(card.write(number, "", "", "", 6).is_err(), "{number}");
         }
         assert_eq!((card.nick.as_str(), card.edited), ("Isko ng Bayan", 5), "a refused edit changes nothing");
-        card.write(&"ñ".repeat(50), "", "", "", 7).unwrap();
-        assert_eq!((card.nick.chars().count(), card.campus.clone()), (20, None));
+        card.write(&"ñ".repeat(50), "", "", "SY 2026-2027", 2).unwrap();
+        assert_eq!((card.nick.chars().count(), card.campus.clone(), card.year.as_deref()), (20, None, Some("SY 2026-2027")));
+        assert_eq!(card.edited, 6, "a change made after the clock was set back is still the later one");
+        card.write("\u{3164}\u{2800}", "", "", "", 8).unwrap();
+        assert_eq!(card.nick, "", "a blank that looks like a name is no name");
         let json = serde_json::to_value(&card).unwrap();
         let fields: Vec<&str> = json.as_object().unwrap().keys().map(String::as_str).collect();
         assert_eq!(fields, ["avatar", "campus", "edited", "nick", "owned", "program", "wearing", "year"], "a new line on the card is added here on purpose");

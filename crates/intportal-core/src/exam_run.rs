@@ -1,13 +1,13 @@
 //! An exam as a countdown with a plan (spec 067): how much of its cards the student should still know that
-//! day, and which to answer today. Pure: nothing here is stored but the runs, and FSRS stays in charge of
+//! day, and which to answer today. Pure: only the runs are stored, and FSRS stays in charge of
 //! when a card is due. A run only brings cards forward.
 
-use crate::deadline::{local_parts, Deadline, Due};
+use crate::deadline::{local_date, local_parts, Deadline};
 use crate::mabini::MabiniData;
 use crate::store::Snapshot;
 use crate::study::{recall, review, Card, Deck, Memory, Rating};
 use crate::study_log::StudyEvent;
-use crate::syllabus::Kind;
+use crate::syllabus::{Item, Kind};
 use crate::today::{Date, Moment};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -24,6 +24,8 @@ const HOLDS: f64 = 0.9;
 const ASK_AT: u16 = 18 * 60;
 const ASK_DAYS: i64 = 7;
 const WEAK: usize = 5;
+/// An answer dated this many days ahead still counts for today, as in the study log. Further is a wrong clock.
+const SLACK: i64 = 2;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ExamRun {
@@ -32,6 +34,10 @@ pub struct ExamRun {
     pub date: Date,
     /// Deck ids.
     pub decks: Vec<String>,
+    /// The day it last asked for cards, and how many. Finishing them is finishing the day, however they went.
+    /// Leave it empty when the student changes the decks.
+    #[serde(default)]
+    pub asked: Option<(Date, usize)>,
     /// How it went. The run is over once this is set.
     #[serde(default)]
     pub after: Option<After>,
@@ -113,12 +119,13 @@ fn answers_left(m: &Memory, from: Date, exam: Date, utc_offset: i32) -> usize {
 }
 
 /// What each run asks for today, the nearest exam first (C4, C5, C7). It is worked out from the cards every
-/// time, so a missed day spreads over the ones left by itself.
-pub fn plan(runs: &[ExamRun], decks: &[Deck], today: Date, utc_offset: i32) -> Vec<RunToday> {
-    let mut runs: Vec<&ExamRun> = runs.iter().filter(|r| r.after.is_none() && r.date >= today).collect();
+/// time, so a missed day spreads over the ones left by itself. Give it `current` runs and save them after:
+/// they remember what the first plan of the day asked for.
+pub fn plan(runs: &mut [ExamRun], snap: &Snapshot, decks: &[Deck], today: Date, utc_offset: i32) -> Vec<RunToday> {
+    let mut runs: Vec<&mut ExamRun> = runs.iter_mut().filter(|r| r.after.is_none() && r.date >= today && !ticked(r, snap)).collect();
     runs.sort_by(|a, b| (a.date, &a.deadline).cmp(&(b.date, &b.deadline)));
     let by_id: BTreeMap<&str, &Deck> = decks.iter().map(|d| (d.id.as_str(), d)).collect();
-    let answered = |c: &Card| c.memory.last_review.is_some_and(|at| local_parts(at, utc_offset).0 >= today);
+    let answered = |c: &Card| c.memory.last_review.is_some_and(|at| (0..=SLACK).contains(&local_parts(at, utc_offset).0.days_since(today)));
     let cards = |r: &ExamRun| -> Vec<(CardRef, &Card)> {
         let ids: BTreeSet<&str> = r.decks.iter().map(String::as_str).collect();
         ids.into_iter()
@@ -129,10 +136,10 @@ pub fn plan(runs: &[ExamRun], decks: &[Deck], today: Date, utc_offset: i32) -> V
     let done: HashSet<CardRef> = runs.iter().flat_map(|r| cards(r)).filter(|(_, c)| answered(c)).map(|(at, _)| at).collect();
     let mut room = DAY_CAP.saturating_sub(done.len());
     let room_today = room;
-    // Cards a nearer exam already needs, and the ones it takes today.
+    // Cards nearer exams have room for, and the ones they take today.
     let mut needed: HashSet<CardRef> = HashSet::new();
     let mut taken: HashSet<CardRef> = HashSet::new();
-    runs.iter()
+    runs.iter_mut()
         .map(|r| {
             let all = cards(r);
             let (at, days) = (noon(r.date, utc_offset), r.date.days_since(today));
@@ -142,9 +149,7 @@ pub fn plan(runs: &[ExamRun], decks: &[Deck], today: Date, utc_offset: i32) -> V
             for (id, c) in &all {
                 if answered(c) {
                     done += 1;
-                    // A missed card is due again in minutes. It is made up from tomorrow, so a miss doesn't make today longer.
-                    let missed = usize::from(c.memory.last_review.is_some_and(|at| c.memory.due - at < 3600));
-                    work += (1 + answers_left(&c.memory, today.add_days(1), r.date, utc_offset)).saturating_sub(missed).max(1);
+                    work += 1 + answers_left(&c.memory, today.add_days(1), r.date, utc_offset);
                 } else if recall(&c.memory, at) < HOLDS {
                     work += answers_left(&c.memory, today, r.date, utc_offset).max(1);
                     fading.push((recall(&c.memory, at), id.clone()));
@@ -154,9 +159,16 @@ pub fn plan(runs: &[ExamRun], decks: &[Deck], today: Date, utc_offset: i32) -> V
             // At one answer a card, what the days left can hold after the nearer exams.
             let new: Vec<CardRef> = fading.iter().map(|(_, id)| id.clone()).filter(|id| !needed.contains(id)).collect();
             let wont_fit = new.len().saturating_sub((room_today + DAY_CAP * (left - 1)).saturating_sub(needed.len()));
-            needed.extend(new);
-            let share = work.div_ceil(left).saturating_sub(done).min(room);
+            let fit = new.len() - wont_fit;
+            needed.extend(new.into_iter().take(fit));
+            // A nearer exam's cards for today count here too.
+            let ready_soon = all.iter().filter(|(id, _)| taken.contains(id)).count();
+            let most = r.asked.filter(|(day, _)| *day == today).map_or(usize::MAX, |(_, n)| n.saturating_sub(done));
+            let share = work.div_ceil(left).saturating_sub(done + ready_soon).min(room).min(most);
             let list: Vec<CardRef> = fading.into_iter().map(|(_, id)| id).filter(|id| !taken.contains(id)).take(share).collect();
+            if most == usize::MAX {
+                r.asked = Some((today, done + list.len()));
+            }
             room -= list.len();
             taken.extend(list.iter().cloned());
             RunToday { deadline: r.deadline.clone(), date: r.date, days, ready: ready(all.iter().map(|(_, c)| *c), r.date, utc_offset), today: list, done, wont_fit }
@@ -181,7 +193,7 @@ pub fn weak(run: &ExamRun, decks: &[Deck], events: &[StudyEvent]) -> Vec<CardRef
 pub fn offers(list: &[Deadline], runs: &[ExamRun], decks: &[Deck], today: Date, utc_offset: i32) -> Vec<Offer> {
     list.iter()
         .filter(|d| matches!(d.kind, Kind::Quiz | Kind::Exam) && !d.overdue)
-        .filter(|d| (0..=OFFER_DAYS).contains(&day_of(d.due, utc_offset).days_since(today)))
+        .filter(|d| (0..=OFFER_DAYS).contains(&local_date(d.due, utc_offset).days_since(today)))
         .filter(|d| !runs.iter().any(|r| r.deadline == d.id))
         .filter_map(|d| {
             let subject = d.subject.as_ref()?;
@@ -191,41 +203,43 @@ pub fn offers(list: &[Deadline], runs: &[ExamRun], decks: &[Deck], today: Date, 
         .collect()
 }
 
-fn day_of(due: Due, utc_offset: i32) -> Date {
-    match due {
-        Due::Day(d) => d,
-        Due::At(at) => local_parts(at, utc_offset).0,
-    }
+/// The outline item behind a `syl:` id. A subject code can hold a colon; an item's id is digits.
+fn outline<'a>(snap: &'a Snapshot, deadline: &str) -> Option<&'a Item> {
+    let (code, item) = deadline.strip_prefix("syl:")?.rsplit_once(':')?;
+    snap.syllabus.get(code)?.items.iter().find(|i| i.id == item)
+}
+
+/// Whether the student ticked the exam done. The outline keeps its own ticks.
+fn ticked(r: &ExamRun, snap: &Snapshot) -> bool {
+    snap.done.contains(&r.deadline) || outline(snap, &r.deadline).is_some_and(|i| i.done)
 }
 
 /// The runs with the date their exam has now. One whose deadline the student deleted, or left without a date,
 /// is out. An eMabini one that isn't listed keeps its date: eMabini drops what has passed, and a sync can
-/// come back short. Nothing is deleted here.
+/// come back short. Save what this returns in place of the runs it was given, or a new outline item that gets
+/// a deleted one's id would find the old run.
 pub fn current(runs: &[ExamRun], snap: &Snapshot, mabini: &MabiniData, utc_offset: i32) -> Vec<ExamRun> {
     let date = |r: &ExamRun| match r.deadline.split_once(':')? {
         ("own", id) => snap.own_deadlines.iter().find(|o| o.id == id).map(|o| o.date),
-        ("syl", rest) => {
-            // A subject code can hold a colon; an item's id is digits.
-            let (code, item) = rest.rsplit_once(':')?;
-            snap.syllabus.get(code)?.items.iter().find(|i| i.id == item)?.date
-        }
+        ("syl", _) => outline(snap, &r.deadline)?.date,
         ("mab", _) => Some(mabini.deadlines.iter().find(|d| r.deadline == format!("mab:{}", d.id)).map_or(r.date, |d| local_parts(d.due, utc_offset).0)),
         _ => None,
     };
-    runs.iter().filter_map(|r| Some(ExamRun { date: date(r)?, ..r.clone() })).collect()
+    let moved = |r: &ExamRun, date: Date| ExamRun { date, asked: r.asked.filter(|_| r.date == date), ..r.clone() };
+    runs.iter().filter_map(|r| Some(moved(r, date(r)?))).collect()
 }
 
 /// The runs to ask "How did it go?" about (C9): from the evening of the exam, or as soon as it is ticked
-/// done. After a week it isn't asked anymore. `done` is the Due list's ticks.
-pub fn to_ask<'a>(runs: &'a [ExamRun], done: &BTreeSet<String>, now: Moment) -> Vec<&'a ExamRun> {
-    let over = |r: &ExamRun| done.contains(&r.deadline) || (r.date, ASK_AT) <= (now.date, now.minute);
+/// done. After a week it isn't asked anymore.
+pub fn to_ask<'a>(runs: &'a [ExamRun], snap: &Snapshot, now: Moment) -> Vec<&'a ExamRun> {
+    let over = |r: &ExamRun| ticked(r, snap) || (r.date, ASK_AT) <= (now.date, now.minute);
     runs.iter().filter(|r| r.after.is_none() && over(r) && now.date.days_since(r.date) <= ASK_DAYS).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::deadline::{OwnDeadline, Source};
+    use crate::deadline::{Due, OwnDeadline, Source};
     use crate::study_log::answered;
 
     const PH: i32 = 480;
@@ -238,7 +252,11 @@ mod tests {
         Deck { id: id.into(), name: id.into(), subject: Some("COMP 001".into()), cards: (1..=n).map(card).collect() }
     }
     fn run(id: &str, day: i64, decks: &[&str]) -> ExamRun {
-        ExamRun { deadline: id.into(), date: dec(day), decks: decks.iter().map(|d| d.to_string()).collect(), after: None }
+        ExamRun { deadline: id.into(), date: dec(day), decks: decks.iter().map(|d| d.to_string()).collect(), asked: None, after: None }
+    }
+    /// What a fresh look at the runs asks for, with nothing remembered.
+    fn plan(runs: &[ExamRun], decks: &[Deck], today: Date, utc_offset: i32) -> Vec<RunToday> {
+        super::plan(&mut runs.to_vec(), &Snapshot::default(), decks, today, utc_offset)
     }
     /// Answers what the plan asks for, all right, and returns how many that was.
     fn study(decks: &mut [Deck], runs: &[ExamRun], day: i64) -> usize {
@@ -289,7 +307,7 @@ mod tests {
         assert!(plan(&runs, &decks, dec(1), PH)[0].today.is_empty(), "and then today is done");
     }
 
-    /// Every day of 400 random decks and exams, with misses and days off.
+    /// Every day of 400 random decks and exams, with days off, answered well, badly and in between.
     #[test]
     fn c4_finishing_today_doesnt_bring_more_of_it() {
         let mut seed = 7u64;
@@ -297,25 +315,26 @@ mod tests {
             seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
             (seed >> 33) % n
         };
-        let (mut days, mut grew) = (0, 0);
+        let mut days = 0;
         for _ in 0..400 {
             let exam = 2 + rnd(20) as i64;
-            let (mut decks, runs) = (vec![deck("a", 5 + rnd(80) as usize)], [run("own:1", exam, &["a"])]);
+            let (mut decks, mut runs) = (vec![deck("a", 5 + rnd(80) as usize)], [run("own:1", exam, &["a"])]);
+            let (hard, miss) = (rnd(11), rnd(11));
+            let snap = Snapshot::default();
             for day in 1..exam {
                 if rnd(5) == 0 {
                     continue; // a day off
                 }
-                let list = plan(&runs, &decks, dec(day), PH)[0].today.clone();
-                for c in &list {
-                    answer(&mut decks, c, day, if rnd(10) > 1 { Rating::Good } else { Rating::Again });
+                let list = super::plan(&mut runs, &snap, &decks, dec(day), PH)[0].today.clone();
+                for (i, c) in list.iter().enumerate() {
+                    assert_eq!(super::plan(&mut runs, &snap, &decks, dec(day), PH)[0].today.len(), list.len() - i, "it counts down");
+                    answer(&mut decks, c, day, if rnd(10) < miss { Rating::Again } else if rnd(10) < hard { Rating::Hard } else { Rating::Good });
                 }
-                let more = plan(&runs, &decks, dec(day), PH)[0].today.len();
-                assert!(more <= 1, "{more} more after {}", list.len());
+                assert!(super::plan(&mut runs, &snap, &decks, dec(day), PH)[0].today.is_empty());
                 days += 1;
-                grew += more;
             }
         }
-        assert!(grew * 10 < days, "{grew} of {days} days");
+        assert!(days > 2000, "{days}");
     }
 
     #[test]
@@ -375,6 +394,41 @@ mod tests {
     }
 
     #[test]
+    fn c7_cards_that_dont_fit_a_near_exam_leave_room_for_the_next() {
+        let runs = [run("own:1", 2, &["a"]), run("own:2", 6, &["b"])];
+        let p = plan(&runs, &[deck("a", 300), deck("b", 100)], dec(1), PH);
+        assert_eq!((p[0].wont_fit, p[1].wont_fit), (240, 0), "sixty today, and four more days for the hundred");
+        let same = plan(&[run("own:1", 2, &["a"]), run("own:2", 3, &["a"])], &[deck("a", 100)], dec(1), PH);
+        assert_eq!((same[0].wont_fit, same[1].wont_fit), (40, 0), "the later exam doesn't count the same cards again");
+    }
+
+    #[test]
+    fn c7_two_exams_on_one_deck_ask_for_what_is_left() {
+        let mut decks = [deck("a", 100)];
+        let runs = [run("own:1", 5, &["a"]), run("own:2", 15, &["a"])];
+        let p = plan(&runs, &decks, dec(1), PH);
+        let first = p[0].today.len();
+        assert!(first > 25 && p[1].today.is_empty(), "{first} and {}: the nearer exam's cards are the later one's too", p[1].today.len());
+        assert_eq!(study(&mut decks, &runs, 1), first);
+    }
+
+    #[test]
+    fn c4_a_clock_that_was_fast_doesnt_empty_the_plan() {
+        let (mut decks, runs) = ([deck("a", 60)], [run("own:1", 15, &["a"])]);
+        for i in 1..=60 {
+            answer(&mut decks, &CardRef { deck: "a".into(), card: i.to_string() }, 8, Rating::Again);
+        }
+        let p = &plan(&runs, &decks, dec(1), PH)[0];
+        assert!(p.done == 0 && !p.today.is_empty(), "answers a week ahead aren't today's");
+        // 11 PM and 1 AM in Manila are the same day in UTC.
+        let at = |minutes: i64| (dec(3).days() * 1440 + minutes - i64::from(PH)) * 60;
+        let mut one = [deck("a", 12)];
+        one[0].cards[0].memory = review(&Memory::new(0), Rating::Good, at(-60));
+        one[0].cards[1].memory = review(&Memory::new(0), Rating::Good, at(60));
+        assert_eq!(plan(&runs, &one, dec(3), PH)[0].done, 1, "the day is the student's own");
+    }
+
+    #[test]
     fn c7_a_card_in_two_exams_is_asked_once() {
         let decks = [deck("a", 20)];
         let runs = [run("own:1", 2, &["a", "a", "gone"]), run("own:2", 3, &["a"])];
@@ -400,7 +454,10 @@ mod tests {
         events.extend((0..30).map(|i| miss("gone", i)));
         let run = run("own:1", 5, &["d"]);
         assert_eq!(weak(&run, &decks, &events).iter().map(|c| c.card.as_str()).collect::<Vec<_>>(), ["9", "8", "7", "6", "5"]);
-        let even = [miss("1", 5), miss("2", 9)];
+        let other = |e: StudyEvent| StudyEvent { deck: "other".into(), ..e };
+        let elsewhere = [miss("1", 1), other(miss("2", 2)), other(miss("2", 3))];
+        assert_eq!(weak(&run, &[deck("d", 9), deck("other", 9)], &elsewhere), [CardRef { deck: "d".into(), card: "1".into() }], "only the run's decks");
+        let even = [miss("2", 9), miss("1", 5), miss("1", 6), miss("2", 1)];
         assert_eq!(weak(&run, &decks, &even)[0].card, "2", "the latest miss first");
     }
 
@@ -425,6 +482,7 @@ mod tests {
             due("nodeck", Kind::Exam, 5, Some("MATH 101")),
             due("nosubject", Kind::Exam, 5, None),
             due("planned", Kind::Exam, 5, comp),
+            Deadline { overdue: true, ..due("over", Kind::Exam, 1, comp) },
         ];
         let got = offers(&list, &[run("planned", 5, &["a"])], &[deck("a", 3), deck("empty", 0)], dec(1), PH);
         let got: Vec<(&str, usize)> = got.iter().map(|o| (o.deadline.as_str(), o.decks.len())).collect();
@@ -441,6 +499,10 @@ mod tests {
         ] })).unwrap();
         snap.syllabus.insert("A:B".into(), plan);
         let runs = [run("own:1", 5, &[]), run("own:2", 5, &[]), run("syl:A:B:4", 5, &[]), run("syl:A:B:5", 5, &[]), run("mab:7", 5, &[]), run("junk", 5, &[])];
+        let mabini = MabiniData { deadlines: vec![crate::mabini::parse::Deadline { id: 7, name: "x".into(), course_id: 1, course: "x".into(), kind: "quiz".into(), due: noon(dec(20), PH), overdue: false, url: String::new() }], ..Default::default() };
+        let asked = ExamRun { asked: Some((dec(1), 9)), ..run("mab:7", 5, &[]) };
+        assert_eq!(current(std::slice::from_ref(&asked), &snap, &mabini, PH), [run("mab:7", 20, &[])], "eMabini moved it, so today is planned again");
+        assert_eq!(current(std::slice::from_ref(&asked), &snap, &MabiniData::default(), PH), [asked]);
         let now: Vec<(String, Date)> = current(&runs, &snap, &MabiniData::default(), PH).into_iter().map(|r| (r.deadline, r.date)).collect();
         assert_eq!(now, [("own:1".into(), dec(9)), ("syl:A:B:4".into(), dec(12)), ("mab:7".into(), dec(5))]);
     }
@@ -449,10 +511,16 @@ mod tests {
     fn c9_it_asks_from_the_evening_of_the_exam_for_a_week() {
         let runs = [run("own:1", 5, &["a"])];
         let at = |d, minute| Moment { date: dec(d), minute };
-        let none = BTreeSet::new();
+        let none = Snapshot::default();
         let asks = |now| !to_ask(&runs, &none, now).is_empty();
         assert_eq!([at(5, 17 * 60 + 59), at(5, 18 * 60), at(12, 600), at(13, 0)].map(asks), [false, true, true, false]);
-        assert_eq!(to_ask(&runs, &BTreeSet::from(["own:1".into()]), at(4, 600)).len(), 1, "ticked done early");
+        let mut early = Snapshot { done: BTreeSet::from(["own:1".into()]), ..Default::default() };
+        let outline = serde_json::json!({ "items": [{ "id": "4", "topic": "Midterm", "kind": "exam", "week": null, "date": dec(5), "done": true }] });
+        early.syllabus.insert("COMP 001".into(), serde_json::from_value(outline).unwrap());
+        let mut both = [run("own:1", 5, &["a"]), run("syl:COMP 001:4", 5, &["a"]), run("own:2", 5, &["a"])];
+        assert_eq!(to_ask(&both, &early, at(4, 600)).len(), 2, "ticked done early, on the Due list or in the outline");
+        let left = super::plan(&mut both, &early, &[deck("a", 12)], dec(4), PH);
+        assert_eq!(left.iter().map(|r| r.deadline.as_str()).collect::<Vec<_>>(), ["own:2"], "and it stops asking for cards");
         let answered = [ExamRun { after: Some(After { went: Went::Okay, score: None }), ..runs[0].clone() }];
         assert!(to_ask(&answered, &none, at(6, 0)).is_empty() && plan(&answered, &[deck("a", 12)], dec(1), PH).is_empty(), "and then it is over");
     }
