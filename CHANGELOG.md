@@ -21,6 +21,7 @@ Study:
 - **What counts as a study day has changed.** It now takes five different cards, or everything due, instead of one card. A deck smaller than five needs all its cards. Practice counts too, so a day with nothing due no longer breaks a streak. The streak you have is kept (#388)
 - **Rest days.** A missed day is covered by a rest day. You start with one, earn one more every seven study days, and hold two at most (#388)
 - **Win it back.** The day after a streak ends, 20 cards bring it back, once every 30 days (#389)
+- **Answers respond on the tap.** The haptic, the sound and the score no longer wait for the save. If a save fails, the card comes back and you can answer again (#392)
 - Best scores stay when you sign out, and go into backups (#389)
 - A phone date that was wrong for a while, or a flight, no longer ends a streak (#388, #389)
 
