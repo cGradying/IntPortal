@@ -121,12 +121,26 @@ const PUT_DAY: &str = "INSERT INTO study_days (day, json) VALUES (?1, ?2) ON CON
 const PUT_EVENT: &str = "INSERT OR IGNORE INTO study_events (id, day, deck, card, json) VALUES (?1, ?2, ?3, ?4, ?5)";
 
 #[cfg(feature = "store")]
-/// Adds days that aren't there yet. One already counted here knows more than an old total does.
+/// Adds days that aren't there yet. A study day already here knows more than an old total does; one that
+/// didn't count yet keeps what it earned and takes the credit.
 fn put_days(db: &Connection, days: &Days) -> Result<(), StoreError> {
     for (day, total) in days {
-        db.execute("INSERT OR IGNORE INTO study_days (day, json) VALUES (?1, ?2)", params![day.to_string(), serde_json::to_string(total)?])?;
+        let day = day.to_string();
+        let total = match day_total(db, &day)? {
+            Some(here) if here.studied || !total.studied => continue,
+            Some(here) => DayTotal { studied: true, answers: here.answers.max(total.answers), cards: here.cards.max(total.cards), ..here },
+            None => total.clone(),
+        };
+        db.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
     }
     Ok(())
+}
+
+#[cfg(feature = "store")]
+/// One day's total, or none when it isn't there or can't be read.
+fn day_total(db: &Connection, day: &str) -> Result<Option<DayTotal>, StoreError> {
+    let json: Option<String> = db.query_row("SELECT json FROM study_days WHERE day = ?1", [day], |r| r.get(0)).optional()?;
+    Ok(json.and_then(|j| serde_json::from_str(&j).ok()))
 }
 
 #[cfg(feature = "store")]
@@ -740,11 +754,7 @@ impl Store {
             self.save_deck(deck)?;
         }
         tx.execute(PUT_EVENT, params![e.id, day, e.deck, e.card, serde_json::to_string(&e)?])?;
-        let mut total = tx
-            .query_row("SELECT json FROM study_days WHERE day = ?1", [&day], |r| r.get::<_, String>(0))
-            .optional()?
-            .and_then(|j| serde_json::from_str::<DayTotal>(&j).ok())
-            .unwrap_or_default();
+        let mut total = day_total(&tx, &day)?.unwrap_or_default();
         // Counting what's left reads every deck, so it stops once the day counts.
         let left = if total.studied { Left { due: 0, cards: 0 } } else { Left::of(&self.decks()?, e.at) };
         let habit = self.habit()?;
@@ -753,9 +763,10 @@ impl Store {
             total.won_back = study_log::wins_back(&self.study_days()?, &habit, e.day, total.cards);
         }
         tx.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
-        // Counted in days that have answers, not by date: a clock set a year ahead must not empty the log.
+        // Counted in days that have answers, not by date: a clock set a year ahead must not empty the log, nor
+        // drop the day being studied, whose answers say which cards were seen.
         if total.answers == 1 {
-            tx.execute("DELETE FROM study_events WHERE day NOT IN (SELECT DISTINCT day FROM study_events ORDER BY day DESC LIMIT ?1)", [study_log::KEEP_DAYS])?;
+            tx.execute("DELETE FROM study_events WHERE day <> ?1 AND day NOT IN (SELECT DISTINCT day FROM study_events ORDER BY day DESC LIMIT ?2)", params![day, study_log::KEEP_DAYS])?;
         }
         tx.commit()?;
         Ok(total)
@@ -1106,6 +1117,41 @@ mod tests {
         store.move_old_stats().unwrap();
         let days = store.study_days().unwrap();
         assert_eq!((days[&dec(4)].answers, days[&dec(3)].studied), (12, true));
+    }
+
+    #[test]
+    fn c23_a_day_finished_on_the_older_version_counts() {
+        let store = Store::in_memory().unwrap();
+        for n in 1..=2 {
+            for c in 1..=5 {
+                store.answer(None, answered(&c.to_string(), dec(n))).unwrap();
+            }
+        }
+        // Three cards here on the 3rd, then the older version finishes that day and the next.
+        store.save_deck(&Deck { id: "d".into(), name: "D".into(), subject: None, cards: (0..8).map(|i| card(&i.to_string())).collect() }).unwrap();
+        for c in 1..=3 {
+            assert!(!store.answer(None, answered(&c.to_string(), dec(3))).unwrap().studied);
+        }
+        let here = store.study_days().unwrap()[&dec(3)].clone();
+        store.put("study_stats", &Stats { streak: 4, last_day: Some(dec(4)), reviews_today: 6, days: vec![(dec(3), 7), (dec(4), 6)], ..Default::default() }).unwrap();
+        store.move_old_stats().unwrap();
+        let days = store.study_days().unwrap();
+        assert_eq!((days[&dec(3)].studied, days[&dec(3)].answers, days[&dec(3)].xp), (true, 7, here.xp), "the day counts, and keeps the XP it earned here");
+        let s = study_log::streak(&days, &Habit::default(), dec(4));
+        assert_eq!((s.days, s.rested), (4, vec![]), "and no rest day is spent on it");
+    }
+
+    #[test]
+    fn c1_pruning_never_drops_the_answer_just_given() {
+        let store = Store::in_memory().unwrap();
+        // A clock that was a year ahead for ninety days, then set right.
+        for n in 0..90 {
+            store.answer(None, answered("1", Date::new(2027, 12, 1).add_days(n))).unwrap();
+        }
+        let first = store.answer(None, answered("1", dec(9))).unwrap();
+        let again = store.answer(None, answered("1", dec(9))).unwrap();
+        assert_eq!((first.cards, again.cards, again.xp), (1, 1, first.xp), "the same card counts once that day");
+        assert_eq!(store.study_events().unwrap().iter().filter(|e| e.day == dec(9)).count(), 2);
     }
 
     #[test]
