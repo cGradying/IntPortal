@@ -9,14 +9,27 @@ The app is open to change by whoever holds the phone. So nothing a phone says is
 | Asset | What could happen | What stops it |
 |---|---|---|
 | Portal password | Sent to our server by mistake | The online client has no access to the vault. A test sends every kind of request and looks for the password, birthdate and student number in the bytes. |
-| Who a nickname really is | A leak ties study habits to a person | No name, number or address is stored. The mailbox is kept as an HMAC with a key held as a Worker secret, not in the database. |
+| Who a nickname really is | A leak ties study habits to a person | No name, student number or address is stored. The student number arrives scrambled, but there are few enough of them to guess, so it is treated as personal: never logged, scrambled again at once with a key held as a Worker secret, and only that is kept. The IntPortal ID comes from a counter, not from the number. |
 | Study habits | Someone watches a person's hours | Daily totals only, never a time of day or "online now". Other people's numbers change four times a day. Exact times go after eight days. Friends and league by default. |
-| The profile key | A lost or copied phone | It's in the Keychain or Keystore. The recovery code or the mailbox replaces it and turns the old one off. |
-| A confirmed ring | Bought, shared or borrowed | One mailbox, one profile. It ends each year. |
+| The profile key | A lost or copied phone | It's in the Keychain or Keystore. The recovery code, or the same PUP account after two days, replaces it and turns the old one off. |
+| A confirmed ring | Claimed by a changed app, or lent | Below. |
 | The ladder | Forged XP | Below. |
-| People | Slurs, bullying, stalking | No typing to each other. Filtered nicknames, preset avatars, circle names from word lists, a block that works everywhere, report, one-tap pause. Someone removed for abuse can't confirm the same mailbox for a year. |
-| The mail service | Our codes used to flood someone | Three codes a day per mailbox and per profile, 90 a day in all, one listed domain. No cap by network address: a campus shares one. |
+| People | Slurs, bullying, stalking | No typing to each other. Filtered nicknames, preset avatars, circle names from word lists, a block that works everywhere, report, one-tap pause. Someone removed for abuse can't confirm the same PUP account for a year. |
+| The mail service | Our codes used to flood someone | Codes go out only for a tie. Three a day per mailbox and per profile, 90 a day in all, one listed domain. |
 | Our own admin access | A stolen laptop or token | Two-factor on Cloudflare, one scoped deploy token, no student data in logs. |
+
+## Forged confirmations
+
+The server can't see PUP, so it takes the app's word that a sign-in worked. Someone who changes the app can send that word without signing in.
+
+| Trick | What limits it |
+|---|---|
+| Claiming a made-up student number | It works until someone looks. New confirmations are capped per hour, numbers that don't look like PUP's are refused on the phone and by count, and bursts are held. |
+| Claiming a real person's number first | The real student signs in later and claims it. The two-day wait and the mailbox code decide (070 C11). |
+| Many profiles for one person | One number, one profile. |
+| Lending an account | Not stopped. Nothing worth lending is behind it. |
+
+If fakes show up in the closed test, the mailbox code can be asked of everyone who joins the ladder, with one switch.
 
 ## Forged study events
 

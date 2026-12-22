@@ -12,7 +12,7 @@ One Worker at `api.intportal.app`, in `server/` in this repo ([ADR 0006](0006-on
 
 - **D1** holds accounts, events, daily totals, friendships, circles and leagues.
 - **One Durable Object per race** holds the questions, the answers and the clock. It sleeps between messages.
-- **Resend** sends the confirmation codes.
+- **Resend** sends the rare mailbox code (070 C11).
 - **Accounts are a key on the phone.** An Ed25519 key pair is made on the phone and kept in the Keychain or Keystore. Every request is signed. There is no password.
 - **The XP rule is written twice and tested once.** Rust (the phone) and TypeScript (the server) run the same case file, `server/xp-cases.json`.
 - No KV, R2, Queues or analytics.
@@ -28,7 +28,7 @@ Estimate, per student per day: 12 requests, 30 rows written, 500 rows read. Pric
 | 3,333 | 40,000 | 100,000 (the free limit) | $0 |
 | 10,000 | 120,000 | 300,000 | $5 |
 
-Emails are the first thing to run out: Resend's free plan sends 100 a day and 3,000 a month, so the server stops at 90 a day and says to try tomorrow.
+Mail is only for ties, so Resend's free plan (100 a day, 3,000 a month) is enough. The server stops at 90 a day.
 
 ## What was turned down
 

@@ -1,6 +1,6 @@
 # 068 The other side: a place that grows as you learn
 
-**Status:** draft
+**Status:** on hold (the owner, 2026-12-22: not sure about it, and no screen work for now)
 
 ## What changes for the student
 

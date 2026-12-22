@@ -1,6 +1,6 @@
 # 065 Safe sync, faster everything
 
-**Status:** draft
+**Status:** building (C1 and C2 first, in #386)
 
 ## What changes for the student
 
@@ -9,7 +9,7 @@ A change made while the app is syncing is never undone, and a bad page from the 
 ## Direction and references
 
 - The owner, 2026-12-22: "engineer this app to be more efficient".
-- A read of the code at 094450e found the faults below. The two sync faults were read in the code, not yet reproduced. Speed costs marked *measured* come from the 17 November web build; the rest are read from the code, so C10 measures first.
+- A read of the code at 094450e found the faults below. The two sync faults were then reproduced by tests on the old code. Speed costs marked *measured* come from the 17 November web build; the rest are read from the code, so C10 measures first.
 - This spec comes before 066 and every online spec: they add writes, and writes on top of a sync that can lose them would lose more.
 
 ## Keep
@@ -24,7 +24,7 @@ A change made while the app is syncing is never undone, and a bad page from the 
 ### A. Nothing is lost
 
 - **C1. A sync saves only what it fetched.** `refresh` finishes every request first, then takes the store lock, loads, merges and saves with nothing awaited in between. A mark, a Done tick, a colour, a deadline or a class link saved while the sync waits is still there after it.
-- **C2. An empty timetable never replaces a full one.** When the SIS answers with no classes and the phone has synced classes, the phone keeps them, on a background sync and on a tap. The sync line says so (Copy). New classes replace the old ones as today.
+- **C2. An empty timetable never replaces a full one.** When the SIS answers with no classes and the phone has synced classes, the phone keeps them, on a background sync and on a tap. The sync line says so (Copy). New classes replace the old ones as today. The same holds for the grades page and the past terms.
 - **C3. One answer, one save.** Rating a card saves the card and the count in one transaction, and the study event too once 066 adds it.
 
 ### B. Less waiting

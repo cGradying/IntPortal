@@ -17,18 +17,21 @@ Not in force. [`PRIVACY.md`](../../../../PRIVACY.md) is true today and stays as 
 | Your streak and level | To show on your profile | People you allow |
 | Campus, if you show it | To show on your profile | People you allow |
 | That you're 18 or over | Online is 18+ for now | Nobody |
-| Your school mailbox, once | To send the code that confirms you | Our mail service, to deliver it. We keep a scrambled form that can't be read back, so one mailbox makes one profile. |
+| That you signed in to PUP in the app, and when | To confirm you and give you an IntPortal ID | People you allow see "Confirmed" and your ID |
+| A scrambled form of your student number, once | So one PUP account makes one profile | Nobody. We scramble it again with our own key and keep only that. |
+| Your student card and its items | To show it, and bring it back on a new phone | People you allow |
+| Your school mailbox, only if two phones claim your account | To send a code that settles it | Our mail service, to deliver it |
 | The cards in a race you send | So your friend can race it | That friend, for seven days |
 
-**Never sent:** your portal password, birthdate, student number, real name, section, grades, GPA, schedule, courses, notes, or anything you say to LAR.
+**Never sent:** your portal password or session, birthdate, student number as it is, real name, section, grades, GPA, schedule, courses, notes, or anything you say to LAR.
 
 **Where it's kept:** Cloudflare (server and database) and Resend (mail). They work for us and may keep data outside the Philippines.
 
-**How long:** until you delete it. If a profile is removed for abuse, we keep its scrambled mailbox for a year so it can't come straight back. Deleting removes it from the live database at once, and from recovery copies within 30 days.
+**How long:** until you delete it. If a profile is removed for abuse, we keep its scrambled student number for a year so it can't come straight back. Deleting removes it from the live database at once, and from recovery copies within 30 days.
 
 **Your rights** under the Data Privacy Act: see it, fix it, download it, delete it, object, and complain to the National Privacy Commission.
 
-**"Confirmed"** means someone had a school mailbox on the day they confirmed. It isn't an endorsement by any school.
+**"Confirmed"** means someone signed in to their PUP account in the app. It isn't an endorsement by any school.
 
 ## To fill in before use
 

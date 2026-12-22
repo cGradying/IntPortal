@@ -4,19 +4,20 @@
 
 ## What changes for the student
 
-A student can turn on an online profile: a nickname, an avatar, and their streak, level and study time for the people they choose. It belongs to the portal account they use in the app. It starts unconfirmed. A code sent to their school mailbox confirms it.
+A student can turn on an online profile: a nickname, an avatar, and their streak, level and study time for the people they choose. It belongs to the portal account they use in the app. It starts unconfirmed. Signing in to PUP inside the app confirms it and gives the student an IntPortal ID, such as `2026-293`.
 
 ## Direction and references
 
 - The owner, 2026-12-22: "a personal identity binded to their portal, with confirmed account and unconfirmed account, and they can see other people's stats".
 - [ADR 0007](../adr/0007-optional-online-layer.md) says what may leave the phone. [ADR 0008](../adr/0008-online-backend.md) says where it goes. The [threat model](reference/online/THREAT-MODEL.md) and [launch gates](reference/online/LAUNCH-GATES.md) apply.
-- No portal gives us a safe way to prove a sign-in to a server. PUP gives students a mailbox at `@iskolarngbayan.pup.edu.ph`, so the mailbox is the proof.
+- The owner, later the same day: the key to confirming is "that they logged in to the PUP system". That makes a verified student in our database with their own ID, "like 2026-293", and their data is saved there, "but not personal data like grades". Also: 18 and over is right, since the app is for college students.
+- No portal can tell our server that a sign-in happened, so the server takes the app's word for it. What that allows, and what limits it, is in the threat model.
 
 ## Keep
 
 - The whole app, offline, with no account.
 - One encrypted file per student on the phone.
-- Portal logins stay in the keychain and go only to the school.
+- Portal logins stay in the keychain and go only to the school. Confirming uses the sign-in the app already does. It never adds one.
 
 ## Behaviour
 
@@ -26,16 +27,18 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 - **C2. 18 and over, for now.** The phone already has the birthdate from the SIS sign-in. It checks it on the phone and sends only that the student is 18 or over. Without one, it asks for the birth year and needs 19 years between it and this one, because a year alone can't show 18. A younger student sees why, and keeps everything offline.
 - **C3. Tied to the portal account.** The profile belongs to the student's file on the phone. Signing in to the portal as someone else shows that person's profile, or none. An own-schedule student (061) can have one too.
 - **C4. Nickname and avatar.** A nickname of 3 to 16 letters, numbers, dots or underscores, unique and filtered for slurs and staff-like names. The avatar is a portal made from the app's own frames, motifs and ramps. No photos and no bio.
-- **C5. Moving phones.** Turning it on shows a recovery code once. The code, or the confirmed mailbox, moves the profile to a new phone.
+- **C5. Moving phones.** Turning it on shows a recovery code once. The code moves the profile to a new phone. So does signing in to the same PUP account there, after a two-day wait in which the old phone can say no.
 
 ### B. Unconfirmed and confirmed
 
 - **C6. Unconfirmed is the start.** A grey portal ring and the word "Unconfirmed". It can add friends, join a circle, and answer a friend's race. It can't join the ladder or send a race, because a race carries card text.
-- **C7. Confirming.** The student types their school mailbox and enters the six-digit code sent to it. The code lasts 15 minutes and five tries, and three codes a day. Codes that can't be sent today aren't queued.
-- **C8. What confirmed means.** A gold ring and "Confirmed PUP student mailbox". A tap says: "This person had a PUP mailbox when they confirmed. It isn't an endorsement by PUP."
-- **C9. One mailbox, one profile.** The server keeps a keyed hash of the address, never the address. The mail service sees it to deliver the code.
-- **C10. It lasts a school year,** then asks again, with a month's notice.
-- **C11. Other schools.** A school's mailbox domain has to be listed first. Until then its students are unconfirmed, and the page says so.
+- **C7. Confirming.** When the student is online and the app signs in to the SIS or eMabini, the profile becomes confirmed. There is nothing else to do. The password, the session and the pages stay on the phone.
+- **C8. The IntPortal ID.** Confirming gives a number: the year, a dash, and the order they joined in that year (`2026-293`). It never changes and is never given to anyone else. It isn't the PUP student number and can't be turned into it. It is shown to whoever may see the profile, and it can't be used to look someone up.
+- **C9. One PUP account, one profile.** The phone sends a scrambled form of the student number, once. The server scrambles it again with its own key, keeps only that, and never logs it.
+- **C10. It keeps itself fresh.** Each later sign-in renews it. After six months without one the ring turns grey. The ID stays, and the next sign-in turns it gold.
+- **C11. Two claims to one account.** If a second phone claims a PUP account that is taken, and the old phone says no, neither climbs the ladder until one of them enters a code sent to their school mailbox. This is the only use of the mailbox.
+- **C24. What the ring says.** "Confirmed PUP student". A tap says: "They signed in to PUP in the app. It isn't an endorsement by PUP."
+- **C25. Other schools.** Only a portal the app can sign in to can confirm. Until a school has one, its students are unconfirmed, and the page says so.
 
 ### C. What others see
 
@@ -54,24 +57,25 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 ### E. Leaving
 
 - **C20. Pause** hides the profile at once and stops sending.
-- **C21. Delete** in You, and on the website for someone without the app, removes the profile, events, friendships and hash from the live database at once. The page says when recovery copies expire. A profile the owner removed for abuse keeps only its mailbox hash, for a year, so it can't come straight back. The privacy page says so.
+- **C21. Delete** in You, and on the website for someone without the app, removes the profile, events, friendships, card and scrambled number from the live database at once. The page says when recovery copies expire. A profile the owner removed for abuse keeps only its scrambled student number, for a year, so it can't come straight back. The privacy page says so.
 - **C22. A copy.** "Download my online data" gives a readable file.
 - **C23. Block and report** on every profile. A block works both ways and everywhere: profile, circle, league, race. In a shared circle or league each sees "Someone" in the other's place. Blocking also changes the student's friend code. A nickname reported by three confirmed people is hidden until the owner looks.
 
 ## Copy
 
 - Button: "Go online". Page: "This goes up" and "This never leaves your phone".
-- Rings: "Unconfirmed", "Confirmed PUP student mailbox".
+- Rings: "Unconfirmed", "Confirmed PUP student".
+- Confirmed: "You're confirmed. Your IntPortal ID is {id}."
+- Moving phones: "Someone signed in to your PUP account on another phone and wants this profile. Is that you?"
 - Under 18: "Online profiles are for students 18 and over for now. Everything else works the same."
-- Code sent: "We sent a code to your school mailbox. Check Junk too."
-- Codes used up today: "We've sent all of today's codes. Try again tomorrow."
+- Tie: "Two phones say this is their PUP account. Enter the code we sent to your school mailbox."
 - Delete: "Delete your online profile? Your notes, decks and streak stay on this phone."
 
 ## Data shape
 
-- Server, D1: `accounts(id, pubkey, nick, avatar, campus?, tier, visibility, created)`, `confirmations(account, school, mailbox_hmac, at, expires)`, `events(id, account, day, at, deck_h, card_h, mode, kind, rating, right, ms)`, `days(account, day, cards, right, ms, xp)`, `shown(account, streak, level, rests)`, `blocks`, `reports`. Ids are random. Events fold into `days` after eight days and go, so exact times don't stay.
+- Server, D1: `accounts(id, pubkey, nick, avatar, campus?, tier, visibility, created)`, `confirmations(account, school, person_hmac, at, renewed)`, `ids(number, year, account)`, `items(account, item, day)` for the card (069), `events(id, account, day, at, deck_h, card_h, mode, kind, rating, right, ms)`, `days(account, day, cards, right, ms, xp)`, `shown(account, streak, level, rests)`, `blocks`, `reports`. Ids are random. Events fold into `days` after eight days and go, so exact times don't stay.
 - `crates/intportal-core/src/online/`: types, outbox and signing are pure. The client is behind `net`, with a trait and a fake like `guard::Sis`. One fixed host, no cookies, no redirects.
-- `src-tauri/src/commands/online.rs`, with its own lock. It never runs inside a portal sync.
+- `src-tauri/src/commands/online.rs`, with its own lock. It never runs inside a portal sync. The sync leaves a note, "signed in to PUP at this time", and the outbox sends it.
 - The key pair is in the keychain, under the student's file.
 - `intportal-web` answers with a sample profile.
 
@@ -94,7 +98,6 @@ The ring's state is always in words. The code field takes a pasted or suggested 
 
 - Chat, comments, photos, bios.
 - Sync between devices (056).
-- Confirming by portal sign-in alone.
 
 ## Test map
 
@@ -103,7 +106,7 @@ The ring's state is always in words. The code field takes a pasted or suggested 
 | C1, C18 | a network test: with online off, no request to the host; with the server down, every tab opens |
 | C2 | core test: 17 years 364 days, 18 today, a birth year 18 and 19 years back; the request carries only a yes |
 | C3 | two students on one phone |
-| C6 to C11 | server tests: wrong code, sixth try, fourth code, same mailbox twice, expiry |
+| C6 to C11, C24, C25 | server tests: two phones at once get two different IDs, a deleted ID is never reused, the same PUP account twice, the old phone's no, six months and a day. Core tests: a failed sign-in, the demo and own schedule never confirm; the request holds no password, cookie, page or student number |
 | C12 to C15, C23 | server tests: every visibility against friend, league, circle, stranger and blocked; a session at 14:10 shows to others at 18:00 |
 | C16, C17 | outbox tests: airplane mode, a crash mid-send, the same batch twice, eight days late |
 | C19 | `server/xp-cases.json` run by Rust and TypeScript; a forged streak of 9,999 changes no rank |
@@ -111,5 +114,4 @@ The ring's state is always in words. The code field takes a pasted or suggested 
 
 ## Open questions
 
-1. Has the owner a PUP mailbox to test with, and do the codes arrive?
-2. Under 18: leave it closed, or add a guardian's consent later?
+1. Should the ladder also ask for the mailbox code, if fakes turn up in the closed test?

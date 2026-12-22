@@ -1,6 +1,6 @@
 # 067 The exam run
 
-**Status:** draft
+**Status:** approved (the owner, 2026-12-22; the rules and data first, the screens with the redesign)
 
 ## What changes for the student
 

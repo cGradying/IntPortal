@@ -152,6 +152,14 @@ _Avoid_: freeze, shield, life
 Points for recalling cards, the same on the phone and the server. Not the score of one session, which stays in the session.
 _Avoid_: score, coins
 
+**Student card**:
+The IntPortal card a student personalizes and shows. Never a school ID. (Spec 069, draft.)
+_Avoid_: ID, school ID
+
+**Fame**:
+What studying earns to spend on the student card. Spending it never lowers XP.
+_Avoid_: coins, credits, points
+
 **Ghost**:
 A saved Quiz run that can be raced later: the student's own best, or a friend's.
 _Avoid_: replay, bot
@@ -161,7 +169,7 @@ The plan for one exam: its decks, the days left and today's share of cards. (Spe
 _Avoid_: review plan, cram mode
 
 **The other side**:
-The student's pixel island behind the portal, one district per subject. (Spec 068, draft.)
+The student's pixel island behind the portal, one district per subject. (Spec 068, on hold.)
 _Avoid_: city, base, garden; not the Campus scene
 
 ### Online
@@ -173,8 +181,12 @@ What a student chose to show online: nickname, avatar and a few study numbers. I
 _Avoid_: account (that is the portal login)
 
 **Unconfirmed**, **Confirmed**:
-Whether the student has shown they control a mailbox at their school. It says nothing about the school approving anything.
+Whether the student has signed in to their PUP account in the app. It says nothing about the school approving anything.
 _Avoid_: verified, official
+
+**IntPortal ID**:
+The number a confirmed student gets, the year and the order they joined, such as `2026-293`.
+_Avoid_: student number (that is PUP's), user ID
 
 **Circle**:
 A small invited group, usually a block section, with one goal for the week.

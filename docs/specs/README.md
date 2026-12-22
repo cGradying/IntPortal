@@ -62,11 +62,12 @@ Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumb
 | [062-lar-v3](062-lar-v3.md) | shipped | LAR makes notes from the chat, edits notes with Undo, makes quizzes with wrong answers, and gives long answers with Keep going |
 | [063-lar-v3-screens](063-lar-v3-screens.md) | shipped | LAR's note and edit cards in their picked look, Quiz mode from the study faces, the deck's LAR box, streaming words and a header that follows the theme, sharper wrong answers, Keep going that continues |
 | [064-lar-calendar](064-lar-calendar.md) | shipped | LAR adds, moves and marks done the student's deadlines, changes a class for one week or every week, and moves or deletes its own reminders, behind a card with Undo |
-| [065-safe-fast-sync](065-safe-fast-sync.md) | draft | A sync that never undoes a change or empties the week, a faster launch and faster answers, less work in the background |
-| [066-study-habit](066-study-habit.md) | draft | Practice counts toward the streak, rest days, XP, three quests a day, racing your own best run, a deck as a file, a week in one picture; offline |
-| [067-exam-run](067-exam-run.md) | draft | An exam becomes a countdown with a plan: how ready you'll be, today's share of cards, weak spots; offline |
-| [068-other-side](068-other-side.md) | draft | A pixel island behind the portal that grows with what the student has learned; offline |
-| [070-online-profile](070-online-profile.md) | draft | An optional online profile tied to the portal account, unconfirmed until a code to the school mailbox confirms it |
+| [065-safe-fast-sync](065-safe-fast-sync.md) | building | A sync that never undoes a change or empties the week, a faster launch and faster answers, less work in the background |
+| [066-study-habit](066-study-habit.md) | approved | Practice counts toward the streak, rest days, XP, three quests a day, racing your own best run, a deck as a file, a week in one picture; offline |
+| [067-exam-run](067-exam-run.md) | approved | An exam becomes a countdown with a plan: how ready you'll be, today's share of cards, weak spots; offline |
+| [068-other-side](068-other-side.md) | on hold | A pixel island behind the portal that grows with what the student has learned; offline |
+| [069-student-card](069-student-card.md) | draft | An IntPortal card to personalize and show, with items bought with Fame earned by studying |
+| [070-online-profile](070-online-profile.md) | draft | An optional online profile tied to the portal account, confirmed by signing in to PUP in the app, with an IntPortal ID |
 | [071-friends-circles](071-friends-circles.md) | draft | Friends by QR, friend streaks, cheers, and a weekly goal for a block section |
 | [072-ladder](072-ladder.md) | draft | A weekly ladder in groups of 25, five tiers, term seasons, and a friends board |
 | [073-live-races](073-live-races.md) | draft | Racing a friend's saved run, and later live rooms for two to eight |

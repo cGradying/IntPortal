@@ -23,7 +23,7 @@ Every week, confirmed students climb a ladder with about 25 others who study as 
 
 ## Behaviour
 
-- **C1. Joining is a choice.** Confirmed profiles only (070 C6). A student can leave in the middle of a week, and nobody is told.
+- **C1. Joining is a choice.** Confirmed profiles only (070 C6, C7). A student can leave in the middle of a week, and nobody is told.
 - **C2. The week** runs from Monday 00:00 to Sunday 23:59, Manila time. Events that arrive by Monday 06:00 count for the week they happened in. Later ones, up to seven days, still count toward the second way up (C5).
 - **C3. Groups of about 25,** made on Monday from everyone who studied last week, by tier and then by last week's XP. A tier with fewer than ten is joined to the next one down. Someone new, or back after a break, joins a group with room until Wednesday, and after that plays for the second way up.
 - **C4. Five tiers:** Tanso, Pilak, Ginto, Perlas, Brilyante.

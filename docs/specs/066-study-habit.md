@@ -1,6 +1,6 @@
 # 066 The study habit: a day that counts, XP, rest days and quests
 
-**Status:** draft
+**Status:** approved (the owner, 2026-12-22: "go with fair streak"; the rules and data first, the screens with the redesign)
 
 ## What changes for the student
 
@@ -52,7 +52,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
   A flashcard pays the same for every rating, so nobody gains by calling a miss "Good" and spoiling their own schedule. New cards pay little, so adding cards is never the quick way to points.
 - **C9. A day has a ceiling.** At most 400 XP a day from cards. Past it the session says so and the cards still count for the schedule.
-- **C10. Levels.** Total XP gives a level that never goes down: level n takes 100 × n² XP. A level unlocks looks only: portal frames, LAR's cube colours, card backs. Each one says what unlocks it before it is earned. Nothing is random and nothing is sold.
+- **C10. Levels.** Total XP gives a level that never goes down: level n takes 100 × n² XP. A level unlocks looks only, for the student card (069 C12). Each one says what unlocks it before it is earned. Nothing is random and nothing is sold for money.
 
 ### C. Quests
 
@@ -143,5 +143,4 @@ The study card reads as one sentence: "12-day streak. 6 of 10 cards today. Next 
 
 ## Open questions
 
-1. Is five cards the right size for a study day? The spec assumes yes.
-2. What do levels unlock? Needs a design picks round.
+None. What levels unlock moved to 069.
