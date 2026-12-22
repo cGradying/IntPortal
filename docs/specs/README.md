@@ -64,7 +64,7 @@ Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumb
 | [064-lar-calendar](064-lar-calendar.md) | shipped | LAR adds, moves and marks done the student's deadlines, changes a class for one week or every week, and moves or deletes its own reminders, behind a card with Undo |
 | [065-safe-fast-sync](065-safe-fast-sync.md) | building | A sync that never undoes a change or empties the week, a faster launch and faster answers, less work in the background |
 | [066-study-habit](066-study-habit.md) | building | Practice counts toward the streak, rest days, XP, three quests a day, racing your own best run, a deck as a file, a week in one picture; offline |
-| [067-exam-run](067-exam-run.md) | approved | An exam becomes a countdown with a plan: how ready you'll be, today's share of cards, weak spots; offline |
+| [067-exam-run](067-exam-run.md) | building | An exam becomes a countdown with a plan: how ready you'll be, today's share of cards, weak spots; offline |
 | [068-other-side](068-other-side.md) | on hold | A pixel island behind the portal that grows with what the student has learned; offline |
 | [069-student-card](069-student-card.md) | approved | An IntPortal card to personalize and show, with items bought with Fame earned by studying, and supporter frames from the website |
 | [070-online-profile](070-online-profile.md) | draft | An optional online profile tied to the portal account, confirmed by signing in to PUP in the app, with an IntPortal ID |

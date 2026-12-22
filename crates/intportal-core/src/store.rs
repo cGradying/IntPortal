@@ -3,6 +3,7 @@
 //! One JSON value per key: the data is small and read whole.
 
 use crate::backup::Backup;
+use crate::exam_run::ExamRun;
 use crate::grades::{GradeReport, Goals};
 use crate::model::ClassSession;
 use crate::notes::Note;
@@ -781,6 +782,15 @@ impl Store {
         self.put("habit", h)
     }
 
+    /// The exam runs (067), as saved. `exam_run::current` gives them the date their exam has now.
+    pub fn exam_runs(&self) -> Result<Vec<ExamRun>, StoreError> {
+        self.get_or_default("exam_runs")
+    }
+
+    pub fn save_exam_runs(&self, runs: &[ExamRun]) -> Result<(), StoreError> {
+        self.put("exam_runs", &runs)
+    }
+
     /// Best scores by deck id, or `all` for the all-due session (055 C14, 066 C23).
     pub fn bests(&self) -> Result<BTreeMap<String, u32>, StoreError> {
         self.get_or_default("study_bests")
@@ -971,6 +981,9 @@ impl Store {
         }
         if let Some(best) = &b.study_bests {
             kv.push(("study_bests", serde_json::to_string(best)?));
+        }
+        if let Some(runs) = &b.exam_runs {
+            kv.push(("exam_runs", serde_json::to_string(runs)?));
         }
         for (k, json) in kv {
             tx.execute(UPSERT, params![k, json])?;
