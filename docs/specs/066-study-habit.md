@@ -32,8 +32,8 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 - **C3. The daily goal is separate.** 5, 10, 20 or 30 cards, 10 to start, changed in Study. Missing the goal never touches the streak.
 - **C4. The streak is counted from the days.** It is worked out from the set of study days each time, so a phone clock set back, or a flight west, can't reset it. An answer dated up to two days before the last study day counts for that day. Further back than that, the phone's date is used, so a clock that was wrong once can't lock the streak. A day already counted is never lost. Someone can still fill an old gap on their own phone by changing its date; the server doesn't take it (threat model).
 - **C5. Rest days cover a miss.** A student starts with one rest day, earns one for every seven study days, and holds at most two. A missed day uses one by itself. The week shows it as a rest, not a gap.
-- **C6. Breaks.** The student can set a break of up to 30 days (sem break, a sick week). The streak sleeps through it and wakes on the next study day.
-- **C7. Win it back.** The day after a streak ends, 20 cards or twice the daily goal, whichever is more, restores it. Once every 30 days.
+- **C6. Breaks.** The student can set a break of up to 30 days (sem break, a sick week), starting today or later. The streak sleeps through it and wakes on the next study day.
+- **C7. Win it back.** The day after a streak ends (the first day the rest days no longer cover), 20 cards or twice the daily goal, whichever is more, restores it. Once every 30 days.
 
 ### B. XP
 
@@ -51,7 +51,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
   | A quest done | 10 |
 
   A flashcard pays the same for every rating, so nobody gains by calling a miss "Good" and spoiling their own schedule. New cards pay little, so adding cards is never the quick way to points.
-- **C9. A day has a ceiling.** At most 400 XP a day from cards. Past it the session says so and the cards still count for the schedule.
+- **C9. A day has a ceiling.** At most 400 XP a day from cards. Goal and quest XP is counted apart, because the ladder counts cards only (072). Past it the session says so and the cards still count for the schedule.
 - **C10. Levels.** Total XP gives a level that never goes down: level n takes 100 × n² XP. A level unlocks looks only, for the student card (069 C12). Each one says what unlocks it before it is earned. Nothing is random, and nothing here is also sold (069 C12).
 
 ### C. Quests

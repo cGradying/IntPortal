@@ -529,6 +529,8 @@ export const api = {
   /** Saves one answer and returns the card. Practice counts toward the day and leaves the schedule alone. */
   reviewCard: (deckId: string, cardId: string, rating: Rating, today: string, how: { face: Face; ms: number; practice: boolean }) =>
     invoke<Card>("review_card", { deckId, cardId, rating, today, utcOffset: -new Date().getTimezoneOffset(), ...how }),
+  /** A deck's best score (or `all`'s) before this one. A `score` that beats it is kept. */
+  studyBest: (deck: string, score: number) => invoke<number>("study_best", { deck, score }),
   /** Seconds until the next review for Again, Hard, Good and Easy. */
   reviewPreview: (memory: Memory) => invoke<[number, number, number, number]>("review_preview", { memory }),
   checkAnswer: (card: Card, typed: string) => invoke<boolean>("check_answer", { card, typed }),

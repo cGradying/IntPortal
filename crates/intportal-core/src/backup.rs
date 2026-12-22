@@ -9,7 +9,7 @@ use crate::store::Snapshot;
 #[cfg(feature = "store")]
 use crate::store::{Store, StoreError};
 use crate::study::{Deck, Stats};
-use crate::study_log::{Days, StudyEvent};
+use crate::study_log::{Days, Habit, StudyEvent};
 use crate::syllabus::Plan;
 use crate::today::{ClassInfo, Marks};
 use serde::{Deserialize, Serialize};
@@ -115,6 +115,10 @@ pub struct Backup {
     pub study_days: Days,
     #[serde(default)]
     pub study_events: Vec<StudyEvent>,
+    #[serde(default)]
+    pub study_bests: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub habit: Habit,
     /// The webview's saved themes (`[{id, code}]`), handed in by the UI.
     #[serde(default)]
     pub themes: Vec<serde_json::Value>,
@@ -169,6 +173,7 @@ impl Backup {
     pub fn make(store: &Store, student: &str, salt: [u8; 16], themes: Vec<serde_json::Value>, now: i64) -> Result<Backup, StoreError> {
         let Snapshot { sessions, marks, colors, class_info, goals, syllabus, own_deadlines, done, .. } = store.load()?;
         let study_days = store.study_days()?;
+        let habit = store.habit()?;
         Ok(Backup {
             app: APP.into(),
             version: VERSION,
@@ -184,9 +189,11 @@ impl Backup {
             own_deadlines,
             own_classes: sessions.into_iter().filter(|s| s.own).collect(),
             done,
-            study_stats: crate::study_log::to_stats(&study_days),
+            study_stats: crate::study_log::to_stats(&study_days, &habit),
             study_days,
             study_events: store.study_events()?,
+            study_bests: store.bests()?,
+            habit,
             themes,
             photos: store.backup_photos()?,
         })
@@ -262,6 +269,8 @@ mod tests {
         for n in 1..=4 {
             s.answer(None, answered("1", Date::new(2026, 12, n))).unwrap();
         }
+        s.beat("d", 140).unwrap();
+        s.save_habit(&Habit { goal: 20, ..Default::default() }).unwrap();
         s
     }
 
@@ -276,7 +285,7 @@ mod tests {
         let text = file(&s);
         let v: serde_json::Value = serde_json::from_str(&text).unwrap();
         let keys: Vec<&str> = v.as_object().unwrap().keys().map(String::as_str).collect();
-        let allowed = ["app", "class_info", "colors", "decks", "done", "goals", "made", "marks", "notes", "own_classes", "own_deadlines", "photos", "student", "study_days", "study_events", "study_stats", "syllabus", "themes", "version"];
+        let allowed = ["app", "class_info", "colors", "decks", "done", "goals", "habit", "made", "marks", "notes", "own_classes", "own_deadlines", "photos", "student", "study_bests", "study_days", "study_events", "study_stats", "syllabus", "themes", "version"];
         assert_eq!(keys, allowed, "a new field in the file has to be added here on purpose");
         for secret in [ME, "password", "birth", "token", "keychain", "sis8.pup.edu.ph", "last_synced", "sessions", "grades", "mabini"] {
             assert!(!text.to_lowercase().contains(&secret.to_lowercase()), "backup mentions {secret}");
@@ -304,7 +313,7 @@ mod tests {
         s.answer(None, answered("9", Date::new(2026, 12, 20))).unwrap();
         s.restore(&Backup::parse(&v.to_string()).unwrap()).unwrap();
         let days = s.study_days().unwrap();
-        assert_eq!((streak(&days, Date::new(2026, 12, 4)).days, days.len()), (60, 60), "and the phone's own days are replaced");
+        assert_eq!((streak(&days, &Habit::default(), Date::new(2026, 12, 4)).days, days.len()), (60, 60), "and the phone's own days are replaced");
         assert!(s.study_events().unwrap().is_empty());
     }
 
@@ -323,7 +332,7 @@ mod tests {
         assert_eq!((&x.marks, &x.colors, &x.class_info, &x.goals, &x.syllabus, &x.own_deadlines), (&y.marks, &y.colors, &y.class_info, &y.goals, &y.syllabus, &y.own_deadlines));
         let done: Vec<&str> = y.done.iter().map(String::as_str).collect();
         assert_eq!(done, ["mab:9", "own:own1"], "eMabini Done marks stay, own ones come from the file");
-        assert_eq!((a.notes().unwrap(), a.decks().unwrap(), a.study_days().unwrap(), a.study_events().unwrap()), (fresh.notes().unwrap(), fresh.decks().unwrap(), fresh.study_days().unwrap(), fresh.study_events().unwrap()));
+        assert_eq!((a.notes().unwrap(), a.decks().unwrap(), a.study_days().unwrap(), a.study_events().unwrap(), a.bests().unwrap(), a.habit().unwrap()), (fresh.notes().unwrap(), fresh.decks().unwrap(), fresh.study_days().unwrap(), fresh.study_events().unwrap(), fresh.bests().unwrap(), fresh.habit().unwrap()));
         assert_eq!(y.class_info.len(), 1, "030 C1 info comes back");
         assert_eq!(y.host, None, "SIS data isn't restored");
         assert_eq!(b.preview().notes, 1);

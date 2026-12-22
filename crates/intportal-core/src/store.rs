@@ -7,7 +7,7 @@ use crate::grades::{GradeReport, Goals};
 use crate::model::ClassSession;
 use crate::notes::Note;
 use crate::study::{Deck, Stats};
-use crate::study_log::{self, DayTotal, Days, Left, StudyEvent};
+use crate::study_log::{self, DayTotal, Days, Habit, Left, StudyEvent};
 use crate::syllabus::Plan;
 use crate::today::{ClassInfo, Marks};
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
@@ -710,6 +710,10 @@ impl Store {
     pub fn delete_deck(&self, id: &str) -> Result<(), StoreError> {
         self.db.execute("DELETE FROM decks WHERE id = ?1", [id])?;
         self.db.execute("DELETE FROM chunks WHERE note_key = ?1", [format!("card:{id}")])?;
+        let mut bests = self.bests()?;
+        if bests.remove(id).is_some() {
+            self.put("study_bests", &bests)?;
+        }
         Ok(())
     }
 
@@ -736,11 +740,40 @@ impl Store {
             .unwrap_or_default();
         // Counting what's left reads every deck, so it stops once the day counts.
         let left = if total.studied { Left { due: 0, cards: 0 } } else { Left::of(&self.decks()?, e.at) };
-        total.add(&e, seen, left);
+        let habit = self.habit()?;
+        total.add(&e, seen, left, habit.goal);
+        if !total.won_back && total.cards >= habit.goal {
+            total.won_back = study_log::wins_back(&self.study_days()?, &habit, e.day, total.cards);
+        }
         tx.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
         tx.execute("DELETE FROM study_events WHERE day < ?1", [e.day.add_days(-study_log::KEEP_DAYS).to_string()])?;
         tx.commit()?;
         Ok(total)
+    }
+
+    /// The daily goal and the breaks.
+    pub fn habit(&self) -> Result<Habit, StoreError> {
+        Ok(self.get("habit")?.unwrap_or_default())
+    }
+
+    pub fn save_habit(&self, h: &Habit) -> Result<(), StoreError> {
+        self.put("habit", h)
+    }
+
+    /// Best scores by deck id, or `all` for the all-due session (055 C14, 066 C23).
+    pub fn bests(&self) -> Result<BTreeMap<String, u32>, StoreError> {
+        Ok(self.get("study_bests")?.unwrap_or_default())
+    }
+
+    /// Keeps `score` when it beats the deck's best. Returns the best from before.
+    pub fn beat(&self, deck: &str, score: u32) -> Result<u32, StoreError> {
+        let mut bests = self.bests()?;
+        let before = bests.get(deck).copied().unwrap_or(0);
+        if score > before {
+            bests.insert(deck.to_string(), score);
+            self.put("study_bests", &bests)?;
+        }
+        Ok(before)
     }
 
     pub fn study_days(&self) -> Result<Days, StoreError> {
@@ -901,6 +934,8 @@ impl Store {
             ("syllabus", serde_json::to_string(&b.syllabus)?),
             ("own_deadlines", serde_json::to_string(&b.own_deadlines)?),
             ("done", serde_json::to_string(&done)?),
+            ("habit", serde_json::to_string(&b.habit)?),
+            ("study_bests", serde_json::to_string(&b.study_bests)?),
         ];
         if let Some(c) = class_info {
             kv.push(("class_info", serde_json::to_string(&c)?));
@@ -956,10 +991,10 @@ mod tests {
         let store = Store::in_memory().unwrap();
         store.put("study_stats", &Stats { streak: 60, last_day: Some(dec(4)), reviews_today: 2, ..Default::default() }).unwrap();
         store.move_old_stats().unwrap();
-        assert_eq!(study_log::streak(&store.study_days().unwrap(), dec(5)).days, 60);
+        assert_eq!(study_log::streak(&store.study_days().unwrap(), &Habit::default(), dec(5)).days, 60);
         store.answer(None, answered("1", dec(5))).unwrap();
         store.move_old_stats().unwrap();
-        assert_eq!(study_log::streak(&store.study_days().unwrap(), dec(5)).days, 61, "opening again changes nothing");
+        assert_eq!(study_log::streak(&store.study_days().unwrap(), &Habit::default(), dec(5)).days, 61, "opening again changes nothing");
         store.db.execute(UPSERT, params!["study_stats", "not json"]).unwrap();
         store.move_old_stats().expect("an unreadable row doesn't stop the store from opening");
     }
@@ -981,6 +1016,35 @@ mod tests {
         deck.name = "Renamed".into();
         store.answer(Some(&deck), answered("5", dec(1))).unwrap();
         assert_eq!((store.deck("d").unwrap().unwrap().name.as_str(), store.study_events().unwrap().len()), ("Renamed", 7));
+    }
+
+    #[test]
+    fn c7_a_streak_is_won_back_as_the_cards_come_in() {
+        let store = Store::in_memory().unwrap();
+        for n in 1..=3 {
+            store.answer(None, answered("1", dec(n))).unwrap();
+        }
+        let streak = || study_log::streak(&store.study_days().unwrap(), &store.habit().unwrap(), dec(6)).days;
+        assert_eq!(streak(), 0);
+        for c in 1..=19 {
+            store.answer(None, answered(&c.to_string(), dec(6))).unwrap();
+        }
+        assert_eq!(streak(), 1);
+        assert!(store.answer(None, answered("20", dec(6))).unwrap().won_back);
+        assert_eq!(streak(), 4);
+        assert!(store.answer(None, answered("21", dec(6))).unwrap().won_back, "and it stays");
+    }
+
+    #[test]
+    fn c23_bests_are_kept_with_the_decks() {
+        let store = Store::in_memory().unwrap();
+        store.save_deck(&Deck { id: "d".into(), name: "D".into(), subject: None, cards: vec![] }).unwrap();
+        assert_eq!([store.beat("d", 90).unwrap(), store.beat("d", 60).unwrap(), store.beat("d", 120).unwrap()], [0, 90, 90]);
+        store.beat("all", 5).unwrap();
+        store.forget_sis().unwrap();
+        assert_eq!(store.bests().unwrap(), BTreeMap::from([("all".into(), 5), ("d".into(), 120)]), "signing out keeps them");
+        store.delete_deck("d").unwrap();
+        assert_eq!(store.bests().unwrap(), BTreeMap::from([("all".into(), 5)]));
     }
 
     #[test]
