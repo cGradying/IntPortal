@@ -1,6 +1,6 @@
 # 066 The study habit: a day that counts, XP, rest days and quests
 
-**Status:** approved (the owner, 2026-12-22: "go with fair streak"; the rules and data first, the screens with the redesign)
+**Status:** building (approved by the owner, 2026-12-22: "go with fair streak"; the rules and data first, the screens with the redesign)
 
 ## What changes for the student
 
