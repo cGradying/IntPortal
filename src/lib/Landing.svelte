@@ -20,7 +20,7 @@
   import { portalApiFor } from "./portalApi";
   import { buzz } from "./haptics";
   import { landingAt, restAt } from "./landing";
-  import { adopt, app, refreshLogins, syncNow } from "./state.svelte";
+  import { adopt, app, refreshLogins, syncIfStale } from "./state.svelte";
   import { setCampus } from "./profile";
   import { isDarkLook } from "./welcome/intro";
   import Talk from "./welcome/Talk.svelte";
@@ -169,7 +169,7 @@
     const frame = (now: number) => {
       t = Math.max(0, (now - t0) / 1000);
       if (moment.phase === "entered") {
-        if (signedIn) syncNow();
+        if (signedIn) syncIfStale();
         onenter();
         return;
       }

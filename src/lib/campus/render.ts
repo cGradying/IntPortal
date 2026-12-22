@@ -70,23 +70,14 @@ export function startStrip(cv: HTMLCanvasElement, scene: Built, o: StripOptions)
   }
 
   // Twelve frames a second is the art's own rate.
-  let last = 0;
   let loop: (() => void) | null = null;
-  let seen = true;
-  const tick = (ms: number) => {
-    if (ms - last < 83) return;
-    last = ms;
-    paint(ms);
-  };
   function run() {
-    if (!reduce && seen && !loop) loop = animate(tick, () => cv);
+    if (!reduce && !loop) loop = animate(paint, () => cv, () => 83);
   }
   function halt() {
     loop?.();
     loop = null;
   }
-  const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => ((seen = e.isIntersecting) ? run() : halt())) : null;
-  io?.observe(cv);
   const minute = setInterval(() => reduce && paint(performance.now()), 60_000);
   paint(performance.now());
   run();
@@ -102,8 +93,9 @@ export function startStrip(cv: HTMLCanvasElement, scene: Built, o: StripOptions)
     draw: (ms = performance.now()) => paint(ms),
     stop() {
       halt();
-      io?.disconnect();
       clearInterval(minute);
+      // A phone keeps only a few contexts; without this the oldest view on screen loses its own.
+      gl?.ctx.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

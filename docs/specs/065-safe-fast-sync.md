@@ -1,6 +1,6 @@
 # 065 Safe sync, faster everything
 
-**Status:** building (C1 and C2 first, in #386)
+**Status:** building (C1 and C2 in #386, C3 and C6 in #388, then C4, C8, C9 and C11)
 
 ## What changes for the student
 
@@ -29,17 +29,17 @@ A change made while the app is syncing is never undone, and a bad page from the 
 
 ### B. Less waiting
 
-- **C4. Fresh data opens as is.** A launch or a return to the app within 30 minutes of a good sync does not sync. Pull to sync does.
+- **C4. Fresh data opens as is.** A launch within 30 minutes of a good sync does not sync, each portal by its own time. A tap or a pull always does. Loading past terms signs in by itself when there is no session yet.
 - **C5. The answer comes first.** The haptic, the sound and the card's motion start on the tap, before the save returns. A save that fails puts the card back, as 055 Errors says.
 - **C6. Small replies.** Rating a card returns that card and the stats, not the deck.
 - **C7. Today first.** Launch loads the code for Today. The other tabs, the landing, the theme maker and LAR's window load after Today is on screen, or when tapped.
 
 ### C. Less work
 
-- **C8. Reminders are rebuilt only when they changed.** The app compares the new list with the last one it set, and sends one batch when they differ. An edit that changes no reminder sends nothing.
-- **C9. Still things stay still.** LAR draws at most 30 frames a second and stops when he is off screen, as the campus strip does. A 3D view releases its WebGL context when its page closes.
+- **C8. Reminders are rebuilt only when they changed.** The app compares the new list with what the phone has queued and what it last set, and sends only the ones that differ. An edit that changes no reminder sends nothing.
+- **C9. Still things stay still.** LAR draws at most 30 frames a second while idle, thinking or asleep, and stops when he is off screen, as the campus strip does. His quick moves keep every frame. A 3D view releases its WebGL context when its page closes.
 - **C10. Numbers before and after.** `docs/ARCHITECTURE.md` gets a table, on a real iPhone and an Android phone: launch to Today (warm and cold), sync time, tap to haptic at 20, 200 and 1,000 cards, frames drawn in 60 s idle on Today, and native package size. The "before" row is filled in first. A change that doesn't move its number is dropped.
-- **C11. No demo in the app.** Native builds don't carry the browser demo's WebAssembly (`static/intportal_web.wasm`, 1.58 MB, *measured* in a local build). The release script fails if they do.
+- **C11. No demo in the app.** Native builds don't carry the browser demo's WebAssembly (`static/intportal_web.wasm`, 1.58 MB, *measured* in a local build). The build removes it.
 
 ## Copy
 
@@ -51,7 +51,7 @@ A change made while the app is syncing is never undone, and a bad page from the 
 - `src-tauri/src/lib.rs`: `refresh` splits into `fetch(client) -> Fetched` (no store) and `merge(&mut Snapshot, Fetched)` (no network).
 - `crates/intportal-core/src/sis/`: `merge` is pure and lives here, so C1 and C2 are core tests.
 - `Reviewed { card, stats }` replaces `Reviewed { deck, stats }`.
-- `state.svelte.ts`: `lastReminders` (a hash of the list) beside `calendarStamp`.
+- `src/lib/reminders.ts` (new, pure): `reminderChanges(want, queued, marks)`. The marks are short hashes in the page's storage, cleared with the student's other keys. No title is kept there.
 
 ## Errors
 
@@ -84,7 +84,7 @@ C2's line is a polite live region.
 | C8 | vitest: ten edits that change no reminder make no plugin call |
 | C9 | frame counter over 60 s idle, before and after |
 | C10 | the table in `docs/ARCHITECTURE.md` |
-| C11 | `scripts/` check run in CI on the build folder |
+| C11 | a build with the demo's file planted in `static/` comes out without it |
 
 ## Open questions
 
