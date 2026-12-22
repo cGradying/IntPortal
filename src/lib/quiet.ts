@@ -15,16 +15,23 @@ export function setCovered(on: boolean) {
 
 /**
  * Calls `frame` every animation frame while it can be seen, and stops asking for frames while it
- * can't. `where` is the element that draws, so one inside LAR's own window keeps going.
- * Returns the stop function.
+ * can't: the app is hidden, LAR's window covers it, or `where`, the element that draws, is scrolled
+ * out of view. One inside LAR's own window keeps going. `every` is the least time between two
+ * frames in ms, asked each time. Returns the stop function.
  */
-export function animate(frame: (now: number) => void, where?: () => Element | null | undefined): () => void {
+export function animate(frame: (now: number) => void, where?: () => Element | null | undefined, every: () => number = () => 0): () => void {
   let raf = 0;
-  const still = () => holdsStill({ hidden: document.hidden, covered: document.documentElement.hasAttribute("data-behind"), inShell: !!where?.()?.closest(".shell") });
+  let seen = true;
+  let last = -Infinity;
+  const still = () => !seen || holdsStill({ hidden: document.hidden, covered: document.documentElement.hasAttribute("data-behind"), inShell: !!where?.()?.closest(".shell") });
   const tick = (now: number) => {
     raf = 0;
     if (still()) return;
-    frame(now);
+    // A frame can land a hair early; without the slack a 33 ms rate would slip to 50.
+    if (now - last >= every() - 4) {
+      last = now;
+      frame(now);
+    }
     raf = requestAnimationFrame(tick);
   };
   const wake = () => {
@@ -32,9 +39,13 @@ export function animate(frame: (now: number) => void, where?: () => Element | nu
   };
   document.addEventListener("visibilitychange", wake);
   addEventListener(CHANGE, wake);
+  const el = where?.();
+  const io = el && typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; wake(); }) : null;
+  if (el) io?.observe(el);
   wake();
   return () => {
     cancelAnimationFrame(raf);
+    io?.disconnect();
     document.removeEventListener("visibilitychange", wake);
     removeEventListener(CHANGE, wake);
   };

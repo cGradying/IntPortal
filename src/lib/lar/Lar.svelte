@@ -66,7 +66,9 @@
   onMount(() => {
     if (driven !== undefined || reduce) return;
     const start = performance.now();
-    return animate((now) => (own = (now - start) / 1000), () => canvas);
+    // His slow states need no more than 30 frames a second (065 C9); what is quick keeps every frame.
+    const calm = () => (mode === "idle" || mode === "think" || mode === "sleep" ? 33 : 0);
+    return animate((now) => (own = (now - start) / 1000), () => canvas, calm);
   });
 
   // Starts idle, so a first state of error or spawn plays its entrance.

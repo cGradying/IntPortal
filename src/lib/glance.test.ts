@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, glanceView } from "./glance";
+import { ago, glanceView, isFresh } from "./glance";
 
 describe("glanceView", () => {
   it("counts down to the next class in the island's few characters", () => {
@@ -50,5 +50,16 @@ describe("glanceView idle", () => {
     expect(glanceView(undefined, undefined, false, false, false).idle).toBe(true);
     expect(glanceView({ kind: "next_today", code: "X", when: "in 5m" }, "X · in 5m", false, false, false).idle).toBeUndefined();
     expect(glanceView({ kind: "day_done", tomorrow: null }, "", false, false, true).idle).toBe(false);
+  });
+});
+
+describe("065 C4: fresh data opens as it is", () => {
+  const now = 1_800_000_000_000;
+  const ago = (min: number) => String(now / 1000 - min * 60);
+  it("29 minutes is fresh, 31 isn't", () => {
+    expect([isFresh(ago(0), now), isFresh(ago(29), now), isFresh(ago(31), now)]).toEqual([true, true, false]);
+  });
+  it("never synced, or a clock set back, isn't", () => {
+    expect([isFresh(null, now), isFresh("", now), isFresh(ago(-5), now)]).toEqual([false, false, false]);
   });
 });

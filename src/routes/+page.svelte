@@ -40,7 +40,7 @@
   import { watchDynamicIsland } from "$lib/glance";
   import { watchBars } from "$lib/bars";
   import { watchBack } from "$lib/back";
-  import { app, adopt, applyLook, forgetStudent, hasClasses, listenForTaps, refreshLogins, setRoom, setTextStyle, startClock, syncNow, watchGlance } from "$lib/state.svelte";
+  import { app, adopt, applyLook, forgetStudent, hasClasses, listenForTaps, refreshLogins, setRoom, setTextStyle, startClock, syncIfStale, watchGlance } from "$lib/state.svelte";
 
   let ready = $state(false);
   let signedIn = $state(false);
@@ -127,8 +127,8 @@
     ready = true;
     if (signedIn && snap !== null) {
       // Past the wait, Today opens with what is cached and the snapshot follows when it can.
-      if (snap === undefined) snapshot.then((s) => s && adopt(s));
-      syncNow();
+      if (snap === undefined) snapshot.then(async (s) => { if (s) await adopt(s); syncIfStale(); });
+      else syncIfStale();
       inside = true;
     } else {
       // A login that won't adopt lands on the landing (C34).
@@ -152,7 +152,7 @@
     setSchool(start.portal.theme); // a first sign-in sets the school (spec 045 C4), dive or not
     if (app.dive === "off") {
       greet = true;
-      if (signedIn) syncNow();
+      if (signedIn) syncIfStale();
       inside = true;
       return;
     }
@@ -160,7 +160,7 @@
     holdLanding = true;
     greet = true;
     dive = start;
-    if (signedIn) syncNow();
+    if (signedIn) syncIfStale();
     inside = true;
   }
 

@@ -14,6 +14,8 @@ import { larReminderIds } from "./assis/apply";
 import { whenUnlocked } from "./lock.svelte";
 import { oneOf, parseCards, type Cards } from "./you";
 import { anyReminderOn, dueDecks } from "./planning";
+import { parseMarks, reminderChanges, reminderMark } from "./reminders";
+import { isFresh } from "./glance";
 
 export type Tab = "today" | "schedule" | "grades" | "study" | "you";
 export type SyncState = "idle" | "syncing" | "ok" | "failed";
@@ -126,17 +128,18 @@ export async function scheduleReminders(ask = false) {
   const mine = ++generation;
   try {
     // Not cancelAll(): on iOS it sends no id list and the plugin refuses to decode it.
-    const queued = await pending();
     const lar = larReminderIds(); // reminders LAR set for the student stay queued
-    const stale = queued.filter((n) => !lar.has(n.id));
-    if (stale.length) await cancel(stale.map((n) => n.id));
-    app.queued = { count: 0, next: null, error: "" };
+    const queued = (await pending()).map((n) => n.id).filter((id) => !lar.has(id));
+    const none = async () => {
+      if (queued.length) await cancel(queued);
+      app.queued = { count: 0, next: null, error: "" };
+    };
     const on = (m: number) => (m >= 0 ? m : null);
-    if (!app.snapshot || !anyReminderOn({ lead: app.reminderLead, deadlineAt: app.deadlineAt, studyAt: app.studyAt, warmUp: app.warmUp, afterClass: app.afterClass, brief: app.brief })) return;
+    if (!app.snapshot || !anyReminderOn({ lead: app.reminderLead, deadlineAt: app.deadlineAt, studyAt: app.studyAt, warmUp: app.warmUp, afterClass: app.afterClass, brief: app.brief })) return await none();
     let allowed = await isPermissionGranted();
     if (!allowed && ask) allowed = (await requestPermission()) === "granted";
     app.notifications = allowed;
-    if (!allowed) return;
+    if (!allowed) return await none();
     const prefs = { deadlines: on(app.deadlineAt), study: on(app.studyAt), utc_offset: -new Date().getTimezoneOffset(), warm_up: app.warmUp, after_class: app.afterClass, brief: app.brief };
     const list = (await api.reminders(moment(), app.reminderLead, 7, prefs)).slice(0, Math.max(0, 64 - lar.size));
     if (mine !== generation) return;
@@ -147,18 +150,27 @@ export async function scheduleReminders(ask = false) {
     // The iOS plugin reads the ISO string's trailing Z as literal text and
     // takes the digits as local time, so hand it local wall-clock digits.
     const asLocalDigits = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000);
-    let ok = 0;
+    // Only what differs from the last time goes to the phone (065 C8): an edit that moves no reminder sends nothing.
+    const plan = reminderChanges(list, queued, parseMarks(read("remindersSet")), prefs.utc_offset);
+    if (plan.cancel.length) {
+      write("remindersSet", JSON.stringify(plan.kept));
+      await cancel(plan.cancel);
+    }
+    const set = { ...plan.kept };
+    let ok = Object.keys(set).length;
     let lastError = "";
-    for (const r of list) {
+    for (const r of plan.add) {
       if (mine !== generation) return;
       try {
         // Awaited notify, not sendNotification(): that one drops its promise, so failures go unseen.
         await invoke("plugin:notification|notify", { options: { id: r.id, title: r.title, body: r.body, schedule: Schedule.at(asLocalDigits(when(r))), extra: { open: r.open } } });
+        set[r.id] = reminderMark(r, prefs.utc_offset);
         ok++;
       } catch (e) {
         lastError = typeof e === "string" ? e : JSON.stringify(e);
       }
     }
+    if (plan.add.length) write("remindersSet", JSON.stringify(set));
     app.queued = { count: ok, next: list[0] ? { title: list[0].title, at: when(list[0]) } : null, error: ok < list.length ? lastError : "" };
   } catch (e) {
     // Reminders are best effort; the app works without them. Say why on You.
@@ -263,7 +275,7 @@ export async function forgetStudent() {
   }
 }
 // What the screens keep in localStorage that comes from the student's own data.
-const STUDENT_KEYS = ["calendarStamp", "stamped", "celebrated", "trendDrawn", "intportal.seen", "intportal.week.seen", "ip.doneWeek", "larReminders", "larStyle", "intportal.name", "intportal.campus", "intportal.focus", "intportal.hub.recent"];
+const STUDENT_KEYS = ["calendarStamp", "remindersSet", "stamped", "celebrated", "trendDrawn", "intportal.seen", "intportal.week.seen", "ip.doneWeek", "larReminders", "larStyle", "intportal.name", "intportal.campus", "intportal.focus", "intportal.hub.recent"];
 const STUDENT_PREFIXES = ["passedPopped-", "coach-dismissed-", "studyBest:"];
 
 /** Hands the next class to the home-screen widget and the Live Activity.
@@ -410,8 +422,19 @@ export async function mabiniSyncNow() {
   }
 }
 
-export async function syncNow() {
+/** What a launch does: syncs only the portals whose data is half an hour old or more (065 C4). */
+export function syncIfStale() {
+  if (app.mabiniConnected && !isFresh(app.mabini?.last_synced)) mabiniSyncNow();
+  if (!isFresh(app.snapshot?.last_synced)) sisSync();
+}
+
+/** What a tap or a pull does: always syncs. */
+export function syncNow() {
   if (app.mabiniConnected) mabiniSyncNow();
+  sisSync();
+}
+
+async function sisSync() {
   if (!app.sisConnected || app.sync === "syncing") return;
   app.sync = "syncing";
   try {

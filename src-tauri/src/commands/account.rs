@@ -138,18 +138,28 @@ pub async fn sync(state: tauri::State<'_, AppState>) -> Res<Snapshot> {
             other => return other,
         }
     }
-    let login = vault::load().ok_or("Not signed in")?;
-    let remembered = snapshot_of(&state)?.host;
-    let (client, rows) = guarded_sign_in(&state, &login, remembered.as_deref(), true).await?;
-    let snap = refresh(&state, &client, Some(rows)).await?;
+    let (client, snap) = sign_in_again(&state).await?;
     *guard = Some(client);
     Ok(snap)
 }
 
+/// A new session from the login in the keychain, and what it brought.
+async fn sign_in_again(state: &AppState) -> Res<(SisClient, Snapshot)> {
+    let login = vault::load().ok_or("Not signed in")?;
+    let remembered = snapshot_of(state)?.host;
+    let (client, rows) = guarded_sign_in(state, &login, remembered.as_deref(), true).await?;
+    let snap = refresh(state, &client, Some(rows)).await?;
+    Ok((client, snap))
+}
+
 #[tauri::command]
 pub async fn load_history(state: tauri::State<'_, AppState>) -> Res<Snapshot> {
-    let guard = state.client.lock().await;
-    let client = guard.as_ref().ok_or("Sync first")?;
+    let mut guard = state.client.lock().await;
+    // A launch with fresh data doesn't sync (065 C4), so there may be no session yet.
+    if guard.is_none() {
+        *guard = Some(sign_in_again(&state).await?.0);
+    }
+    let client = guard.as_ref().ok_or("Not signed in")?;
     let history = client.grade_history().await.map_err(err)?;
     // A grades page with no term list never empties the terms the phone has (065 C2).
     edit(&state, |s| {

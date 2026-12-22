@@ -36,6 +36,14 @@ export function glanceView(g: Glance | undefined, line: string | undefined, sync
   }
 }
 
+/** Data a sync brought this recently opens as it is (065 C4). A time ahead of the clock doesn't count. */
+const FRESH_SECS = 30 * 60;
+export function isFresh(secs: string | number | null | undefined, now = Date.now()): boolean {
+  if (!secs) return false;
+  const age = now / 1000 - Number(secs);
+  return age >= 0 && age < FRESH_SECS;
+}
+
 export function ago(secs: string | null | undefined, now = Date.now()): string {
   if (!secs) return "never";
   const m = Math.round((now / 1000 - Number(secs)) / 60);
