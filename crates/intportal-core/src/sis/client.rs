@@ -164,6 +164,19 @@ impl SisClient {
     }
 }
 
+#[cfg(feature = "store")]
+impl super::refresh::Pages for SisClient {
+    fn host(&self) -> &str {
+        SisClient::host(self)
+    }
+    async fn schedule(&self) -> Result<Vec<ScheduleRow>, Error> {
+        SisClient::schedule(self).await
+    }
+    async fn grades(&self) -> Result<(Vec<GradeRow>, BTreeMap<String, String>), Error> {
+        SisClient::grades(self).await
+    }
+}
+
 impl super::guard::Sis for SisClient {
     async fn probe(&self) -> Result<(), Error> {
         SisClient::probe(self).await

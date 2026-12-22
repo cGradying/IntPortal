@@ -7,7 +7,7 @@ use intportal_core::campus;
 use intportal_core::coach::{self, Nudge, PlanStep, Signals};
 use intportal_core::nudge;
 use intportal_core::deadline::{self, Deadline, Draft, OwnDeadline};
-use intportal_core::grades::{self, Goals, GradeReport, Standing};
+use intportal_core::grades::{self, Goals, Standing};
 use intportal_core::mabini::{LoginPage, MabiniClient, MabiniData};
 use intportal_core::notes::{self, Note};
 use intportal_core::schedule;
@@ -123,31 +123,8 @@ fn snapshot_of(state: &AppState) -> Res<Snapshot> {
     state.store.lock().unwrap().load().map_err(err)
 }
 
-/// Pulls the schedule and current grades into the store, keeping marks,
-/// colours and history.
 async fn refresh(state: &AppState, client: &SisClient, rows: Option<Vec<schedule::ScheduleRow>>) -> Res<Snapshot> {
-    let rows = match rows {
-        Some(r) => r,
-        None => client.schedule().await.map_err(err)?,
-    };
-    let mut snap = snapshot_of(state)?;
-    // The student's own classes stay; only the synced ones are replaced (spec 061 C1).
-    let own: Vec<_> = snap.sessions.drain(..).filter(|s| s.own).collect();
-    snap.sessions = schedule::parse(&rows);
-    snap.sessions.extend(own);
-    // A grades page that fails keeps the last grades; only an expired
-    // session fails the whole sync, so the caller can sign in again.
-    match client.grades().await {
-        Ok((grade_rows, summary)) => {
-            snap.grades = Some(GradeReport { subjects: grades::parse(&grade_rows), summary, school_year: None, semester: None })
-        }
-        Err(e @ sis::Error::SignedOut) => return Err(err(e)),
-        Err(_) => {}
-    }
-    snap.host = Some(client.host().to_string());
-    snap.last_synced = Some(now_secs());
-    state.store.lock().unwrap().save(&snap).map_err(err)?;
-    Ok(snap)
+    sis::refresh::refresh(&state.store, client, rows, now_secs).await.map_err(err)
 }
 
 /// A portal's sign-in count from the phone. A file that exists but can't be

@@ -34,10 +34,8 @@ pub fn set_color(state: tauri::State<'_, AppState>, subject_code: String, color:
 
 /// A class's meeting link and description (030 C1, C2, C5). Blank clears; a
 /// link that isn't https is refused and nothing is saved.
-#[tauri::command]
-pub async fn set_class_info(state: tauri::State<'_, AppState>, subject_code: String, link: Option<String>, about: Option<String>) -> Res<Snapshot> {
-    // Held so a sync's refresh can't write back the snapshot it loaded before this save.
-    let _sync = state.client.lock().await;
+#[tauri::command(async)]
+pub fn set_class_info(state: tauri::State<'_, AppState>, subject_code: String, link: Option<String>, about: Option<String>) -> Res<Snapshot> {
     let info = today::ClassInfo::clean(link, about)?;
     edit(&state, |s| {
         if info.is_empty() {
