@@ -26,6 +26,7 @@
   import { bestFor } from "./study/best";
   import { clockSecs, fresh, mult, play, requeue, toNext, type Answer, type Face, type Mode } from "./study/game";
   import { claimFor, faceFor, optionsFor } from "./study/quiz";
+  import { actThenSave } from "./study/save";
   import { bursts, kick, swirl, table } from "./study/fx";
   import { chip } from "./assis/AssisWindow.svelte";
   import { onMount } from "svelte";
@@ -91,6 +92,8 @@
   let lifted = false;
   let leaving: Answer = "right";
   let timer = 0;
+  // Whether the answer on the table reached the store; the next card waits for it.
+  let saving: Promise<boolean> = Promise.resolve(true);
 
   // LAR's line and state (Run A's companion), in light Taglish (PRODUCT.md voice).
   let line = $state("");
@@ -215,28 +218,49 @@
     shown = true;
   }
 
-  async function answer(kind: Answer, rating: Rating) {
+  function answer(kind: Answer, rating: Rating) {
     if (!item || locked || !ready) return;
-    clearTimeout(timer);
-    locked = true;
     const it = item;
     const secs = (performance.now() - t0) / 1000;
-    let dueAt: number | null = null;
-    try {
-      // Practice (nothing was due, or a card coming back) counts toward the day and leaves the schedule alone.
-      const extra = practice || it.again;
-      const saved = await api.reviewCard(it.deck.id, it.card.id, rating, isoDate(new Date()), { face, ms: Math.round(secs * 1000), practice: extra });
-      if (!extra) dueAt = saved.memory.due;
-    } catch (e) {
-      problem = friendly(e);
-      locked = false;
+    // Practice (nothing was due, or a card coming back) counts toward the day and leaves the schedule alone.
+    const extra = practice || it.again;
+    saving = actThenSave(
+      () => react(it, kind, secs),
+      () => api.reviewCard(it.deck.id, it.card.id, rating, isoDate(new Date()), { face, ms: Math.round(secs * 1000), practice: extra }),
+    ).then(
+      (saved) => {
+        const key = `${it.deck.id}/${it.card.id}`;
+        if (!log.some((l) => l.key === key)) log.push({ key, entry: { deck: it.deck, card: it.card }, rating, due: extra ? null : saved.memory.due, missed: kind === "miss" });
+        return true;
+      },
+      (e) => {
+        problem = friendly(e);
+        return false;
+      },
+    );
+  }
+
+  /** What an answer does on screen, on the tap (065 C5). Returns how to put the card back if its save fails. */
+  function react(it: Item, kind: Answer, secs: number): () => void {
+    const was = { run, queue, segs: [...segs], line };
+    const undo = () => {
+      if (!alive) return;
+      clearTimeout(timer);
+      run = was.run;
+      queue = was.queue;
+      segs = was.segs;
+      table.heat = run.heat;
+      kick();
+      missed = false;
       picked = null;
       verdict = null;
-      return;
-    }
-    if (!alive) return;
-    const key = `${it.deck.id}/${it.card.id}`;
-    if (!log.some((l) => l.key === key)) log.push({ key, entry: { deck: it.deck, card: it.card }, rating, due: dueAt, missed: kind === "miss" });
+      locked = false;
+      say(was.line);
+      loop();
+    };
+    clearTimeout(timer);
+    locked = true;
+    problem = "";
     const p = play(run, kind, secs, face);
     run = p.run;
     if (table.heat !== run.heat) {
@@ -256,7 +280,7 @@
       say("Balikan natin 'to.", "error", 1100);
       // A flashcard rated Again has shown its answer already; it tucks back on its own.
       if (mode === "flash") timer = window.setTimeout(advance, hero());
-      return;
+      return undo;
     }
     segs[pos] = "ok";
     bump = 1;
@@ -273,12 +297,15 @@
     }
     loop();
     timer = window.setTimeout(advance, mode === "flash" ? tokens().move : hero());
+    return undo;
   }
 
-  function advance() {
+  async function advance() {
     // Only an answered card moves on, so a double tap on Next can't skip the next one.
     if (!locked) return;
     clearTimeout(timer);
+    const at = pos;
+    if (!(await saving) || !alive || pos !== at) return;
     pos++;
     if (pos >= queue.length) return finish();
     show();

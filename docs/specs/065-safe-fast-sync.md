@@ -1,6 +1,6 @@
 # 065 Safe sync, faster everything
 
-**Status:** building (C1 and C2 in #386, C3 and C6 in #388, then C4, C8, C9 and C11)
+**Status:** building (C1 and C2 in #386, C3 and C6 in #388, C4, C8, C9 and C11 in #391, then C5)
 
 ## What changes for the student
 
@@ -30,7 +30,7 @@ A change made while the app is syncing is never undone, and a bad page from the 
 ### B. Less waiting
 
 - **C4. Fresh data opens as is.** A launch within 30 minutes of a good sync does not sync, each portal by its own time. A tap or a pull always does. Loading past terms signs in by itself when there is no session yet.
-- **C5. The answer comes first.** The haptic, the sound and the card's motion start on the tap, before the save returns. A save that fails puts the card back, as 055 Errors says.
+- **C5. The answer comes first.** The haptic, the sound and the card's motion start on the tap, before the save returns. A save that fails puts the card back, as 055 Errors says. The next card waits for the save.
 - **C6. Small replies.** Rating a card returns that card and the stats, not the deck.
 - **C7. Today first.** Launch loads the code for Today. The other tabs, the landing, the theme maker and LAR's window load after Today is on screen, or when tapped.
 
