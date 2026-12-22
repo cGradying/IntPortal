@@ -27,8 +27,8 @@ ADR 0002 gave three reasons: PUP's terms, the privacy duties that come with grad
 
 ## Consequences
 
-- The server takes the app's word that the sign-in happened. A changed app could claim a false one. The checks that would catch it need a paid Apple account and a Play Store install. So being confirmed unlocks the ladder and looks, never money, grades or another person's data.
+- The server takes the app's word that the sign-in happened. So being confirmed unlocks the ladder and looks, never money, grades or another person's data.
 - `PRIVACY.md` says "no IntPortal account, no IntPortal server". It is rewritten in the same release that ships online, not before. The draft is in [reference/online/PRIVACY-draft.md](../specs/reference/online/PRIVACY-draft.md).
 - `PRODUCT.md` (Positioning), `ARCHITECTURE.md` (the first invariant), specs 055 and 056, and the website's privacy page change with it.
 - The owner becomes responsible for other people's data under the Data Privacy Act (RA 10173): registration, breach notice within 72 hours, access and deletion.
-- The gates in [reference/online/LAUNCH-GATES.md](../specs/reference/online/LAUNCH-GATES.md) come before any student outside the test group.
+- Before any student outside a small test group: the privacy page is in force, and delete, export, block and report all work (070 C20 to C23).

@@ -35,7 +35,7 @@ Every week, confirmed students climb a ladder with about 25 others who study as 
 - **C10.** *Removed before approval: the campus board. See Out of scope.*
 - **C11. It opens when there are enough people.** Leagues start when 50 confirmed students studied in the same week. Until then the page shows the friends board and how many are in. The owner can set a lower number for a test group.
 - **C12. The result** arrives in the app on Monday as one card: where they finished, whether they climbed, and the new week. No push unless they turned it on.
-- **C13. Fair play.** The checks are in the threat model. A run that looks wrong is held and left out of the ranking until the owner looks. The student sees "Checking this week's XP", never an accusation. If nobody looks in 48 hours, it counts.
+- **C13. Fair play.** A run that looks wrong is held and left out of the ranking until the owner looks. The student sees "Checking this week's XP", never an accusation. If nobody looks in 48 hours, it counts.
 - **C14. Prizes are looks.** No money, no load, no grades, ever.
 
 ## Copy
@@ -75,7 +75,7 @@ The board is a list: "4th, jepoy, 1,180 XP, confirmed". Tiers have names, not on
 | C3 | a simulated 500 students and a simulated 12: group sizes and XP spread |
 | C5 | a simulated term on the app's own scheduler: students adding 10 to 20 cards a week reach 300 XP in most weeks; five cards a day doesn't |
 | C11 | 49 and 50 |
-| C13 | the forged runs in the threat model; a held run at 47 and 49 hours |
+| C13 | server tests with made-up runs; a held run at 47 and 49 hours |
 | C8 | simulator walk with 25 sample rows |
 
 ## Open questions
