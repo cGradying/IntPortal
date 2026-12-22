@@ -15,7 +15,7 @@ Not in force. [`PRIVACY.md`](../../../../PRIVACY.md) is true today and stays as 
 | Nickname and avatar | So people know who they're racing | People you allow |
 | Card answers: when, right or wrong, how long, and scrambled deck and card ids | To work out XP, streak and study time | Others see totals only. IntPortal's maintainer can look at answers held for checking. Exact times are deleted after eight days. |
 | Your streak and level | To show on your profile | People you allow |
-| Campus, if you show it | The campus board | People you allow |
+| Campus, if you show it | To show on your profile | People you allow |
 | That you're 18 or over | Online is 18+ for now | Nobody |
 | Your school mailbox, once | To send the code that confirms you | Our mail service, to deliver it. We keep a scrambled form that can't be read back, so one mailbox makes one profile. |
 | The cards in a race you send | So your friend can race it | That friend, for seven days |
