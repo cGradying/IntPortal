@@ -70,7 +70,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 ### E. Race your ghost
 
 - **C18. Your best run is kept.** A finished Quiz run keeps its cards, the face each one was dealt with, the choices, the answers and the times.
-- **C19. The ghost runs beside you.** Quiz offers "Race your best". It deals the same cards in the same order, and a second bar shows where the best run was at this moment. Winning replaces the ghost.
+- **C19. The ghost runs beside you.** Quiz offers "Race your best". It deals the same cards in the same order, and a second bar shows where the best run was at this moment. Winning replaces the ghost. One clock decides it: the time each card was in front, plus 10 seconds for a miss, so guessing fast doesn't win. Dealing and results take no time off it. Cards that aren't due are answered as practice.
 - **C20. Changed decks.** A ghost whose cards were edited or removed is retired, and Quiz says so.
 
 ### F. Something to show
