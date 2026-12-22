@@ -1,0 +1,142 @@
+# 066 The study habit: a day that counts, XP, rest days and quests
+
+**Status:** draft
+
+## What changes for the student
+
+Every kind of studying counts. A student who is caught up keeps the streak by practising, a busy day is covered by a rest day, and the session ends by showing what the day added up to. Three small quests a day come from their real classes and deadlines. They can race their own best run. All of it works with no signal and no account.
+
+## Direction and references
+
+- The owner, 2026-12-22: "make this really interactive and fun to use… give me features you would keep using", with streaks, study time and competition. The competition is in 070 to 073. This spec is the part that works offline, and everything online is built on it.
+- What the code does today, read at 094450e: practice never counts as a review, so a student with nothing due can't keep a streak; the results screen never mentions the streak; personal bests are deleted on sign-out; study time is measured and thrown away.
+- Research, 2026-12-22:
+  - Duolingo reports that separating the streak from the daily goal raised day-14 retention by 3.3 % in its own test ([source](https://blog.duolingo.com/improving-the-streak/)), and that a second automatic freeze raised daily actives by 0.38 %.
+  - Broken streaks lower later effort, and a repair softens it (Silverman and Barasch, 2023).
+  - Across studies, gamification helps learning a little (g = 0.49, [Sailer and Homner, 2020](https://opus.bibliothek.uni-augsburg.de/opus4/files/109056/109056.pdf)). Practice testing helps more (g about 0.70, Adesope and others, 2017). So points here follow real recall.
+- 055 held "no lives or hearts" and still does. Studying is never blocked.
+
+## Keep
+
+- FSRS scheduling. Practice never changes the schedule.
+- The session's own score, combo and heat (055). XP is separate, and the session kit stays in the session.
+- Only In session and Due sit at the top of Today (the owner, 0.2.1).
+- The streak a student already has.
+
+## Behaviour
+
+### A. The study day
+
+- **C1. Every answer is recorded.** Each answered card adds one study event: when, which local day, the deck, the card, the mode, whether it was due, a repeat or practice, the rating, right or wrong, and the time it took. The time stops while the app is hidden and counts at most 60 s a card.
+- **C2. What makes a study day.** Five answered cards, or one finished session if the deck is shorter. Practice counts.
+- **C3. The daily goal is separate.** 5, 10, 20 or 30 cards, 10 to start, changed in Study. Missing the goal never touches the streak.
+- **C4. The streak is counted from the days.** It is worked out from the set of study days each time, so a phone clock set back, or a flight west, can't reset it. A day already counted is never lost.
+- **C5. Rest days cover a miss.** A student starts with one rest day, earns one for every seven study days, and holds at most two. A missed day uses one by itself. The week shows it as a rest, not a gap.
+- **C6. Breaks.** The student can set a break of up to 30 days (sem break, a sick week). The streak sleeps through it and wakes on the next study day.
+- **C7. Win it back.** The day after a streak ends, meeting twice the daily goal restores it, once every 30 days.
+
+### B. XP
+
+- **C8. Points follow recall.**
+
+  | Answer | XP |
+  |---|---|
+  | Due card in Type, Choice or Quiz, right the first time | 10 |
+  | Due card in Type, Choice or Quiz, wrong | 4 |
+  | Due card in Flashcards, any rating | 6 |
+  | Practice card | 2 |
+  | The same card again on the same day | 0 |
+  | Daily goal met | 20 |
+  | A quest done | 10 |
+
+  A flashcard pays the same for every rating, so nobody gains by calling a miss "Good" and spoiling their own schedule.
+- **C9. A day has a ceiling.** At most 400 XP a day. Past it the session says so and the cards still count for the schedule.
+- **C10. Levels.** Total XP gives a level that never goes down. A level unlocks looks only: portal frames, LAR's cube colours, card backs. Each one says what unlocks it before it is earned. Nothing is random and nothing is sold.
+
+### C. Quests
+
+- **C11. Three a day.** Picked by rule from what is true that morning: one about cards, one about school (tick a deadline, plan tomorrow, add a note to a class), and one harder. No quest is offered that the student can't finish that day.
+- **C12. They work offline and expire quietly.** At midnight three new ones replace them. An unfinished quest leaves no mark.
+
+### D. Where it shows
+
+- **C13. The results say what the day became.** After the score: cards today against the goal, the streak with its flame, XP earned, and one next step ("Practise misses", or "Done for today").
+- **C14. Today has one study card,** in the group below the day list: the streak, the goal's bar and the next quest. A tap starts the session, not the Study page. It can be hidden and moved like the others (047 C6).
+- **C15. Study's page** adds minutes and XP to the week it shows, and a 13-week grid of study days.
+- **C16. Review all offers every mode.** Flashcards, Type, Choice and Quiz, with the last one used picked first.
+- **C17. One reminder at most.** If reminders are on and today isn't a study day yet, one notification at the time the student chose. It is cancelled the moment the day counts.
+
+### E. Race your ghost
+
+- **C18. Your best run is kept.** A finished Quiz run keeps its cards, answers and times.
+- **C19. The ghost runs beside you.** Quiz offers "Race your best". It deals the same cards in the same order, and a second bar shows where the best run was at this moment. Winning replaces the ghost.
+- **C20. Changed decks.** A ghost whose cards were edited or removed is retired, and Quiz says so.
+
+### F. Something to show
+
+- **C21. The week in one picture.** On Sunday, Study offers a card with the week's days, minutes, XP and best subject, sized for a story, saved or shared from the phone. It holds no grade, no real name and no student number unless the student types it in.
+- **C22. The term in one picture.** The same for a term when its last grade posts.
+
+### G. Kept safe
+
+- **C23. Bests, events, XP, rest days and quests live in the encrypted store,** go into backups, and stay on sign-out with the decks. Erase everything removes them.
+
+## Rules for this and every spec after it
+
+- No guilt: LAR never says a streak is dying, and never counts down to a loss.
+- No random rewards, no paid boosts, no lives.
+- A grade is never turned into points, a rank or a picture.
+
+## Copy
+
+- Study day done: "That's today."
+- Rest day used: "Yesterday was a rest day. {n} left."
+- Win it back: "Your {n}-day streak ended. {2 × goal} cards today brings it back."
+- Ceiling: "That's all the XP for today. The cards still count."
+- Reminder: "{goal} cards for today? About {n} min."
+- Ghost: "Race your best", "Ahead by {n} s", "Behind by {n} s", "New best run". Retired: "This deck changed, so the old run is gone."
+- LAR's streak nudge changes from "keep it alive today" to "{n}-day streak. {m} cards for today."
+
+## Data shape
+
+- `crates/intportal-core/src/study_log.rs` (new, pure): `StudyEvent { id, at, day, utc_offset, deck, card, mode, kind, rating, right, ms }`, `DayTotal { day, cards, right, ms, xp, goal_met, rest }`, `fold(events) -> Vec<DayTotal>`, `streak(days, rests, breaks, today)`, `xp(event, seen_today)`.
+- `store.rs`: tables `study_events` and `study_days`, both added to `wipe`, `restore` and the backup. Events older than 90 days fold into their day and go. The `id` is 16 random bytes and an insert with a known id does nothing.
+- The old `Stats` seeds the first `study_days`, so no streak is lost in the update.
+- `crates/intportal-core/src/quests.rs` (new, pure): `pick(&Facts, day) -> [Quest; 3]`, `done(&Quest, &Facts)`.
+- `src/lib/study/ghost.ts` (new, pure), using the seeds `quiz.ts` already takes.
+
+## Errors
+
+- An answer whose save fails isn't counted, and the card stays (055 Errors).
+- A backup with more XP than its events explain keeps the events and works the XP out again.
+
+## Motion and Reduce Motion
+
+The results count up as they do today, then the goal bar fills and the flame takes one step. The ghost's bar moves without a trail. Reduce Motion shows every end state at once.
+
+## Accessibility
+
+The study card reads as one sentence: "12-day streak. 6 of 10 cards today. Next quest: finish Number systems." The 13-week grid has a text summary. The ghost's lead is spoken every five cards, not live.
+
+## Out of scope
+
+- Anything that needs a server: 070 to 073.
+- An iPhone home-screen widget. It needs a paid Apple account.
+- A focus timer. Time with the app open says nothing about studying, so it would earn nothing here.
+
+## Test map
+
+| Criterion | Check |
+|---|---|
+| C1 to C9 | `cargo test -p intportal-core study_log`: practice-only day counts; clock back a day keeps the streak; two rest days cover two misses; a third ends it; a break sleeps; win-back once in 30 days; same card twice; the ceiling |
+| C10 | a table test: levels never fall, every unlock has a line that names its price |
+| C11, C12 | `quests` tests: with no decks, no deadlines or no classes, all three can still be finished |
+| C13 to C17 | vitest, then a simulator walk |
+| C18 to C20 | `ghost.test.ts`: same order from the same seed, an edited deck retires it |
+| C21, C22 | a snapshot of the picture's data: no grade, name or number in it |
+| C23 | backup round trip; sign out keeps, erase removes |
+
+## Open questions
+
+1. Is five cards the right size for a study day? The spec assumes yes.
+2. What do levels unlock? Needs a design picks round.

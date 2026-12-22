@@ -135,3 +135,54 @@ _Avoid_: pending, overdue (unless past due)
 **Mastery**:
 A card counts as mastered after at least two reviews, a stability of seven days or more, and a last rating other than Again.
 _Avoid_: progress, completion
+
+**Study day**:
+A day with five answered cards, or one finished session when the deck is shorter. The streak counts study days. (Spec 066, draft.)
+_Avoid_: active day, check-in
+
+**Daily goal**:
+The number of cards the student aims for in a day. Missing it never touches the streak.
+_Avoid_: quota, target (Target is the GPA goal)
+
+**Rest day**:
+A missed day the app covers by itself, so the streak goes on. Earned by studying.
+_Avoid_: freeze, shield, life
+
+**XP**:
+Points for recalling cards, the same on the phone and the server. Not the score of one session, which stays in the session.
+_Avoid_: score, coins
+
+**Ghost**:
+A saved Quiz run that can be raced later: the student's own best, or a friend's.
+_Avoid_: replay, bot
+
+**Exam run**:
+The plan for one exam: its decks, the days left and today's share of cards. (Spec 067, draft.)
+_Avoid_: review plan, cram mode
+
+**The other side**:
+The student's pixel island behind the portal, one district per subject. (Spec 068, draft.)
+_Avoid_: city, base, garden; not the Campus scene
+
+### Online
+
+Everything here is draft, specs 070 to 073, and needs ADR 0007 accepted.
+
+**Profile**:
+What a student chose to show online: nickname, avatar and a few study numbers. It belongs to their portal account's file on the phone.
+_Avoid_: account (that is the portal login)
+
+**Unconfirmed**, **Confirmed**:
+Whether the student has shown they control a mailbox at their school. It says nothing about the school approving anything.
+_Avoid_: verified, official
+
+**Circle**:
+A small invited group, usually a block section, with one goal for the week.
+_Avoid_: class (a class is a SIS subject meeting), server, clan
+
+**Ladder**:
+The weekly climb through five tiers, in groups of about 25.
+_Avoid_: global ranking
+
+**Season**:
+One term of the ladder.

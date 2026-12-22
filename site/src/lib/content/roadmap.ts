@@ -36,6 +36,14 @@ const ISSUES: Record<number, { title: string; line: string } | null> = {
 /** Specs in a student's words; others read their file name and the index's Covers column. */
 const SPECS: Record<string, { title: string; line: string }> = {
   "056-web-app": { title: "IntPortal in any browser, signed in", line: "The same app in any browser, signed in, with your data kept in the browser." },
+  "065-safe-fast-sync": { title: "Faster, and nothing gets lost", line: "The app opens sooner, and a change you make during a sync always stays." },
+  "066-study-habit": { title: "A streak that's fair", line: "Practice counts, rest days cover a miss, three quests a day, and a race against your own best run." },
+  "067-exam-run": { title: "Exam runs", line: "Pick an exam and get a countdown, how ready you'll be, and today's share of cards." },
+  "068-other-side": { title: "The other side", line: "A pixel island behind the portal that grows with what you've learned." },
+  "070-online-profile": { title: "Online profiles, if you want one", line: "A nickname and your streak for the people you choose, confirmed with your school mailbox. Off until you turn it on." },
+  "071-friends-circles": { title: "Friends and circles", line: "Keep a streak with a friend, reach a weekly goal with your section, and share decks." },
+  "072-ladder": { title: "The ladder", line: "Climb each week with about 25 students who study as much as you do." },
+  "073-live-races": { title: "Races with friends", line: "Race a friend's run any time, or open a live room before class." },
   "057-website-v2": { title: "The website, second edition", line: "A 3D portal you can dive through, a page for every feature, help, the changelog, this roadmap and About." },
 };
 

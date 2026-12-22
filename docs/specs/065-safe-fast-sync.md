@@ -1,0 +1,91 @@
+# 065 Safe sync, faster everything
+
+**Status:** draft
+
+## What changes for the student
+
+A change made while the app is syncing is never undone, and a bad page from the SIS never empties the week. The app opens without signing in again when the data is fresh, answers in a study session land at once, and the phone does less work in the background.
+
+## Direction and references
+
+- The owner, 2026-12-22: "engineer this app to be more efficient".
+- A read of the code at 094450e found the faults below. The two sync faults were read in the code, not yet reproduced. Speed costs marked *measured* come from the 17 November web build; the rest are read from the code, so C10 measures first.
+- This spec comes before 066 and every online spec: they add writes, and writes on top of a sync that can lose them would lose more.
+
+## Keep
+
+- The sign-in guard: one POST per tap, three tries per 15 minutes per portal, no automatic retry after a rejection.
+- Pull to sync always syncs.
+- Own classes survive every sync (061 C1).
+- The store's speed work from #278. Loading and editing the store are already fast enough.
+
+## Behaviour
+
+### A. Nothing is lost
+
+- **C1. A sync saves only what it fetched.** `refresh` finishes every request first, then takes the store lock, loads, merges and saves with nothing awaited in between. A mark, a Done tick, a colour, a deadline or a class link saved while the sync waits is still there after it.
+- **C2. An empty timetable never replaces a full one.** When the SIS answers with no classes and the phone has synced classes, the phone keeps them, on a background sync and on a tap. The sync line says so (Copy). New classes replace the old ones as today.
+- **C3. One answer, one save.** Rating a card saves the card, the count and the study event (066) in one transaction.
+
+### B. Less waiting
+
+- **C4. Fresh data opens as is.** A launch or a return to the app within 30 minutes of a good sync does not sync. Pull to sync does.
+- **C5. The answer comes first.** The haptic, the sound and the card's motion start on the tap, before the save returns. A save that fails puts the card back, as 055 Errors says.
+- **C6. Small replies.** Rating a card returns that card and the stats, not the deck.
+- **C7. Today first.** Launch loads the code for Today. The other tabs, the landing, the theme maker and LAR's window load after Today is on screen, or when tapped.
+
+### C. Less work
+
+- **C8. Reminders are rebuilt only when they changed.** The app compares the new list with the last one it set, and sends one batch when they differ. An edit that changes no reminder sends nothing.
+- **C9. Still things stay still.** LAR draws at most 30 frames a second and stops when he is off screen, as the campus strip does. A 3D view releases its WebGL context when its page closes.
+- **C10. Numbers before and after.** `docs/ARCHITECTURE.md` gets a table, on a real iPhone and an Android phone: launch to Today (warm and cold), sync time, tap to haptic at 20, 200 and 1,000 cards, frames drawn in 60 s idle on Today, and native package size. The "before" row is filled in first. A change that doesn't move its number is dropped.
+- **C11. No demo in the app.** Native builds don't carry the browser demo's WebAssembly (`static/intportal_web.wasm`, 1.58 MB, *measured* in a local build). The release script fails if they do.
+
+## Copy
+
+- Empty timetable: "The SIS shows no classes right now, so we kept your last schedule."
+- Fresh launch: the sync line reads "Synced 12 min ago", as today.
+
+## Data shape
+
+- `src-tauri/src/lib.rs`: `refresh` splits into `fetch(client) -> Fetched` (no store) and `merge(&mut Snapshot, Fetched)` (no network).
+- `crates/intportal-core/src/sis/`: `merge` is pure and lives here, so C1 and C2 are core tests.
+- `Reviewed { card, stats }` replaces `Reviewed { deck, stats }`.
+- `state.svelte.ts`: `lastReminders` (a hash of the list) beside `calendarStamp`.
+
+## Errors
+
+- A sync that fails keeps everything and shows the line it shows today.
+- C2's line stays until a sync brings classes.
+
+## Motion and Reduce Motion
+
+No new motion. C5 only moves the start of what exists.
+
+## Accessibility
+
+C2's line is a polite live region.
+
+## Out of scope
+
+- Unloading LAR's model later than the moment the app hides. It is the AI role's, and needs memory numbers from a phone first.
+- Sending SIS requests side by side. Nobody has checked that the SIS allows it.
+
+## Test map
+
+| Criterion | Check |
+|---|---|
+| C1 | shell test with a fake portal that edits a mark, a Done and a deadline while grades are pending; all three survive |
+| C2 | core tests on `merge`: empty over full keeps, full over full replaces, empty over empty stays empty, own classes untouched |
+| C3 | core test: a failure between the card and the count leaves neither saved |
+| C4 | vitest: 29 minutes doesn't sync, 31 does, a pull always does |
+| C5, C6 | vitest on the session with a slow fake `review_card`, then a failing one |
+| C7 | build output: Today's chunk size before and after; launch time on a phone |
+| C8 | vitest: ten edits that change no reminder make no plugin call |
+| C9 | frame counter over 60 s idle, before and after |
+| C10 | the table in `docs/ARCHITECTURE.md` |
+| C11 | `scripts/` check run in CI on the build folder |
+
+## Open questions
+
+None.
