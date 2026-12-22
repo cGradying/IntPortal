@@ -129,10 +129,7 @@ pub async fn sync(state: tauri::State<'_, AppState>) -> Res<Snapshot> {
     }
     if DEMO.load(Ordering::Relaxed) {
         tokio::time::sleep(std::time::Duration::from_millis(2200)).await;
-        let mut snap = snapshot_of(&state)?;
-        snap.last_synced = Some(now_secs());
-        state.store.lock().unwrap().save(&snap).map_err(err)?;
-        return Ok(snap);
+        return edit(&state, |s| s.last_synced = Some(now_secs()));
     }
     let mut guard = state.client.lock().await;
     if let Some(client) = guard.as_ref() {
@@ -154,10 +151,12 @@ pub async fn load_history(state: tauri::State<'_, AppState>) -> Res<Snapshot> {
     let guard = state.client.lock().await;
     let client = guard.as_ref().ok_or("Sync first")?;
     let history = client.grade_history().await.map_err(err)?;
-    let mut snap = snapshot_of(&state)?;
-    snap.history = history;
-    state.store.lock().unwrap().save(&snap).map_err(err)?;
-    Ok(snap)
+    // A grades page with no term list never empties the terms the phone has (065 C2).
+    edit(&state, |s| {
+        if !history.is_empty() {
+            s.history = history;
+        }
+    })
 }
 
 #[tauri::command]

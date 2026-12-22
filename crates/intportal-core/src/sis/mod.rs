@@ -5,6 +5,8 @@
 mod client;
 pub mod guard;
 pub mod host;
+#[cfg(feature = "store")]
+pub mod refresh;
 pub mod scrape;
 
 #[cfg(feature = "net")]
