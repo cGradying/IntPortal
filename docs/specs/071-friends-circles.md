@@ -31,7 +31,7 @@ They add friends by QR or a short code, keep a streak together, and cheer with o
 - **C5. A circle** has 3 to 60 people, a name made from two word lists ("Gold Jeepney"), and an invite code its maker can change. A student can label it on their own phone ("BSIT 2-1"); the label never goes up, because it would say their course and section. A student can be in three.
 - **C6. One goal a week,** Monday to Sunday, Manila time. The circle picks it: study days added up across everyone. Each person adds at most five, so nobody carries it and nobody can sink it.
 - **C7. No ranking inside.** The page shows who has added to the goal, in alphabetical order, and says nothing about who hasn't.
-- **C8. When it's met,** everyone who added gets the week's stamp on their island (068).
+- **C8. When it's met,** everyone who added gets the week's stamp for their student card (069).
 - **C9. The maker** can remove a person or close the circle. Anyone can leave without a notice going out.
 
 ## Copy

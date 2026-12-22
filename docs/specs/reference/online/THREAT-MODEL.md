@@ -11,7 +11,7 @@ The app is open to change by whoever holds the phone. So nothing a phone says is
 | Portal password | Sent to our server by mistake | The online client has no access to the vault. A test sends every kind of request and looks for the password, birthdate and student number in the bytes. |
 | Who a nickname really is | A leak ties study habits to a person | No name, student number or address is stored. The student number arrives scrambled, but there are few enough of them to guess, so it is treated as personal: never logged, scrambled again at once with a key held as a Worker secret, and only that is kept. The IntPortal ID comes from a counter, not from the number. |
 | Study habits | Someone watches a person's hours | Daily totals only, never a time of day or "online now". Other people's numbers change four times a day. Exact times go after eight days. Friends and league by default. |
-| The profile key | A lost or copied phone | It's in the Keychain or Keystore. The recovery code, or the same PUP account after two days, replaces it and turns the old one off. |
+| The profile key | A lost or copied phone | It's in the Keychain or Keystore. The recovery code, or the same PUP account with a mailbox code, replaces it and turns the old one off. |
 | A confirmed ring | Claimed by a changed app, or lent | Below. |
 | The ladder | Forged XP | Below. |
 | People | Slurs, bullying, stalking | No typing to each other. Filtered nicknames, preset avatars, circle names from word lists, a block that works everywhere, report, one-tap pause. Someone removed for abuse can't confirm the same PUP account for a year. |
@@ -24,8 +24,9 @@ The server can't see PUP, so it takes the app's word that a sign-in worked. Some
 
 | Trick | What limits it |
 |---|---|
-| Claiming a made-up student number | It works until someone looks. New confirmations are capped per hour, numbers that don't look like PUP's are refused on the phone and by count, and bursts are held. |
-| Claiming a real person's number first | The real student signs in later and claims it. The two-day wait and the mailbox code decide (070 C11). |
+| Claiming a made-up student number | It works until someone looks. New confirmations are capped per hour, and a burst is held for a look. |
+| Claiming a real person's number first | The real student signs in later and enters the mailbox code, which takes it back. If the other side has a PUP mailbox too, the owner decides (070 C11). |
+| Taking over a classmate's profile with their student number | Not possible by claiming a sign-in. It takes the recovery code or a mailbox code, and the old phone is told. |
 | Many profiles for one person | One number, one profile. |
 | Lending an account | Not stopped. Nothing worth lending is behind it. |
 

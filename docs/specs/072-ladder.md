@@ -29,7 +29,7 @@ Every week, confirmed students climb a ladder with about 25 others who study as 
 - **C4. Five tiers:** Tanso, Pilak, Ginto, Perlas, Brilyante.
 - **C5. Two ways up.** Finish in the top quarter with at least three study days, or reach five study days and 300 XP. Either one climbs. The last step, Perlas to Brilyante, is by the top quarter only.
 - **C6. Nobody falls.** A quiet week keeps the tier.
-- **C7. Seasons.** A season is a term, with dates the owner sets on the server. At its end the best tier becomes a trophy on the profile and the island, and everyone starts again from Tanso.
+- **C7. Seasons.** A season is a term, with dates the owner sets on the server. At its end the best tier becomes a trophy on the profile and an item for the student card (069 C12), and everyone starts again from Tanso.
 - **C8. The page** shows the group with avatars, rings and XP, updated at the pace in 070 C14, the line for climbing, and the time left. It opens at the student's own row with two people each side, not at the top.
 - **C9. Friends board.** The same week, friends only, for confirmed and unconfirmed.
 - **C10.** *Removed before approval: the campus board. See Out of scope.*
@@ -65,7 +65,7 @@ The board is a list: "4th, jepoy, 1,180 XP, confirmed". Tiers have names, not on
 ## Out of scope
 
 - One board of everyone, all-time boards, betting XP, paid boosts.
-- Campus against campus, for now. A campus is only what the student says it is, so a board of them would be easy to spoil. It comes back when a mailbox or a portal can show the campus.
+- Campus against campus, for now. A campus is only what the student says it is, so a board of them would be easy to spoil. It comes back when a portal can show the campus.
 
 ## Test map
 

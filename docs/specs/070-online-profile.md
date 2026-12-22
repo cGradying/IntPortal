@@ -27,7 +27,7 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 - **C2. 18 and over, for now.** The phone already has the birthdate from the SIS sign-in. It checks it on the phone and sends only that the student is 18 or over. Without one, it asks for the birth year and needs 19 years between it and this one, because a year alone can't show 18. A younger student sees why, and keeps everything offline.
 - **C3. Tied to the portal account.** The profile belongs to the student's file on the phone. Signing in to the portal as someone else shows that person's profile, or none. An own-schedule student (061) can have one too.
 - **C4. Nickname and avatar.** A nickname of 3 to 16 letters, numbers, dots or underscores, unique and filtered for slurs and staff-like names. The avatar is a portal made from the app's own frames, motifs and ramps. No photos and no bio.
-- **C5. Moving phones.** Turning it on shows a recovery code once. The code moves the profile to a new phone. So does signing in to the same PUP account there, after a two-day wait in which the old phone can say no.
+- **C5. Moving phones.** Turning it on shows a recovery code once. The code moves the profile to a new phone. Without it, signing in to the same PUP account there and entering a code sent to the student's school mailbox does. The old phone is told, and its key stops working.
 
 ### B. Unconfirmed and confirmed
 
@@ -36,7 +36,7 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 - **C8. The IntPortal ID.** Confirming gives a number: the year, a dash, and the order they joined in that year (`2026-293`). It never changes and is never given to anyone else. It isn't the PUP student number and can't be turned into it. It is shown to whoever may see the profile, and it can't be used to look someone up.
 - **C9. One PUP account, one profile.** The phone sends a scrambled form of the student number, once. The server scrambles it again with its own key, keeps only that, and never logs it.
 - **C10. It keeps itself fresh.** Each later sign-in renews it. After six months without one the ring turns grey. The ID stays, and the next sign-in turns it gold.
-- **C11. Two claims to one account.** If a second phone claims a PUP account that is taken, and the old phone says no, neither climbs the ladder until one of them enters a code sent to their school mailbox. This is the only use of the mailbox.
+- **C11. Two claims to one account.** A PUP account that already has a profile can't be taken by signing in alone, because classmates often know each other's student numbers. The second phone needs the recovery code or the mailbox code. Until then it stays unconfirmed, and the first keeps its ring. If the first phone also enters a mailbox code, both are held and the owner decides: a mailbox shows a PUP student, not which one. These are the only uses of the mailbox.
 - **C24. What the ring says.** "Confirmed PUP student". A tap says: "They signed in to PUP in the app. It isn't an endorsement by PUP."
 - **C25. Other schools.** Only a portal the app can sign in to can confirm. Until a school has one, its students are unconfirmed, and the page says so.
 
@@ -66,9 +66,9 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 - Button: "Go online". Page: "This goes up" and "This never leaves your phone".
 - Rings: "Unconfirmed", "Confirmed PUP student".
 - Confirmed: "You're confirmed. Your IntPortal ID is {id}."
-- Moving phones: "Someone signed in to your PUP account on another phone and wants this profile. Is that you?"
+- On the old phone: "Your profile moved to another phone. Not you? Tell us."
 - Under 18: "Online profiles are for students 18 and over for now. Everything else works the same."
-- Tie: "Two phones say this is their PUP account. Enter the code we sent to your school mailbox."
+- Already taken: "This PUP account already has a profile. Use your recovery code, or the code we sent to your school mailbox."
 - Delete: "Delete your online profile? Your notes, decks and streak stay on this phone."
 
 ## Data shape
@@ -106,7 +106,7 @@ The ring's state is always in words. The code field takes a pasted or suggested 
 | C1, C18 | a network test: with online off, no request to the host; with the server down, every tab opens |
 | C2 | core test: 17 years 364 days, 18 today, a birth year 18 and 19 years back; the request carries only a yes |
 | C3 | two students on one phone |
-| C6 to C11, C24, C25 | server tests: two phones at once get two different IDs, a deleted ID is never reused, the same PUP account twice, the old phone's no, six months and a day. Core tests: a failed sign-in, the demo and own schedule never confirm; the request holds no password, cookie, page or student number |
+| C6 to C11, C24, C25 | server tests: two phones at once get two different IDs, a deleted ID is never reused, the same PUP account twice with no code, a wrong code, the right one, and codes on both sides, six months and a day. Core tests: a failed sign-in, the demo and own schedule never confirm; the request holds no password, cookie, page or student number |
 | C12 to C15, C23 | server tests: every visibility against friend, league, circle, stranger and blocked; a session at 14:10 shows to others at 18:00 |
 | C16, C17 | outbox tests: airplane mode, a crash mid-send, the same batch twice, eight days late |
 | C19 | `server/xp-cases.json` run by Rust and TypeScript; a forged streak of 9,999 changes no rank |

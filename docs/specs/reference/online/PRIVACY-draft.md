@@ -20,7 +20,7 @@ Not in force. [`PRIVACY.md`](../../../../PRIVACY.md) is true today and stays as 
 | That you signed in to PUP in the app, and when | To confirm you and give you an IntPortal ID | People you allow see "Confirmed" and your ID |
 | A scrambled form of your student number, once | So one PUP account makes one profile | Nobody. We scramble it again with our own key and keep only that. |
 | Your student card and its items | To show it, and bring it back on a new phone | People you allow |
-| Your school mailbox, only if two phones claim your account | To send a code that settles it | Our mail service, to deliver it |
+| Your school mailbox, only if your PUP account already has a profile | To send a code that moves it to your new phone, or settles whose it is | Our mail service, to deliver it |
 | The cards in a race you send | So your friend can race it | That friend, for seven days |
 
 **Never sent:** your portal password or session, birthdate, student number as it is, real name, section, grades, GPA, schedule, courses, notes, or anything you say to LAR.
