@@ -1,12 +1,12 @@
 # Privacy
 
-IntPortal is an unofficial student app. It works with your school's own portals, which today are the SIS and eMabini of the Polytechnic University of the Philippines (PUP). It is not made by or affiliated with any school. This page says what the app does with your data. Last updated 2026-11-16.
+IntPortal is an unofficial student app. It works with your school's own portals, which today are the SIS and eMabini of the Polytechnic University of the Philippines (PUP). It is not made by or affiliated with any school. This page says what the app does with your data. Last updated 2026-12-23.
 
 ## The short version
 
 - Your login is kept on your phone and only ever sent to your school. Your data stays on your phone. There is no IntPortal account, no IntPortal server, no analytics and no ads.
 - The app talks to your school's own systems with your own login, the way you would in a browser.
-- Nothing is sold or shared, because nothing is collected.
+- Nothing is sold or shared. The only thing we ever receive is a message you choose to send with the website's feedback form.
 
 ## What stays on your phone
 
@@ -28,6 +28,10 @@ IntPortal is an unofficial student app. It works with your school's own portals,
 
 The app sends nothing anywhere else. It has no crash reporting, analytics, tracking or advertising SDKs.
 
+## If you send feedback
+
+The website's feedback form is optional. It keeps what you see on the page when you press Send: the kind of message, your words, a way to reply if you give one, and the app's version and device type if you came from the app. It is stored with Cloudflare, which hosts the website, read only by the maker of IntPortal, and deleted after a year at most. To have a message deleted sooner, send another one that says when you sent it and how it started.
+
 ## Permissions
 
 - **Notifications**: class and deadline reminders, scheduled on the phone.
@@ -45,7 +49,7 @@ Backups are files you make and share yourself (You › Backup). A backup holds y
 
 ## Children
 
-IntPortal is for students. It collects nothing, so it collects nothing from anyone under 18 either.
+IntPortal is for students. The app collects nothing, so it collects nothing from anyone under 18 either. The feedback form doesn't ask for a name or an age.
 
 ## Changes and contact
 
