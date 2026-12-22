@@ -73,7 +73,7 @@ They get an IntPortal card of their own to make look how they like and show to o
 
 - `crates/intportal-core/src/card.rs` (pure): `Card { nick, avatar, campus, program, year, wearing, owned, edited }` with `write`, `get`, `wear`, `take_off`, `worn` and `balance`; `Item { id, kind, get: Price | Mark, season }`; `Facts { days, habit, exam_runs, today }`; `earned(facts)`; `can_get(item, items, facts) -> Result<(), Why>`; `merge(a, b)`. `Tier` and `Key` items come with the server.
 - Fame is worked out, not stored: earned from the study days, less what was spent. The store keeps the card, with `owned(item, price, day)` in it.
-- `write` refuses anything that looks like a PUP student number (C4) and drops characters nobody can see.
+- `write` refuses the nine digits of a PUP student number however they are spaced (C4), and drops characters nobody can see. A profile's server has to check the same, since a file can be edited by hand.
 - Server: `keys(hash, item, order_ref, made, used_by, used_at, revoked)`. A key is 80 random bits, and only its hash is kept. Orders hold the payment company's reference and the item, not a name.
 - `Owned { item, account, signature }` on the phone, checked with the server's public key.
 - The items will be one table in the core, so the phone and the tests read the same list. It is filled with the redesign, when they have a look. Until then the rules take the list as an argument.

@@ -349,12 +349,13 @@ mod tests {
     }
 
     #[test]
-    fn a_file_from_before_the_first_exam_run_leaves_the_phones_alone() {
+    fn a_file_from_before_the_first_run_or_card_leaves_the_phones_alone() {
         let s = Store::in_memory().unwrap();
         let early = Backup::parse(&file(&s)).unwrap();
         s.save_exam_runs(&[exam_run()]).unwrap();
+        s.save_card(&card()).unwrap();
         s.restore(&early).unwrap();
-        assert_eq!(s.exam_runs().unwrap(), [exam_run()]);
+        assert_eq!((s.exam_runs().unwrap(), s.card().unwrap()), (vec![exam_run()], card()));
     }
 
     #[test]

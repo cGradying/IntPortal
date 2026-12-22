@@ -79,6 +79,8 @@ pub struct StudyEvent {
 #[serde(default)]
 pub struct DayTotal {
     pub answers: u32,
+    /// How many of `answers` are from before the log, so have no XP (069 C9).
+    pub old: u32,
     /// Different cards.
     pub cards: u32,
     pub right: u32,
@@ -326,7 +328,8 @@ pub fn from_stats(s: &Stats) -> Days {
     let mut days = Days::new();
     let mut put = |day: Date, answers: u32| {
         let t = days.entry(day).or_default();
-        *t = DayTotal { answers: t.answers.max(answers), cards: t.cards.max(answers), studied: true, ..Default::default() };
+        let answers = t.answers.max(answers);
+        *t = DayTotal { answers, old: answers, cards: answers, studied: true, ..Default::default() };
     };
     for &(day, n) in s.days.iter().filter(|(_, n)| *n > 0) {
         put(day, n);
@@ -340,7 +343,7 @@ pub fn from_stats(s: &Stats) -> Days {
         let older = s.total_reviews.saturating_sub(days.values().fold(0, |n, t| n.saturating_add(t.answers)));
         let first = days.keys().next().map_or(last, |d| *d).min(last.add_days(-13));
         if older > 0 {
-            days.insert(first.add_days(-1), DayTotal { answers: older, ..Default::default() });
+            days.insert(first.add_days(-1), DayTotal { answers: older, old: older, ..Default::default() });
         }
     }
     days
@@ -505,7 +508,7 @@ mod tests {
         assert_eq!(week(&days, d(60)), [0, 0, 0, 0, 12, 1, 2]);
         let back = to_stats(&days, &Habit::default());
         assert_eq!((back.streak, back.total_reviews), (60, 900), "an older app reads the same streak and total");
-        assert_eq!((days[&d(0)].answers, days[&d(0)].studied), (885, false), "older reviews are kept, on no study day");
+        assert_eq!((days[&d(0)].answers, days[&d(0)].cards, days[&d(0)].studied), (885, 0, false), "older reviews are kept, on no study day");
         let short = Stats { streak: 1, days: vec![(d(60), 2)], ..old };
         assert_eq!(week(&from_stats(&short), d(60)), [0, 0, 0, 0, 0, 0, 2], "and never show in the week");
         assert_eq!(from_stats(&Stats::default()), Days::new());
