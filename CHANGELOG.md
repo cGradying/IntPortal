@@ -4,6 +4,40 @@ What changed in each release, newest first. A release PR adds its section; `scri
 
 ## Unreleased
 
+LAR does more than answer: it writes and edits your notes, makes quizzes, and changes your week, always with a card to check first and an Undo. Plus a fairer study streak and a sync that never undoes what you did.
+
+LAR:
+
+- **Notes from the chat.** "Make a note of this" turns the chat into a full study note, on a card with Save and Edit (#369, #375)
+- **Changes to a note you have:** add to it, change part of it, tidy, rename, move or delete it. The card shows what goes and what comes, word by word, and Undo puts it back (#370, #373, #375)
+- **Quizzes.** "Make a quiz on recursion", or Make a quiz in a deck, writes cards with their own wrong answers. Write wrong answers adds them to an older deck (#371, #376, #379)
+- **Your week, by asking:** "move my lab report to Monday", "no MATH class tomorrow", "delete the tuition reminder". Nothing changes until you tap, and Undo puts it back. What came from the school is never rewritten; a school deadline can only be marked done (#378, #380)
+- **Longer answers** when you ask LAR to explain or teach. When one hits its limit, Keep going carries on from the last word. Stop keeps what is already written (#372, #381)
+- LAR's words rise in as he writes, and the chat header follows your theme (#377)
+
+Study:
+
+- **Quiz mode** for decks of four cards or more: multiple choice, identification, and true or false, mixed (#376)
+- **What counts as a study day has changed.** It now takes five different cards, or everything due, instead of one card. A deck smaller than five needs all its cards. Practice counts too, so a day with nothing due no longer breaks a streak. The streak you have is kept (#388)
+- **Rest days.** A missed day is covered by a rest day. You start with one, earn one more every seven study days, and hold two at most (#388)
+- **Win it back.** The day after a streak ends, 20 cards bring it back, once every 30 days (#389)
+- Best scores stay when you sign out, and go into backups (#389)
+- A phone date that was wrong for a while, or a flight, no longer ends a streak (#388, #389)
+
+Sync and speed:
+
+- **A sync never undoes what you did.** A deadline you ticked or a class you changed while it runs stays (#386)
+- A SIS page with no classes or grades on it no longer empties your schedule (#386)
+- Opening the app within 30 minutes of a sync doesn't sign in to the SIS again. A pull or a tap still syncs (#391)
+- Changing one deadline no longer sets every reminder again, and LAR stops drawing when he is off screen (#391)
+- The website is at intportal.app now (#384)
+
+Known gaps:
+
+- Some of LAR's quiz wrong answers are true: 6 of 60 in a check by hand. Read a quiz over before you trust its marks
+- Rest days, XP and the daily goal are counted but not shown yet. Planning a break comes with their screens
+- LAR's new abilities were tried on a computer, not yet on a real phone
+
 ## 0.6.0 (2026-11-21)
 
 No portal? No problem: build your week by hand or from a photo. Plus a round of privacy and safety fixes.
