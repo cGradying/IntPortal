@@ -2,9 +2,10 @@
 //! picked by rule from what is true when the day is first opened, so each one can be finished that day, and
 //! what was already done that day counts. Pure: the store keeps today's board.
 
-use crate::deadline::{local_date, local_parts, Deadline};
+use crate::deadline::{local_date, local_parts, Deadline, Source};
 use crate::notes::{class_key, day_key, Note};
 use crate::study_log::DayTotal;
+use crate::syllabus::Kind;
 use crate::today::Date;
 use serde::{Deserialize, Serialize};
 
@@ -19,8 +20,9 @@ const NEW_CARDS: usize = 5;
 pub enum Quest {
     /// Answer this many different cards.
     Answer { cards: u32 },
-    /// Answer everything due.
-    Clear { cards: usize },
+    /// Answer the cards due when it was picked: that many more than the day's total then. Cards fall due all
+    /// day and a miss comes back in minutes, so waiting for none to be due could take the student past them.
+    Clear { cards: usize, to: u32 },
     /// Have this many cards in all.
     Add { to: usize },
     /// Finish a deadline.
@@ -68,7 +70,7 @@ impl Quest {
     pub fn done(&self, f: &Facts) -> bool {
         match self {
             Quest::Answer { cards } | Quest::Goal { cards } => f.total.cards >= *cards,
-            Quest::Clear { .. } => f.due == 0 && f.total.cards > 0,
+            Quest::Clear { to, .. } => f.total.cards >= *to || (f.due == 0 && f.total.cards > 0),
             Quest::Add { to } => f.cards >= *to,
             // Gone counts as done: eMabini can drop one, and a quest must never be left impossible.
             Quest::Tick { id, .. } => !f.open.iter().any(|d| d.id == *id),
@@ -85,7 +87,7 @@ impl Quest {
         let cards = |n: usize| if n == 1 { "1 card".to_string() } else { format!("{n} cards") };
         match self {
             Quest::Answer { cards: n } => format!("Answer {}", cards(*n as usize)),
-            Quest::Clear { cards: n } => format!("Answer the {} due", cards(*n)),
+            Quest::Clear { cards: n, .. } => format!("Answer the {} due", cards(*n)),
             Quest::Add { .. } => format!("Add {}", cards(NEW_CARDS)),
             Quest::Tick { title, .. } => format!("Finish {title}"),
             Quest::PlanTomorrow { .. } => "Write a note for tomorrow".into(),
@@ -112,18 +114,23 @@ impl Board {
         // The day turns the list, so tomorrow asks for something else. Nothing here is random.
         let turn = |of: Vec<Quest>| of.get(f.today.days().rem_euclid(of.len().max(1) as i64) as usize).cloned();
         let few = f.goal.div_ceil(2).min(f.cards as u32);
+        let clear = Quest::Clear { cards: f.due, to: f.total.cards + f.due as u32 };
         let mut cards = vec![];
         if f.cards > 0 {
             cards.push(Quest::Answer { cards: few });
         }
         if (1..=f.goal as usize).contains(&f.due) {
-            cards.push(Quest::Clear { cards: f.due });
+            cards.push(clear.clone());
         }
 
         let mut school: Vec<Quest> = f
             .open
             .iter()
-            .find(|d| local_date(d.due, f.utc_offset) <= f.today.add_days(1))
+            .find(|d| {
+                // An exam or quiz in class can't be finished before its day. One on eMabini can.
+                let sat = matches!(d.kind, Kind::Quiz | Kind::Exam) && d.source != Source::Mabini;
+                local_date(d.due, f.utc_offset) <= f.today.add_days(i64::from(!sat))
+            })
             .map(|d| Quest::Tick { id: d.id.clone(), title: d.title.clone() })
             .into_iter()
             .collect();
@@ -132,15 +139,14 @@ impl Board {
         school.retain(|q| !q.done(f));
 
         let mut hard = vec![];
-        if f.cards > 0 {
+        // Fewer cards than the goal would mean the same few over and over.
+        if f.cards >= f.goal as usize {
             hard.push(Quest::Right { answers: f.goal + f.goal / 2 });
             hard.push(Quest::Minutes { minutes: if f.goal > 10 { 10 } else { 5 } });
-        }
-        if f.cards >= f.goal as usize {
             hard.push(Quest::Goal { cards: f.goal });
         }
         if (f.goal as usize + 1..=MOST_DUE).contains(&f.due) {
-            hard.push(Quest::Clear { cards: f.due });
+            hard.push(clear);
         }
         let quests = [
             turn(cards).unwrap_or(Quest::Add { to: f.cards + NEW_CARDS }),
@@ -150,16 +156,12 @@ impl Board {
         Board { day: f.today, quests, done: [false; 3] }
     }
 
-    /// Marks what is done by now and returns how many that adds. One that was done stays done.
+    /// Marks what is done by now and returns how many are, in all. One that was done stays done.
     pub fn check(&mut self, f: &Facts) -> u32 {
-        let mut new = 0;
         for (q, done) in self.quests.iter().zip(&mut self.done) {
-            if !*done && q.done(f) {
-                *done = true;
-                new += 1;
-            }
+            *done = *done || q.done(f);
         }
-        new
+        self.done.iter().map(|d| u32::from(*d)).sum()
     }
 }
 
@@ -229,7 +231,6 @@ pub(crate) mod tests {
                             let notes = [note(&day_key(day.add_days(1)), "bring lab gown", day), note("class:COMP 001", "x", day), note("class:MATH 101", "x", day)];
                             let evening = Facts { total, cards: all, due: 0, open: &[], notes: &notes, ..morning };
                             assert_eq!(b.check(&evening), 3, "{b:?}");
-                            assert_eq!(b.check(&evening), 0, "and only once");
                             boards += 1;
                         }
                     }
@@ -247,7 +248,7 @@ pub(crate) mod tests {
         assert_eq!(kinds.len(), 8, "{kinds:?}");
         assert_eq!(Board::pick(&f), Board::pick(&f), "the same facts give the same three");
         let busy = Facts { due: 40, ..f };
-        assert!(picks(&busy).contains(&Quest::Clear { cards: 40 }) && !picks(&Facts { due: 61, ..busy }).iter().any(|q| matches!(q, Quest::Clear { .. })));
+        assert!(picks(&busy).contains(&Quest::Clear { cards: 40, to: 40 }) && !picks(&Facts { due: 61, ..busy }).iter().any(|q| matches!(q, Quest::Clear { .. })));
     }
 
     #[test]
@@ -267,8 +268,27 @@ pub(crate) mod tests {
         let q = Quest::ClassNote { subject: "COMP 001".into() };
         let with = |n: Note| q.done(&Facts { notes: &[n], ..f.clone() });
         assert_eq!([with(note("class:COMP 001", "x", dec(1))), with(note("class:COMP 001", " ", dec(1))), with(note("class:COMP 001", "x", dec(0))), with(note("class:MATH", "x", dec(1)))], [true, false, false, false]);
-        let clear = Quest::Clear { cards: 3 };
+        let clear = Quest::Clear { cards: 3, to: 5 };
+        let after = |cards, due| clear.done(&Facts { total: DayTotal { cards, ..Default::default() }, due, ..f.clone() });
         assert!(!clear.done(&f), "deleting the deck isn't answering it");
-        assert!(clear.done(&Facts { total: DayTotal { cards: 3, ..Default::default() }, ..f }));
+        assert_eq!([after(4, 1), after(5, 20), after(4, 0)], [false, true, true], "cards due since don't count against it");
+    }
+
+    #[test]
+    fn c11_a_tiny_deck_isnt_asked_for_the_impossible() {
+        let kinds = picks(&Facts { goal: 30, cards: 1, due: 1, ..facts(dec(1)) });
+        assert!(kinds.contains(&Quest::StudyDay) && !kinds.iter().any(|q| matches!(q, Quest::Right { .. } | Quest::Minutes { .. } | Quest::Goal { .. })), "{kinds:?}");
+    }
+
+    #[test]
+    fn c11_an_exam_in_class_is_only_for_its_own_day() {
+        // With tomorrow's note written, a deadline is the only school quest that can come.
+        let school = |source, kind, day: i64| {
+            let (open, notes) = ([Deadline { source, kind, ..due("x", dec(4)) }], [note(&day_key(dec(day + 1)), "gown", dec(1))]);
+            matches!(Board::pick(&Facts { open: &open, notes: &notes, ..facts(dec(day)) }).quests[1], Quest::Tick { .. })
+        };
+        let eve_and_day = |source, kind| [school(source, kind, 3), school(source, kind, 4)];
+        assert_eq!([eve_and_day(Source::Own, Kind::Exam), eve_and_day(Source::Syllabus, Kind::Quiz)], [[false, true]; 2]);
+        assert_eq!([eve_and_day(Source::Mabini, Kind::Quiz), eve_and_day(Source::Own, Kind::Project)], [[true, true]; 2]);
     }
 }

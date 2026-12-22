@@ -799,12 +799,13 @@ impl Store {
         self.put("exam_runs", &runs)
     }
 
-    /// Today's quests, picked the first time they are asked for that day, with what is done by now. Each one
-    /// done pays its XP into the day once (066 C11).
+    /// Today's quests, picked the first time they are asked for that day, with what is done by now. The day is
+    /// paid for each one done that it hasn't paid for, so a board picked twice never pays the same work twice
+    /// (066 C11, C12).
     pub fn quests(&self, f: &quests::Facts) -> Result<Board, StoreError> {
         let kept = self.get_or_default::<Option<Board>>("quests")?.filter(|b| b.day == f.today);
         let mut board = kept.clone().unwrap_or_else(|| Board::pick(f));
-        let new = board.check(f);
+        let done = board.check(f);
         if kept.as_ref() == Some(&board) {
             return Ok(board);
         }
@@ -812,7 +813,7 @@ impl Store {
         self.put("quests", &board)?;
         let day = f.today.to_string();
         let mut total = day_total(&tx, &day)?.unwrap_or_default();
-        let pays = new.min(3u32.saturating_sub(total.quests));
+        let pays = done.saturating_sub(total.quests);
         if pays > 0 {
             total.quests += pays;
             total.bonus = total.bonus.saturating_add(pays * quests::QUEST_XP);
@@ -885,7 +886,8 @@ impl Store {
     }
 
     pub fn forget_mabini(&self) -> Result<(), StoreError> {
-        self.db.execute("DELETE FROM kv WHERE key = 'mabini'", [])?;
+        // A quest can name an eMabini deadline, and one that is gone would count as finished.
+        self.db.execute("DELETE FROM kv WHERE key IN ('mabini', 'quests')", [])?;
         Ok(())
     }
 
@@ -942,6 +944,8 @@ impl Store {
     pub fn restore(&self, b: &Backup) -> Result<(), StoreError> {
         let tx = self.db.unchecked_transaction()?;
         tx.execute_batch("DELETE FROM notes; DELETE FROM decks; DELETE FROM chunks; DELETE FROM note_undo; DELETE FROM study_events; DELETE FROM study_days;")?;
+        // Today's quests go with the day they were paid in.
+        tx.execute("DELETE FROM kv WHERE key = 'quests'", [])?;
         let notes: Vec<_> = b.notes.iter().filter(|n| crate::notes::is_known_key(&n.key)).collect();
         for n in &notes {
             tx.execute(
@@ -1107,8 +1111,35 @@ mod tests {
             store.quests(&studied(dec(d))).unwrap();
             store.quests(&quests::Facts { cards: 10, ..studied(dec(d)) }).unwrap();
         }
-        assert_eq!((bonus(1), bonus(2)), (30, 30));
+        assert_eq!((bonus(1), bonus(2)), (20, 20), "five cards and a study day, on each");
         assert_eq!(study_log::streak(&store.study_days().unwrap(), &Habit::default(), dec(2)).days, 0, "a quest alone isn't a study day");
+    }
+
+    #[test]
+    fn c11_restoring_or_leaving_emabini_never_pays_a_quest_twice_or_for_nothing() {
+        let bonus = |s: &Store| s.study_days().unwrap().get(&dec(1)).map_or(0, |t| t.bonus);
+        let file = |s: &Store| Backup::make(s, "2024-00001-MN-0", [7; 16], vec![], 0).unwrap();
+        let morning = quests::tests::facts(dec(1));
+        let five = quests::Facts { cards: 5, ..morning.clone() };
+        let store = Store::in_memory().unwrap();
+        store.quests(&morning).unwrap();
+        let before = file(&store);
+        store.quests(&five).unwrap();
+        let phone = Store::in_memory().unwrap();
+        phone.restore(&file(&store)).unwrap();
+        // The new phone picks its own three; the one paid on the old phone isn't paid again.
+        let studied = quests::Facts { total: DayTotal { studied: true, cards: 5, ..Default::default() }, ..five.clone() };
+        phone.quests(&five).unwrap();
+        assert_eq!(bonus(&phone), 10);
+        phone.quests(&studied).unwrap();
+        assert!(bonus(&phone) <= 20, "{}", bonus(&phone));
+        store.restore(&before).unwrap();
+        assert_eq!(bonus(&store), 0);
+        store.quests(&morning).unwrap();
+        store.quests(&five).unwrap();
+        assert_eq!(bonus(&store), 10, "done again after going back to the morning");
+        store.forget_mabini().unwrap();
+        assert!(store.get_or_default::<Option<Board>>("quests").unwrap().is_none(), "no eMabini title is left behind");
     }
 
     #[test]
