@@ -32,7 +32,7 @@ A change made while the app is syncing is never undone, and a bad page from the 
 - **C4. Fresh data opens as is.** A launch within 30 minutes of a good sync does not sync, each portal by its own time. A tap or a pull always does. Loading past terms signs in by itself when there is no session yet.
 - **C5. The answer comes first.** The haptic, the sound and the card's motion start on the tap, before the save returns. A save that fails puts the card back, as 055 Errors says. The next card waits for the save.
 - **C6. Small replies.** Rating a card returns that card and the stats, not the deck.
-- **C7. Today first.** Launch loads the code for Today. The other tabs, the landing, the theme maker and LAR's window load after Today is on screen, or when tapped.
+- **C7. Today first. Dropped, 2026-12-23.** Loading only Today's code at launch was built and timed. The code at launch fell from 566 KB to about 260 KB, but Today appeared after 270 ms before and 271 ms after (*measured*: browser build in Chrome, processor slowed four times, 12 runs each). Reading and starting the code takes about 12 ms either way, so C10's rule drops it.
 
 ### C. Less work
 
@@ -80,7 +80,7 @@ C2's line is a polite live region.
 | C3 | core test: a failure between the card and the count leaves neither saved |
 | C4 | vitest: 29 minutes doesn't sync, 31 does, a pull always does |
 | C5, C6 | vitest on the session with a slow fake `review_card`, then a failing one |
-| C7 | build output: Today's chunk size before and after; launch time on a phone |
+| C7 | dropped |
 | C8 | vitest: ten edits that change no reminder make no plugin call |
 | C9 | frame counter over 60 s idle, before and after |
 | C10 | the table in `docs/ARCHITECTURE.md` |
