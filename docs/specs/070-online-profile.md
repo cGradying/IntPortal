@@ -9,7 +9,7 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 ## Direction and references
 
 - The owner, 2026-12-22: "a personal identity binded to their portal, with confirmed account and unconfirmed account, and they can see other people's stats".
-- [ADR 0007](../adr/0007-optional-online-layer.md) says what may leave the phone. [ADR 0008](../adr/0008-online-backend.md) says where it goes. The [threat model](reference/online/THREAT-MODEL.md) and [launch gates](reference/online/LAUNCH-GATES.md) apply.
+- [ADR 0007](../adr/0007-optional-online-layer.md) says what may leave the phone. [ADR 0008](../adr/0008-online-backend.md) says where it goes. The [threat model](reference/online/THREAT-MODEL.md) applies.
 - The owner, later the same day: the key to confirming is "that they logged in to the PUP system". That makes a verified student in our database with their own ID, "like 2026-293", and their data is saved there, "but not personal data like grades". Also: 18 and over is right, since the app is for college students.
 - No portal can tell our server that a sign-in happened, so the server takes the app's word for it. What that allows, and what limits it, is in the threat model.
 
