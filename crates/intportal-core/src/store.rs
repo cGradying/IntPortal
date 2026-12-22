@@ -763,10 +763,10 @@ impl Store {
             total.won_back = study_log::wins_back(&self.study_days()?, &habit, e.day, total.cards);
         }
         tx.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
-        // Counted in days that have answers, not by date: a clock set a year ahead must not empty the log, nor
-        // drop the day being studied, whose answers say which cards were seen.
+        // The days answered longest ago go first, whatever their date says: a clock set a year ahead must
+        // not empty the log or push out the days studied after it was set right.
         if total.answers == 1 {
-            tx.execute("DELETE FROM study_events WHERE day <> ?1 AND day NOT IN (SELECT DISTINCT day FROM study_events ORDER BY day DESC LIMIT ?2)", params![day, study_log::KEEP_DAYS])?;
+            tx.execute("DELETE FROM study_events WHERE day NOT IN (SELECT day FROM study_events GROUP BY day ORDER BY MAX(rowid) DESC LIMIT ?1)", [study_log::KEEP_DAYS])?;
         }
         tx.commit()?;
         Ok(total)
@@ -1151,7 +1151,11 @@ mod tests {
         let first = store.answer(None, answered("1", dec(9))).unwrap();
         let again = store.answer(None, answered("1", dec(9))).unwrap();
         assert_eq!((first.cards, again.cards, again.xp), (1, 1, first.xp), "the same card counts once that day");
-        assert_eq!(store.study_events().unwrap().iter().filter(|e| e.day == dec(9)).count(), 2);
+        // And the days after it stay too: the ones answered longest ago go first, whatever their date says.
+        for n in 10..=20 {
+            store.answer(None, answered("1", dec(n))).unwrap();
+        }
+        assert_eq!(store.study_events().unwrap().iter().filter(|e| e.day < Date::new(2027, 1, 1)).count(), 13);
     }
 
     #[test]
