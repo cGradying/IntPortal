@@ -207,6 +207,16 @@ pub fn xp(e: &StudyEvent, seen: bool) -> u32 {
     }
 }
 
+/// All XP so far, the goal's and the quests' too.
+pub fn total_xp(days: &Days) -> u64 {
+    days.values().map(|t| u64::from(t.xp) + u64::from(t.bonus)).sum()
+}
+
+/// The level that much XP makes: level n takes 100 × n² (C10).
+pub fn level(xp: u64) -> u32 {
+    (xp / 100).isqrt() as u32
+}
+
 /// The day an answer counts for (C4). A phone a little behind the last study day (a flight west, a clock set
 /// back) counts for that day. One far behind follows its own date, so a clock that was wrong once can't lock
 /// the streak. A day with answers that isn't a study day holds nothing: one stray answer under a fast clock
@@ -231,6 +241,17 @@ pub struct Streak {
 /// rest days for all of it (C5): one to start with, one more every seven study days, two at most. Days in a
 /// break aren't missed (C6).
 pub fn streak(days: &Days, habit: &Habit, today: Date) -> Streak {
+    walk(days, habit, today, |_, _| {})
+}
+
+/// How long the streak was on each study day up to `today`, oldest first.
+pub fn streak_by_day(days: &Days, habit: &Habit, today: Date) -> Vec<(Date, u32)> {
+    let mut out = vec![];
+    walk(days, habit, today, |day, n| out.push((day, n)));
+    out
+}
+
+fn walk(days: &Days, habit: &Habit, today: Date, mut on_day: impl FnMut(Date, u32)) -> Streak {
     let today = day_for(today, days);
     let fresh = || Streak { rests: 1, ..Default::default() };
     let mut s = fresh();
@@ -261,6 +282,7 @@ pub fn streak(days: &Days, habit: &Habit, today: Date) -> Streak {
         if s.days % REST_EVERY == 0 {
             s.rests = (s.rests + 1).min(MAX_RESTS);
         }
+        on_day(day, s.days);
         last = Some(day);
     }
     match last {
@@ -298,7 +320,8 @@ pub fn week(days: &Days, today: Date) -> [u32; 7] {
 }
 
 /// The study days behind the stats kept before this log: every day of the streak, whatever its count was, so
-/// an update or an old backup never loses one.
+/// an update or an old backup never loses one. Older reviews were only a total: they go on one day before all
+/// of these that isn't a study day and has no cards.
 pub fn from_stats(s: &Stats) -> Days {
     let mut days = Days::new();
     let mut put = |day: Date, answers: u32| {
@@ -313,6 +336,11 @@ pub fn from_stats(s: &Stats) -> Days {
         // A hand-edited backup can claim any streak; ten years is plenty.
         for day in (1..s.streak.min(3650)).map(|i| last.add_days(-i64::from(i))).take_while(|d| d.y >= 1) {
             put(day, 0);
+        }
+        let older = s.total_reviews.saturating_sub(days.values().fold(0, |n, t| n.saturating_add(t.answers)));
+        let first = days.keys().next().map_or(last, |d| *d).min(last.add_days(-13));
+        if older > 0 {
+            days.insert(first.add_days(-1), DayTotal { answers: older, ..Default::default() });
         }
     }
     days
@@ -475,10 +503,20 @@ mod tests {
         assert_eq!(streak(&days, d(60)).days, 60);
         assert_eq!(streak(&days, d(61)).days, 60);
         assert_eq!(week(&days, d(60)), [0, 0, 0, 0, 12, 1, 2]);
-        assert_eq!(to_stats(&days, &Habit::default()).streak, 60, "an older app reads the same streak");
+        let back = to_stats(&days, &Habit::default());
+        assert_eq!((back.streak, back.total_reviews), (60, 900), "an older app reads the same streak and total");
+        assert_eq!((days[&d(0)].answers, days[&d(0)].studied), (885, false), "older reviews are kept, on no study day");
+        let short = Stats { streak: 1, days: vec![(d(60), 2)], ..old };
+        assert_eq!(week(&from_stats(&short), d(60)), [0, 0, 0, 0, 0, 0, 2], "and never show in the week");
         assert_eq!(from_stats(&Stats::default()), Days::new());
         let forged = Stats { streak: u32::MAX, last_day: Some(d(1)), ..Default::default() };
         assert_eq!(from_stats(&forged).len(), 3650);
+    }
+
+    #[test]
+    fn c10_levels_take_a_hundred_times_n_squared() {
+        assert_eq!([0, 99, 100, 399, 400, 899, 900, 10_000, 1_000_000].map(level), [0, 0, 1, 1, 2, 2, 3, 10, 100]);
+        assert!((0..50_000).map(level).is_sorted(), "more XP is never a lower level");
     }
 
     #[test]
