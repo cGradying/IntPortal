@@ -22,6 +22,7 @@ pub mod schools;
 pub mod sis;
 pub mod store;
 pub mod study;
+pub mod study_log;
 pub mod syllabus;
 pub mod timetable;
 pub mod today;

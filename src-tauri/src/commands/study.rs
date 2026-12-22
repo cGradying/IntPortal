@@ -43,9 +43,8 @@ pub fn study(state: tauri::State<'_, AppState>, today: Date, utc_offset: Option<
             subject: d.subject,
         })
         .collect();
-    let stats = store.study_stats().map_err(err)?;
-    let reviews_today = if stats.last_day == Some(today) { stats.reviews_today } else { 0 };
-    Ok(StudyOverview { due: decks.iter().map(|d| d.due).sum(), decks, streak: study::current_streak(&stats, today), reviews_today, week: study::week(&stats, today) })
+    let days = store.study_days().map_err(err)?;
+    Ok(StudyOverview { due: decks.iter().map(|d| d.due).sum(), decks, streak: study_log::streak(&days, today).days, reviews_today: study_log::so_far(&days, today).answers, week: study_log::week(&days, today) })
 }
 
 #[tauri::command(async)]
@@ -79,23 +78,22 @@ pub fn parse_cards(text: String) -> Vec<Card> {
         .collect()
 }
 
-#[derive(Serialize)]
-pub struct Reviewed {
-    deck: Deck,
-    stats: Stats,
-}
-
-/// Rates one card, reschedules it and counts the review toward the streak.
+/// Saves one answer. It always counts toward the day; `practice` leaves the card's schedule alone.
 #[tauri::command(async)]
-pub fn review_card(state: tauri::State<'_, AppState>, deck_id: String, card_id: String, rating: Rating, today: Date) -> Res<Reviewed> {
+#[allow(clippy::too_many_arguments)] // one flat call from the UI
+pub fn review_card(state: tauri::State<'_, AppState>, deck_id: String, card_id: String, rating: Rating, today: Date, utc_offset: i32, face: Face, ms: u32, practice: bool) -> Res<Card> {
     let store = state.store.lock().unwrap();
     let mut deck = store.deck(&deck_id).map_err(err)?.ok_or("That deck is gone.")?;
     let card = deck.cards.iter_mut().find(|c| c.id == card_id).ok_or("That card is gone.")?;
-    card.memory = study::review(&card.memory, rating, unix_now());
-    let stats = study::count_review(&store.study_stats().map_err(err)?, today);
-    store.save_deck(&deck).map_err(err)?;
-    store.save_study_stats(&stats).map_err(err)?;
-    Ok(Reviewed { deck, stats })
+    let at = unix_now();
+    let kind = Kind::of(practice, card);
+    if !practice {
+        card.memory = study::review(&card.memory, rating, at);
+    }
+    let card = card.clone();
+    let e = StudyEvent { id: String::new(), at, day: today, utc_offset, deck: deck_id, card: card_id, face, kind, rating, ms };
+    store.answer((!practice).then_some(&deck), e).map_err(err)?;
+    Ok(card)
 }
 
 /// Seconds until the next review for each rating, Again to Easy (#268).

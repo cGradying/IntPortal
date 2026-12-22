@@ -14,7 +14,8 @@ use intportal_core::mabini::MabiniData;
 use intportal_core::notes::{self, Note};
 use intportal_core::nudge;
 use intportal_core::store::Snapshot;
-use intportal_core::study::{self, Card, Deck, Memory, Rating, Stats};
+use intportal_core::study::{self, Card, Deck, Memory, Rating};
+use intportal_core::study_log::{self, Days, Kind, Left, StudyEvent};
 use intportal_core::syllabus::{self, Component, Plan};
 use intportal_core::today::{self, Busy, ClassInfo, Date, Mark, Moment, Slot};
 use serde::de::DeserializeOwned;
@@ -33,7 +34,8 @@ pub struct Demo {
     pub snap: Snapshot,
     pub notes: Vec<Note>,
     pub decks: Vec<Deck>,
-    pub stats: Stats,
+    pub answers: Vec<StudyEvent>,
+    pub days: Days,
     pub mabini: MabiniData,
 }
 
@@ -52,7 +54,7 @@ impl Demo {
     /// notes so Study and Notes have something in them.
     pub fn new(today: Date, unix: i64) -> Demo {
         let snap = intportal_core::demo::sis(Snapshot::default(), today, unix.to_string());
-        Demo { notes: sample_notes(unix), decks: sample_decks(unix), mabini: intportal_core::demo::mabini(unix), snap, stats: Stats::default() }
+        Demo { notes: sample_notes(unix), decks: sample_decks(unix), mabini: intportal_core::demo::mabini(unix), snap, answers: vec![], days: Days::new() }
     }
 
     fn edit(&mut self, change: impl FnOnce(&mut Snapshot)) -> Res {
@@ -250,12 +252,19 @@ impl Demo {
                 .map(|(front, back)| Card { id: String::new(), front, back, accepted: vec![], wrong: vec![], memory: Memory::new(0) })
                 .collect::<Vec<_>>()),
             "review_card" => {
-                let (deck_id, card_id, rating, today): (String, String, Rating, Date) = (arg(a, "deckId")?, arg(a, "cardId")?, arg(a, "rating")?, arg(a, "today")?);
+                let (deck_id, card_id, rating, practice): (String, String, Rating, bool) = (arg(a, "deckId")?, arg(a, "cardId")?, arg(a, "rating")?, arg(a, "practice")?);
                 let deck = self.decks.iter_mut().find(|d| d.id == deck_id).ok_or("That deck is gone.")?;
                 let card = deck.cards.iter_mut().find(|c| c.id == card_id).ok_or("That card is gone.")?;
-                card.memory = study::review(&card.memory, rating, unix);
-                self.stats = study::count_review(&self.stats, today);
-                out(json!({ "deck": deck, "stats": self.stats }))
+                let kind = Kind::of(practice, card);
+                if !practice {
+                    card.memory = study::review(&card.memory, rating, unix);
+                }
+                let card = card.clone();
+                let e = StudyEvent { id: String::new(), at: unix, day: arg(a, "today")?, utc_offset: arg(a, "utcOffset")?, deck: deck_id, card: card_id, face: arg(a, "face")?, kind, rating, ms: arg(a, "ms")? };
+                let seen = self.answers.iter().any(|x| (x.day, &x.deck, &x.card) == (e.day, &e.deck, &e.card));
+                self.days.entry(e.day).or_default().add(&e, seen, Left::of(&self.decks, unix));
+                self.answers.push(e);
+                out(card)
             }
             "review_preview" => out(study::preview(&arg::<Memory>(a, "memory")?, unix)),
             "check_answer" => out(study::is_correct(&arg::<String>(a, "typed")?, &arg::<Card>(a, "card")?)),
@@ -356,11 +365,13 @@ impl Demo {
         };
         let within = |d: &deadline::Deadline, days: i64| d.overdue || day_of(d) < now.date.add_days(days);
         let step = |d: &deadline::Deadline, subject: Option<String>| PlanStep { id: d.id.clone(), title: d.title.clone(), when: deadline::when_word(d, now, offset), subject, url: d.url.clone() };
+        let streak = study_log::streak(&self.days, now.date);
         let signals = Signals {
             due_soon: week.iter().filter(|d| within(d, 2)).cloned().collect(),
             cards_due: self.decks.iter().map(|d| d.due(unix)).sum(),
-            study_streak: study::current_streak(&self.stats, now.date),
-            studied_today: self.stats.last_day == Some(now.date),
+            study_streak: streak.days,
+            studied_today: streak.today,
+            cards_to_go: study_log::so_far(&self.days, now.date).to_go(Left::of(&self.decks, unix)),
             free_minutes: today::free_minutes(&agenda.items, now, &busy),
             needed_average: needed,
             classes_left: agenda.items.iter().filter(|i| i.phase != today::Phase::Past).count(),
@@ -405,13 +416,12 @@ impl Demo {
             .iter()
             .map(|d| json!({ "id": d.id, "name": d.name, "subject": d.subject, "cards": d.cards.len(), "due": d.due(unix), "mastery": study::mastery(&d.cards), "forecast": study::forecast_7(&d.cards, today, offset) }))
             .collect();
-        let reviews_today = if self.stats.last_day == Some(today) { self.stats.reviews_today } else { 0 };
         out(json!({
             "due": self.decks.iter().map(|d| d.due(unix)).sum::<usize>(),
             "decks": decks,
-            "streak": study::current_streak(&self.stats, today),
-            "reviews_today": reviews_today,
-            "week": study::week(&self.stats, today),
+            "streak": study_log::streak(&self.days, today).days,
+            "reviews_today": study_log::so_far(&self.days, today).answers,
+            "week": study_log::week(&self.days, today),
         }))
     }
 }
@@ -591,8 +601,9 @@ mod tests {
         assert!(snap["done"].as_array().unwrap().iter().any(|v| v == &json!(id)));
         d.call("set_note", &json!({ "key": "day:2026-11-17", "text": "Bring the lab manual", "title": null }), UNIX).unwrap();
         assert_eq!(d.call("notes", &json!({}), UNIX).unwrap().as_array().unwrap().len(), 3);
-        let r = d.call("review_card", &json!({ "deckId": "dsa", "cardId": "1", "rating": "good", "today": "2026-11-17" }), UNIX).unwrap();
-        assert_eq!(r["stats"]["reviews_today"], 1);
+        let r = d.call("review_card", &json!({ "deckId": "dsa", "cardId": "1", "rating": "good", "today": "2026-11-17", "utcOffset": 480, "face": "flash", "ms": 3000, "practice": false }), UNIX).unwrap();
+        assert_eq!(r["id"], "1");
+        assert_eq!(d.call("study", &json!({ "today": "2026-11-17", "utcOffset": 480 }), UNIX).unwrap()["reviews_today"], 1);
         let deck = d.call("save_deck", &json!({ "deck": { "id": "", "name": "New", "subject": null, "cards": [{ "id": "", "front": "a", "back": "b", "memory": Memory::new(0) }] } }), UNIX).unwrap();
         assert_eq!(deck["cards"][0]["id"], "1");
         let snap = d.call("save_own", &json!({ "own": { "id": "", "title": " Quiz 3 ", "subject": null, "kind": "quiz", "date": "2026-11-20" } }), UNIX).unwrap();
