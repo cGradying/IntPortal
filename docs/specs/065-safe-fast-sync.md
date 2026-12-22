@@ -25,7 +25,7 @@ A change made while the app is syncing is never undone, and a bad page from the 
 
 - **C1. A sync saves only what it fetched.** `refresh` finishes every request first, then takes the store lock, loads, merges and saves with nothing awaited in between. A mark, a Done tick, a colour, a deadline or a class link saved while the sync waits is still there after it.
 - **C2. An empty timetable never replaces a full one.** When the SIS answers with no classes and the phone has synced classes, the phone keeps them, on a background sync and on a tap. The sync line says so (Copy). New classes replace the old ones as today.
-- **C3. One answer, one save.** Rating a card saves the card, the count and the study event (066) in one transaction.
+- **C3. One answer, one save.** Rating a card saves the card and the count in one transaction, and the study event too once 066 adds it.
 
 ### B. Less waiting
 

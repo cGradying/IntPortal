@@ -1,10 +1,10 @@
-# 071 Friends, circles and shared decks
+# 071 Friends and circles
 
 **Status:** draft
 
 ## What changes for the student
 
-They add friends by QR or a short code, keep a streak together, and cheer with one tap. A block section makes a circle with one goal for the week, and shares decks inside it.
+They add friends by QR or a short code, keep a streak together, and cheer with one tap. A block section makes a circle with one goal for the week.
 
 ## Direction and references
 
@@ -15,50 +15,40 @@ They add friends by QR or a short code, keep a streak together, and cheer with o
 ## Keep
 
 - 070's rules on who sees what.
-- Decks belong to the student. A shared deck is a copy.
+- Decks move between people as files (066 C24). The server never holds one.
 
 ## Behaviour
 
 ### A. Friends
 
 - **C1. Adding.** A QR shown and scanned in the app, or an eight-letter code. The other person accepts. No search by name and no contact upload.
-- **C2. The list** shows each friend's streak, study days this week, and whether today counts yet. Never a time of day.
+- **C2. The list** shows each friend's streak and study days this week, at the pace in 070 C14. Never a time of day.
 - **C3. Friend streak.** Two friends can keep one, up to five each. A day counts when both have a study day (066 C2). Each person's rest days cover their own miss.
 - **C4. Cheers.** Six fixed cheers with LAR's art. One to each friend a day. They arrive as one quiet line in the app, not a push.
 
 ### B. Circles
 
-- **C5. A circle** has 3 to 60 people, a name from a filtered list of words plus a section label ("BSIT 2-1"), and an invite code its maker can change. A student can be in three.
-- **C6. One goal a week.** The circle picks it: study days added up across everyone. Each person adds at most five, so nobody carries it and nobody can sink it.
+- **C5. A circle** has 3 to 60 people, a name made from two word lists ("Gold Jeepney"), and an invite code its maker can change. A student can label it on their own phone ("BSIT 2-1"); the label never goes up, because it would say their course and section. A student can be in three.
+- **C6. One goal a week,** Monday to Sunday, Manila time. The circle picks it: study days added up across everyone. Each person adds at most five, so nobody carries it and nobody can sink it.
 - **C7. No ranking inside.** The page shows who has added to the goal, in alphabetical order, and says nothing about who hasn't.
 - **C8. When it's met,** everyone who added gets the week's stamp on their island (068).
 - **C9. The maker** can remove a person or close the circle. Anyone can leave without a notice going out.
-
-### C. Shared decks
-
-- **C10. Share to a circle.** A confirmed student can share a deck of up to 200 cards, text only. The page reminds them not to share live exam questions.
-- **C11. Taking one** makes a copy with fresh memory. Changes by the sharer show as "Updated, get the new cards". Nothing changes by itself.
-- **C12. Report** on every shared deck. Two reports in a circle hide it until the owner looks.
-- **C13. With no account,** a deck can be exported to a file and sent any other way. The app opens it.
 
 ## Copy
 
 - "Show my code", "Scan a friend".
 - Friend streak: "You and {nick}: {n} days".
 - Circle goal: "{n} of {goal} study days this week".
-- Share: "Share cards you made or may share. No live exam questions."
 
 ## Data shape
 
-- Server: `friendships(a, b, since)`, `pair_streaks`, `cheers(from, to, kind, day)`, `circles(id, name, code, owner, goal)`, `members`, `decks(id, circle, owner, version, cards)`.
-- App: `Deck.source: Option<SharedFrom { id, version }>`.
-- Deck file: `.ipdeck`, JSON, size and card count checked before it's read.
+- Server: `friendships(a, b, since)`, `pair_streaks`, `cheers(from, to, kind, day)`, `circles(id, name, code, owner, goal)`, `members`. Friend streaks use the study and rest days each phone reports (070 C19), so they are shown and never ranked.
+- App: circle labels stay in the phone's store.
 
 ## Errors
 
 - A code that doesn't exist, or one's own: says so.
 - A full circle: "This circle is full (60)."
-- A shared deck that was taken down: the copy stays.
 
 ## Motion and Reduce Motion
 
@@ -70,15 +60,15 @@ The code is always beside the QR. Cheers have words.
 
 ## Out of scope
 
-- Messages, comments, feeds, public decks, photos in shared decks.
+- Messages, comments and feeds.
+- Decks on the server. One person can't check them all, and a file in the group chat does the same job. Look again after the closed test.
 
 ## Test map
 
 | Criterion | Check |
 |---|---|
 | C1 to C4 | server tests: accept, block, sixth pair streak, a rest day on one side, second cheer |
-| C5 to C9 | server tests: the 61st member, one person's sixth day adds nothing, leaving |
-| C10 to C13 | server tests: unconfirmed can't share, 201 cards; core tests on a broken, huge or hostile `.ipdeck` |
+| C5 to C9 | server tests: the 61st member, one person's sixth day adds nothing, leaving, a blocked pair in one circle; the label is in no request |
 
 ## Open questions
 

@@ -6,15 +6,15 @@
 
 [ADR 0002](0002-device-only-data.md) keeps all student data on the phone and says a backend arrives only with a paid cloud tier. The owner now wants students to see each other: profiles with confirmed and unconfirmed accounts, streaks and study time, friends, a ladder and races. None of that can work on one phone alone.
 
-ADR 0002 gave three reasons: PUP's terms, the privacy duties that come with grades on a server, and cost. Cost is no longer one: the stack in [ADR 0008](0008-online-backend.md) is free up to about 3,300 students a day by estimate. The other two still stand, and they shape what follows.
+ADR 0002 gave three reasons: PUP's terms, the privacy duties that come with grades on a server, and cost. Cost is no longer one: the stack in [ADR 0008](0008-online-backend.md) is free for the first thousand or more students a day by estimate. The other two still stand, and they shape what follows.
 
 ## Decision
 
 1. **Online is a switch, off by default.** With it off, the app makes no request to IntPortal's server. Every feature that existed before it works the same.
 2. **The phone is the source of truth.** Study events are written on the phone first and uploaded when there is signal. Nothing waits for the server.
-3. **A short list goes up.** A nickname, a preset avatar, the campus if the student shows it, and study events with hashed deck and card ids.
-4. **These never go up:** the portal password, birthdate, student number, real name, grades, GPA, schedule, courses, notes, card text (except a deck the student shares on purpose, 071), and anything said to LAR.
-5. **The server does the sums.** It works out XP, streaks and ranks from events and ignores totals sent by a phone.
+3. **A short list goes up.** A nickname, a preset avatar, the campus if the student shows it, study events with hashed deck and card ids, and the streak and level to show.
+4. **These never go up:** the portal password, birthdate, student number, real name, grades, GPA, schedule, courses, notes, section, and anything said to LAR. Card text goes up in one case only: a race a confirmed student sends to a friend (073 C1), kept for seven days.
+5. **The server does the sums that rank people.** XP and places come from events, never from totals a phone sends. The streak and level are the phone's word, shown and never ranked.
 6. **"Confirmed" means one thing:** the student controlled a mailbox at their school on that date. It is never drawn as a school's approval.
 7. **Not the paid tier.** Sync between devices and a browser version stay in spec 056. Profiles, friends, the ladder and races are free.
 

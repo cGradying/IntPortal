@@ -63,13 +63,13 @@ Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumb
 | [063-lar-v3-screens](063-lar-v3-screens.md) | shipped | LAR's note and edit cards in their picked look, Quiz mode from the study faces, the deck's LAR box, streaming words and a header that follows the theme, sharper wrong answers, Keep going that continues |
 | [064-lar-calendar](064-lar-calendar.md) | shipped | LAR adds, moves and marks done the student's deadlines, changes a class for one week or every week, and moves or deletes its own reminders, behind a card with Undo |
 | [065-safe-fast-sync](065-safe-fast-sync.md) | draft | A sync that never undoes a change or empties the week, a faster launch and faster answers, less work in the background |
-| [066-study-habit](066-study-habit.md) | draft | Practice counts toward the streak, rest days, XP, three quests a day, racing your own best run, a week in one picture; offline |
+| [066-study-habit](066-study-habit.md) | draft | Practice counts toward the streak, rest days, XP, three quests a day, racing your own best run, a deck as a file, a week in one picture; offline |
 | [067-exam-run](067-exam-run.md) | draft | An exam becomes a countdown with a plan: how ready you'll be, today's share of cards, weak spots; offline |
 | [068-other-side](068-other-side.md) | draft | A pixel island behind the portal that grows with what the student has learned; offline |
 | [070-online-profile](070-online-profile.md) | draft | An optional online profile tied to the portal account, unconfirmed until a code to the school mailbox confirms it |
-| [071-friends-circles](071-friends-circles.md) | draft | Friends by QR, friend streaks, a weekly goal for a block section, decks shared inside it |
-| [072-ladder](072-ladder.md) | draft | A weekly ladder in groups of 25, five tiers, term seasons, a friends board and a campus board |
-| [073-live-races](073-live-races.md) | draft | Racing a friend's saved run, and live rooms for two to eight |
+| [071-friends-circles](071-friends-circles.md) | draft | Friends by QR, friend streaks, cheers, and a weekly goal for a block section |
+| [072-ladder](072-ladder.md) | draft | A weekly ladder in groups of 25, five tiers, term seasons, and a friends board |
+| [073-live-races](073-live-races.md) | draft | Racing a friend's saved run, and later live rooms for two to eight |
 
 Decisions behind them: [ADR 0004](../adr/0004-landing-renders-in-rust-wasm-tiles.md), [ADR 0005](../adr/0005-portals-are-first-class.md) and [ADR 0006](../adr/0006-one-repo.md). Proposed, for 070 to 073: [ADR 0007](../adr/0007-optional-online-layer.md) and [ADR 0008](../adr/0008-online-backend.md).
 

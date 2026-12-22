@@ -13,17 +13,18 @@ Not in force. [`PRIVACY.md`](../../../../PRIVACY.md) is true today and stays as 
 | What | Why | Who sees it |
 |---|---|---|
 | Nickname and avatar | So people know who they're racing | People you allow |
-| Card answers: when, right or wrong, how long, and scrambled deck and card ids | To work out XP, streak and study time | Nobody. Others see daily and weekly totals. |
+| Card answers: when, right or wrong, how long, and scrambled deck and card ids | To work out XP, streak and study time | Others see totals only. IntPortal's maintainer can look at answers held for checking. Exact times are deleted after eight days. |
+| Your streak and level | To show on your profile | People you allow |
 | Campus, if you show it | The campus board | People you allow |
 | That you're 18 or over | Online is 18+ for now | Nobody |
 | Your school mailbox, once | To send the code that confirms you | Our mail service, to deliver it. We keep a scrambled form that can't be read back, so one mailbox makes one profile. |
-| Decks you choose to share | For your circle | Your circle |
+| The cards in a race you send | So your friend can race it | That friend, for seven days |
 
-**Never sent:** your portal password, birthdate, student number, real name, grades, GPA, schedule, courses, notes, or anything you say to LAR.
+**Never sent:** your portal password, birthdate, student number, real name, section, grades, GPA, schedule, courses, notes, or anything you say to LAR.
 
 **Where it's kept:** Cloudflare (server and database) and Resend (mail). They work for us and may keep data outside the Philippines.
 
-**How long:** until you delete it. Deleting removes it from the live database at once, and from recovery copies within 30 days.
+**How long:** until you delete it. If a profile is removed for abuse, we keep its scrambled mailbox for a year so it can't come straight back. Deleting removes it from the live database at once, and from recovery copies within 30 days.
 
 **Your rights** under the Data Privacy Act: see it, fix it, download it, delete it, object, and complain to the National Privacy Commission.
 

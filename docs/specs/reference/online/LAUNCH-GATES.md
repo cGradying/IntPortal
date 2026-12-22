@@ -26,6 +26,7 @@ Counted on the server from what it already holds. No analytics are added to the 
 - Share who come back in week two and week four. Studies see a drop around week four, so week one means little.
 - Codes sent against codes entered.
 - Runs held, reports, blocks.
+- Rows written per student per day, against the estimate in ADR 0008.
 - Who pauses or deletes, and at which step.
 
 ## Stop and turn it off

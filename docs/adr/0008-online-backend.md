@@ -19,7 +19,7 @@ One Worker at `api.intportal.app`, in `server/` in this repo ([ADR 0006](0006-on
 
 ## Cost
 
-Estimate, per student per day: 12 requests, 30 rows written, 500 rows read. Prices read on 2026-12-22.
+Estimate, per student per day: 12 requests, 30 rows written, 500 rows read. Prices read on 2026-12-22. Indexes write rows too and aren't counted here, so plan on half the free limit until the closed test gives a real number. The free database holds 500 MB; events fold into daily totals after eight days to stay far under it.
 
 | Students a day | Requests | Rows written | Cost a month |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Estimate, per student per day: 12 requests, 30 rows written, 500 rows read. Pric
 | 3,333 | 40,000 | 100,000 (the free limit) | $0 |
 | 10,000 | 120,000 | 300,000 | $5 |
 
-Emails are the first thing to run out: Resend's free plan sends 100 a day and 3,000 a month, so confirmations are queued.
+Emails are the first thing to run out: Resend's free plan sends 100 a day and 3,000 a month, so the server stops at 90 a day and says to try tomorrow.
 
 ## What was turned down
 

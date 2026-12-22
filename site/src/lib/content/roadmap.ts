@@ -41,9 +41,9 @@ const SPECS: Record<string, { title: string; line: string }> = {
   "067-exam-run": { title: "Exam runs", line: "Pick an exam and get a countdown, how ready you'll be, and today's share of cards." },
   "068-other-side": { title: "The other side", line: "A pixel island behind the portal that grows with what you've learned." },
   "070-online-profile": { title: "Online profiles, if you want one", line: "A nickname and your streak for the people you choose, confirmed with your school mailbox. Off until you turn it on." },
-  "071-friends-circles": { title: "Friends and circles", line: "Keep a streak with a friend, reach a weekly goal with your section, and share decks." },
+  "071-friends-circles": { title: "Friends and circles", line: "Keep a streak with a friend and reach a weekly goal with your section." },
   "072-ladder": { title: "The ladder", line: "Climb each week with about 25 students who study as much as you do." },
-  "073-live-races": { title: "Races with friends", line: "Race a friend's run any time, or open a live room before class." },
+  "073-live-races": { title: "Races with friends", line: "Race a friend's run any time, even offline. Live rooms may follow." },
   "057-website-v2": { title: "The website, second edition", line: "A 3D portal you can dive through, a page for every feature, help, the changelog, this roadmap and About." },
 };
 

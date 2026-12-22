@@ -28,12 +28,12 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 ### A. The study day
 
 - **C1. Every answer is recorded.** Each answered card adds one study event: when, which local day, the deck, the card, the mode, whether it was due, a repeat or practice, the rating, right or wrong, and the time it took. The time stops while the app is hidden and counts at most 60 s a card.
-- **C2. What makes a study day.** Five answered cards, or one finished session if the deck is shorter. Practice counts.
+- **C2. What makes a study day.** Five different cards answered, or all of them for a student who has fewer than five. Practice counts.
 - **C3. The daily goal is separate.** 5, 10, 20 or 30 cards, 10 to start, changed in Study. Missing the goal never touches the streak.
-- **C4. The streak is counted from the days.** It is worked out from the set of study days each time, so a phone clock set back, or a flight west, can't reset it. A day already counted is never lost.
+- **C4. The streak is counted from the days.** It is worked out from the set of study days each time, so a phone clock set back, or a flight west, can't reset it. An answer dated before the last one counts for the last one's day, so an old gap can't be filled in later. An answer dated more than two days ahead of the phone's date moves to today, so a wrong clock can't lock the streak. A day already counted is never lost.
 - **C5. Rest days cover a miss.** A student starts with one rest day, earns one for every seven study days, and holds at most two. A missed day uses one by itself. The week shows it as a rest, not a gap.
 - **C6. Breaks.** The student can set a break of up to 30 days (sem break, a sick week). The streak sleeps through it and wakes on the next study day.
-- **C7. Win it back.** The day after a streak ends, meeting twice the daily goal restores it, once every 30 days.
+- **C7. Win it back.** The day after a streak ends, 20 cards or twice the daily goal, whichever is more, restores it. Once every 30 days.
 
 ### B. XP
 
@@ -44,14 +44,15 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
   | Due card in Type, Choice or Quiz, right the first time | 10 |
   | Due card in Type, Choice or Quiz, wrong | 4 |
   | Due card in Flashcards, any rating | 6 |
+  | Any card on the day it was added | 2 |
   | Practice card | 2 |
   | The same card again on the same day | 0 |
   | Daily goal met | 20 |
   | A quest done | 10 |
 
-  A flashcard pays the same for every rating, so nobody gains by calling a miss "Good" and spoiling their own schedule.
-- **C9. A day has a ceiling.** At most 400 XP a day. Past it the session says so and the cards still count for the schedule.
-- **C10. Levels.** Total XP gives a level that never goes down. A level unlocks looks only: portal frames, LAR's cube colours, card backs. Each one says what unlocks it before it is earned. Nothing is random and nothing is sold.
+  A flashcard pays the same for every rating, so nobody gains by calling a miss "Good" and spoiling their own schedule. New cards pay little, so adding cards is never the quick way to points.
+- **C9. A day has a ceiling.** At most 400 XP a day from cards. Past it the session says so and the cards still count for the schedule.
+- **C10. Levels.** Total XP gives a level that never goes down: level n takes 100 × n² XP. A level unlocks looks only: portal frames, LAR's cube colours, card backs. Each one says what unlocks it before it is earned. Nothing is random and nothing is sold.
 
 ### C. Quests
 
@@ -68,7 +69,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
 ### E. Race your ghost
 
-- **C18. Your best run is kept.** A finished Quiz run keeps its cards, answers and times.
+- **C18. Your best run is kept.** A finished Quiz run keeps its cards, the face each one was dealt with, the choices, the answers and the times.
 - **C19. The ghost runs beside you.** Quiz offers "Race your best". It deals the same cards in the same order, and a second bar shows where the best run was at this moment. Winning replaces the ghost.
 - **C20. Changed decks.** A ghost whose cards were edited or removed is retired, and Quiz says so.
 
@@ -79,6 +80,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
 ### G. Kept safe
 
+- **C24. A deck as a file.** A deck can be exported to a file and sent any way the student likes. The app opens it as a copy with fresh memory. Text only, 500 cards at most.
 - **C23. Bests, events, XP, rest days and quests live in the encrypted store,** go into backups, and stay on sign-out with the decks. Erase everything removes them.
 
 ## Rules for this and every spec after it
@@ -99,16 +101,18 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
 ## Data shape
 
-- `crates/intportal-core/src/study_log.rs` (new, pure): `StudyEvent { id, at, day, utc_offset, deck, card, mode, kind, rating, right, ms }`, `DayTotal { day, cards, right, ms, xp, goal_met, rest }`, `fold(events) -> Vec<DayTotal>`, `streak(days, rests, breaks, today)`, `xp(event, seen_today)`.
+- `crates/intportal-core/src/study_log.rs` (new, pure): `StudyEvent { id, at, day, utc_offset, deck, card, mode, kind, rating, right, ms }`, `DayTotal { day, studied, cards, right, ms, xp, goal_met, rest }`, `fold(events) -> Vec<DayTotal>`, `streak(days, rests, breaks, today)`, `xp(event, seen_today)`.
 - `store.rs`: tables `study_events` and `study_days`, both added to `wipe`, `restore` and the backup. Events older than 90 days fold into their day and go. The `id` is 16 random bytes and an insert with a known id does nothing.
-- The old `Stats` seeds the first `study_days`, so no streak is lost in the update.
+- The update marks the old `Stats.streak` days up to `last_day` as studied, whatever their count was, so no streak is lost. A backup made before this spec is read the same way.
+- Deck file: `.ipdeck`, JSON, size and card count checked before it's read.
 - `crates/intportal-core/src/quests.rs` (new, pure): `pick(&Facts, day) -> [Quest; 3]`, `done(&Quest, &Facts)`.
-- `src/lib/study/ghost.ts` (new, pure), using the seeds `quiz.ts` already takes.
+- `src/lib/study/ghost.ts` (new, pure). It replays the saved deal; it doesn't deal again.
 
 ## Errors
 
 - An answer whose save fails isn't counted, and the card stays (055 Errors).
-- A backup with more XP than its events explain keeps the events and works the XP out again.
+- A restored day that still has its events is worked out again from them. A day whose events were folded keeps its total.
+- A deck file that is broken, too big or not a deck: "That file isn't an IntPortal deck."
 
 ## Motion and Reduce Motion
 
@@ -128,13 +132,14 @@ The study card reads as one sentence: "12-day streak. 6 of 10 cards today. Next 
 
 | Criterion | Check |
 |---|---|
-| C1 to C9 | `cargo test -p intportal-core study_log`: practice-only day counts; clock back a day keeps the streak; two rest days cover two misses; a third ends it; a break sleeps; win-back once in 30 days; same card twice; the ceiling |
+| C1 to C9 | `cargo test -p intportal-core study_log`: practice-only day counts; one card five times doesn't; clock back a day keeps the streak and fills no gap; a clock set to next year and back recovers; two rest days cover two misses; a third ends it; a break sleeps; win-back once in 30 days; same card twice; the ceiling |
 | C10 | a table test: levels never fall, every unlock has a line that names its price |
 | C11, C12 | `quests` tests: with no decks, no deadlines or no classes, all three can still be finished |
 | C13 to C17 | vitest, then a simulator walk |
-| C18 to C20 | `ghost.test.ts`: same order from the same seed, an edited deck retires it |
+| C18 to C20 | `ghost.test.ts`: the same deal replayed, an edited deck retires it |
 | C21, C22 | a snapshot of the picture's data: no grade, name or number in it |
-| C23 | backup round trip; sign out keeps, erase removes |
+| C23 | an update from today's `Stats` with a 60-day streak keeps 60; backup round trip, old and new; a day past 90 days keeps its XP; sign out keeps, erase removes |
+| C24 | core tests on a good, broken, huge and hostile `.ipdeck` |
 
 ## Open questions
 
