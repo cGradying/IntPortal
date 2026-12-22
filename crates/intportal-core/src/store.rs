@@ -8,6 +8,7 @@ use crate::exam_run::ExamRun;
 use crate::grades::{GradeReport, Goals};
 use crate::model::ClassSession;
 use crate::notes::Note;
+use crate::quests::{self, Board};
 use crate::study::{Deck, Stats};
 use crate::study_log::{self, DayTotal, Days, Habit, Left, StudyEvent};
 use crate::syllabus::Plan;
@@ -792,6 +793,29 @@ impl Store {
         self.put("exam_runs", &runs)
     }
 
+    /// Today's quests, picked the first time they are asked for that day, with what is done by now. Each one
+    /// done pays its XP into the day once (066 C11).
+    pub fn quests(&self, f: &quests::Facts) -> Result<Board, StoreError> {
+        let kept = self.get_or_default::<Option<Board>>("quests")?.filter(|b| b.day == f.today);
+        let mut board = kept.clone().unwrap_or_else(|| Board::pick(f));
+        let new = board.check(f);
+        if kept.as_ref() == Some(&board) {
+            return Ok(board);
+        }
+        let tx = self.db.unchecked_transaction()?;
+        self.put("quests", &board)?;
+        let day = f.today.to_string();
+        let mut total = day_total(&tx, &day)?.unwrap_or_default();
+        let pays = new.min(3u32.saturating_sub(total.quests));
+        if pays > 0 {
+            total.quests += pays;
+            total.bonus = total.bonus.saturating_add(pays * quests::QUEST_XP);
+            tx.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
+        }
+        tx.commit()?;
+        Ok(board)
+    }
+
     /// The student card (069).
     pub fn card(&self) -> Result<Card, StoreError> {
         // Not `get_or_default`: an unreadable card must not be saved over as an empty one, with what it owns.
@@ -1056,6 +1080,29 @@ mod tests {
         assert_eq!(study_log::streak(&store.study_days().unwrap(), &Habit::default(), dec(5)).days, 61, "opening again changes nothing");
         store.db.execute(UPSERT, params!["study_stats", "not json"]).unwrap();
         store.move_old_stats().expect("an unreadable row doesn't stop the store from opening");
+    }
+
+    #[test]
+    fn c11_a_quest_pays_once_and_no_day_pays_more_than_three() {
+        let store = Store::in_memory().unwrap();
+        let bonus = |d| store.study_days().unwrap().get(&dec(d)).map_or(0, |t| t.bonus);
+        let morning = quests::tests::facts(dec(1));
+        let board = store.quests(&morning).unwrap();
+        assert_eq!((board.done, bonus(1)), ([false; 3], 0));
+        let five = quests::Facts { cards: 5, ..morning.clone() };
+        for _ in 0..3 {
+            assert_eq!((store.quests(&five).unwrap().done, bonus(1)), ([true, false, false], 10));
+        }
+        assert_eq!(store.quests(&morning).unwrap().done, [true, false, false], "done stays done");
+        let studied = |day| quests::Facts { cards: 5, total: DayTotal { studied: true, ..Default::default() }, ..quests::tests::facts(day) };
+        // A clock moved on and back picks the day's board again.
+        for d in [2, 1, 2, 1, 2, 1] {
+            store.quests(&quests::tests::facts(dec(d))).unwrap();
+            store.quests(&studied(dec(d))).unwrap();
+            store.quests(&quests::Facts { cards: 10, ..studied(dec(d)) }).unwrap();
+        }
+        assert_eq!((bonus(1), bonus(2)), (30, 30));
+        assert_eq!(study_log::streak(&store.study_days().unwrap(), &Habit::default(), dec(2)).days, 0, "a quest alone isn't a study day");
     }
 
     #[test]

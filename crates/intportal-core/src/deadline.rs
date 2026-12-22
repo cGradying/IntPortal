@@ -91,7 +91,7 @@ fn local_minutes(due: Due, utc_offset: i32) -> i64 {
     }
 }
 
-fn local_date(due: Due, utc_offset: i32) -> Date {
+pub(crate) fn local_date(due: Due, utc_offset: i32) -> Date {
     match due {
         Due::Day(d) => d,
         Due::At(u) => local_parts(u, utc_offset).0,

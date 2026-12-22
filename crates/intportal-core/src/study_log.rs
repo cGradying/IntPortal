@@ -89,6 +89,8 @@ pub struct DayTotal {
     pub bonus: u32,
     pub studied: bool,
     pub goal_met: bool,
+    /// Quests paid, so a board picked twice for one day never pays more than three.
+    pub quests: u32,
     /// This day's cards brought back a streak that had just ended (C7).
     pub won_back: bool,
 }

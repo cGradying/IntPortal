@@ -18,6 +18,7 @@ pub mod notes;
 pub mod own_class;
 pub mod nudge;
 pub mod portal;
+pub mod quests;
 pub mod scan;
 pub mod schedule;
 pub mod schools;
