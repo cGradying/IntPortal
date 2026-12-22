@@ -58,19 +58,3 @@ export function requeue<T>(queue: T[], pos: number, item: T): T[] {
   const at = Math.min(pos + 4, queue.length);
   return [...queue.slice(0, at), item, ...queue.slice(at)];
 }
-
-const bestKey = (deck: string) => `studyBest:${deck}`;
-export function readBest(deck: string): number {
-  try {
-    return Number(localStorage.getItem(bestKey(deck))) || 0;
-  } catch {
-    return 0;
-  }
-}
-export function saveBest(deck: string, score: number) {
-  try {
-    localStorage.setItem(bestKey(deck), String(score));
-  } catch {
-    // Kept for this session only.
-  }
-}

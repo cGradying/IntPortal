@@ -15,7 +15,7 @@ use intportal_core::notes::{self, Note};
 use intportal_core::nudge;
 use intportal_core::store::Snapshot;
 use intportal_core::study::{self, Card, Deck, Memory, Rating};
-use intportal_core::study_log::{self, Days, Kind, Left, StudyEvent};
+use intportal_core::study_log::{self, Days, Habit, Kind, Left, StudyEvent};
 use intportal_core::syllabus::{self, Component, Plan};
 use intportal_core::today::{self, Busy, ClassInfo, Date, Mark, Moment, Slot};
 use serde::de::DeserializeOwned;
@@ -36,6 +36,7 @@ pub struct Demo {
     pub decks: Vec<Deck>,
     pub answers: Vec<StudyEvent>,
     pub days: Days,
+    pub bests: HashMap<String, u32>,
     pub mabini: MabiniData,
 }
 
@@ -54,7 +55,7 @@ impl Demo {
     /// notes so Study and Notes have something in them.
     pub fn new(today: Date, unix: i64) -> Demo {
         let snap = intportal_core::demo::sis(Snapshot::default(), today, unix.to_string());
-        Demo { notes: sample_notes(unix), decks: sample_decks(unix), mabini: intportal_core::demo::mabini(unix), snap, answers: vec![], days: Days::new() }
+        Demo { notes: sample_notes(unix), decks: sample_decks(unix), mabini: intportal_core::demo::mabini(unix), snap, answers: vec![], days: Days::new(), bests: HashMap::new() }
     }
 
     fn edit(&mut self, change: impl FnOnce(&mut Snapshot)) -> Res {
@@ -245,6 +246,7 @@ impl Demo {
             "delete_deck" => {
                 let id: String = arg(a, "id")?;
                 self.decks.retain(|d| d.id != id);
+                self.bests.remove(&id);
                 out(())
             }
             "parse_cards" => out(study::parse_cards(&arg::<String>(a, "text")?)
@@ -262,9 +264,15 @@ impl Demo {
                 let card = card.clone();
                 let e = StudyEvent { id: String::new(), at: unix, day: arg(a, "today")?, utc_offset: arg(a, "utcOffset")?, deck: deck_id, card: card_id, face: arg(a, "face")?, kind, rating, ms: arg(a, "ms")? };
                 let seen = self.answers.iter().any(|x| (x.day, &x.deck, &x.card) == (e.day, &e.deck, &e.card));
-                self.days.entry(e.day).or_default().add(&e, seen, Left::of(&self.decks, unix));
+                self.days.entry(e.day).or_default().add(&e, seen, Left::of(&self.decks, unix), Habit::default().goal);
                 self.answers.push(e);
                 out(card)
+            }
+            "study_best" => {
+                let (deck, score): (String, u32) = (arg(a, "deck")?, arg(a, "score")?);
+                let before = self.bests.get(&deck).copied().unwrap_or(0);
+                self.bests.insert(deck, before.max(score));
+                out(before)
             }
             "review_preview" => out(study::preview(&arg::<Memory>(a, "memory")?, unix)),
             "check_answer" => out(study::is_correct(&arg::<String>(a, "typed")?, &arg::<Card>(a, "card")?)),
@@ -365,13 +373,14 @@ impl Demo {
         };
         let within = |d: &deadline::Deadline, days: i64| d.overdue || day_of(d) < now.date.add_days(days);
         let step = |d: &deadline::Deadline, subject: Option<String>| PlanStep { id: d.id.clone(), title: d.title.clone(), when: deadline::when_word(d, now, offset), subject, url: d.url.clone() };
-        let streak = study_log::streak(&self.days, now.date);
+        let streak = study_log::streak(&self.days, &Habit::default(), now.date);
         let signals = Signals {
             due_soon: week.iter().filter(|d| within(d, 2)).cloned().collect(),
             cards_due: self.decks.iter().map(|d| d.due(unix)).sum(),
             study_streak: streak.days,
             studied_today: streak.today,
             cards_to_go: study_log::so_far(&self.days, now.date).to_go(Left::of(&self.decks, unix)),
+            practice: study_log::to_practise(&self.decks),
             free_minutes: today::free_minutes(&agenda.items, now, &busy),
             needed_average: needed,
             classes_left: agenda.items.iter().filter(|i| i.phase != today::Phase::Past).count(),
@@ -419,7 +428,7 @@ impl Demo {
         out(json!({
             "due": self.decks.iter().map(|d| d.due(unix)).sum::<usize>(),
             "decks": decks,
-            "streak": study_log::streak(&self.days, today).days,
+            "streak": study_log::streak(&self.days, &Habit::default(), today).days,
             "reviews_today": study_log::so_far(&self.days, today).answers,
             "week": study_log::week(&self.days, today),
         }))
