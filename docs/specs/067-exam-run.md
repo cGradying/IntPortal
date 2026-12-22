@@ -22,7 +22,7 @@ An exam on the Due list becomes a countdown with a plan. The app says how ready 
 - **C1. It offers, once.** When an exam or quiz is within 21 days and the subject has a deck, its Due row shows "Plan for this". No deck: it offers to make one from the subject's notes, a PDF or by hand.
 - **C2. What the run covers.** The student ticks the decks. The subject's decks start ticked.
 - **C3. Ready on the day.** One number: the share of the cards the student should still remember on the exam date, from FSRS. The page says what it is and that it is an estimate. A deck with fewer than ten cards shows no number.
-- **C4. Today's share.** Cards not yet known, plus cards that will have faded by the date, spread evenly over the days left, the weakest first. What is spread is the answers each card still needs to hold until the exam, not the cards: a new card needs about three, so dividing the cards by the days leaves the rest for the end. What the first look of the day asks for is all it asks that day, however the answers go. Cards that went badly are made up from tomorrow. It is added to the daily goal (066 C3). A card answered in a run is a real review, even early: it changes the card's memory and earns XP as a due card, so the ready number moves.
+- **C4. Today's share.** Cards not yet known, plus cards that will have faded by the date, spread evenly over the days left, the weakest first. What is spread is the answers each card still needs to hold until the exam, not the cards: a new card needs about three, so dividing the cards by the days leaves the rest for the end. What the first look of the day asks for is all it asks that day, however the answers go. Only cards added since can add to it. Cards that went badly are made up from tomorrow. It is added to the daily goal (066 C3). A card answered in a run is a real review, even early: it changes the card's memory and earns XP as a due card, so the ready number moves.
 - **C5. Missed days spread out.** The rest is shared again over the days left, with no backlog count.
 - **C6. Weak spots.** The five cards missed most, one tap from a session of just those.
 - **C7. More than one exam.** Today's share goes to the nearest exam first and never goes over 60 cards a day, the last day included. If it would, the page says what won't fit.
@@ -39,7 +39,7 @@ An exam on the Due list becomes a countdown with a plan. The app says how ready 
 ## Data shape
 
 - `crates/intportal-core/src/exam_run.rs` (pure): `ExamRun { deadline, date, decks, asked, after }`, `offers(list, runs, decks, today)`, `plan(runs, snapshot, decks, today) -> Vec<RunToday { days, ready, today, done, wont_fit }>`, `weak(run, decks, events)`, `current(runs, snapshot, mabini)` (the date each exam has now), `to_ask(runs, snapshot, now)`.
-- Only the runs are kept, in the encrypted store and in backups, with how many cards each asked for today. Everything else is worked out from the cards each time. A screen loads the runs, takes `current`, plans, and saves them back.
+- Only the runs are kept, in the encrypted store and in backups, with how many cards each asked for today, and of how many. Everything else is worked out from the cards each time. A screen loads the runs, takes `current`, plans, and saves them back.
 
 How the share was picked, 2026-12-23: a simulation on the app's scheduler, 60 new cards in 14 days, 60 tries each. Every way ended near 97% ready.
 
@@ -52,7 +52,7 @@ How the share was picked, 2026-12-23: a simulation on the app's scheduler, 60 ne
 ## Errors
 
 - The exam's date moves: the share is worked out again, and the row says the new date.
-- The deadline is deleted: the run closes without asking how it went. An eMabini one that is no longer listed keeps its run, because eMabini drops what has passed.
+- The deadline is deleted: the run closes without asking how it went. One the student already answered for keeps its answer and score. An eMabini one that is no longer listed keeps its run, because eMabini drops what has passed.
 
 ## Motion and Reduce Motion
 
