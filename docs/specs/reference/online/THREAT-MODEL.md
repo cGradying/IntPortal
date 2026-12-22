@@ -43,7 +43,7 @@ If fakes show up in the closed test, the mailbox code can be asked of everyone w
 | Ten answers at the same second | One person's answers can't overlap, or add up to more time than passed. |
 | Answering in 0.2 s | Under 1 s earns nothing. |
 | The same card all day | A card earns once a day. |
-| Pasting in piles of new cards | A card earns 2 XP on the day it's added. It still pays when it comes back: in a simulated term, 18 junk cards a day climbed every week. It took about 60 answers a day, so it isn't the easy way, but it works. Held for a look when many cards are near-copies or answered at one speed. |
+| Pasting in piles of new cards | A card's first answer earns 2 XP. It still pays when it comes back: in a simulated term, 18 junk cards a day climbed every week. It took about 60 answers a day, so it isn't the easy way, but it works. Held for a look when many cards are near-copies or answered at one speed. |
 | Setting the clock back to fill a gap | Each event has a running number. A day can't be earlier than the one before it. |
 | A script that acts human | It passes. The ceiling is 400 XP a day, so it gains what a very hard-working student does. |
 | Two-card decks, perfect timing | Held for a person to look at. Never an automatic ban. |

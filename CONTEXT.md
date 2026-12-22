@@ -137,7 +137,7 @@ A card counts as mastered after at least two reviews, a stability of seven days 
 _Avoid_: progress, completion
 
 **Study day**:
-A day with five different cards answered, or all of them for a student who has fewer. The streak counts study days. (Spec 066, draft.)
+A day with five different cards answered, or with everything that was due done. The streak counts study days. (Spec 066, draft.)
 _Avoid_: active day, check-in
 
 **Daily goal**:
