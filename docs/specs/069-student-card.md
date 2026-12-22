@@ -1,6 +1,6 @@
 # 069 The student card
 
-**Status:** approved (the owner, 2026-12-22; the rules and data first, the looks with the redesign, and part E last, when the shop is ready)
+**Status:** building (approved by the owner, 2026-12-22; the rules and data first, the looks with the redesign, and part E last, when the shop is ready)
 
 ## What changes for the student
 
@@ -31,9 +31,9 @@ They get an IntPortal card of their own to make look how they like and show to o
 
 ### B. Fame
 
-- **C7. Earned by studying.** One Fame for every 10 XP, plus 20 at 7 days of streak, 100 at 30 and 300 at 100. Each streak mark pays once a term.
+- **C7. Earned by studying.** One Fame for every 10 XP, plus 20 at 7 days of streak, 100 at 30 and 300 at 100. Each streak mark pays once a term, on the day the streak gets there. A streak carried into a new term pays again once that many of its days are in the term, so keeping one is never worth less than starting over. A term is August to January or February to July, until 072's season dates replace that.
 - **C8. Spending changes nothing else.** XP, level, streak and place on the ladder never go down when Fame is spent.
-- **C9. Past study counts.** On the first launch with this, a student gets Fame for the streak and reviews already on the phone, once.
+- **C9. Past study counts.** On the first launch with this, a student gets Fame for the streak and reviews already on the phone, once. A review from before the study log pays as a flashcard, 6 XP, up to 1,000 Fame in all.
 - **C10. Fame can't be given, traded or bought.** Money never turns into Fame.
 
 ### C. Items
@@ -71,11 +71,20 @@ They get an IntPortal card of their own to make look how they like and show to o
 
 ## Data shape
 
-- `crates/intportal-core/src/card.rs` (new, pure): `Card { nick, avatar, shows, wearing }`, `Item { id, kind, get: Price(u32) | Mark(Mark) | Tier(Tier) | Key, season: Option<Season> }`, `fame(days, marks, spent) -> u32`, `can_get(item, facts, today) -> Result<(), Why>`, `merge(a, b)`.
-- Fame is worked out, not stored: earned from the study days and marks, less what was spent. The store keeps `bought(item, price, day)` and `wearing`.
+- `crates/intportal-core/src/card.rs` (pure): `Card { nick, avatar, campus, program, year, wearing, owned, edited }` with `write`, `get`, `wear`, `take_off`, `worn` and `balance`; `Item { id, kind, get: Price | Mark, season }`; `Facts { days, habit, exam_runs, today }`; `earned(facts)`; `can_get(item, items, facts) -> Result<(), Why>`; `merge(a, b)`. `Tier` and `Key` items come with the server.
+- Fame is worked out, not stored: earned from the study days, less what was spent. The store keeps the card, with `owned(item, price, day)` in it.
+- `write` refuses anything that looks like a PUP student number (C4) and drops characters nobody can see.
 - Server: `keys(hash, item, order_ref, made, used_by, used_at, revoked)`. A key is 80 random bits, and only its hash is kept. Orders hold the payment company's reference and the item, not a name.
 - `Owned { item, account, signature }` on the phone, checked with the server's public key.
-- The items are one table in the core, so the phone and the tests read the same list.
+- The items will be one table in the core, so the phone and the tests read the same list. It is filled with the redesign, when they have a look. Until then the rules take the list as an argument.
+
+What a term of 18 weeks pays, from the simulation behind 066's XP, to price items by. Cards only: the daily goal adds 2 Fame a day, and the streak marks up to 420.
+
+| Student | Fame a term |
+|---|---|
+| 20 new cards a week, all reviews as a quiz | 1,360 |
+| 10 new cards a week, all reviews as a quiz | 690 |
+| 5 new cards a week, 5 reviews a day | 320 |
 
 ## Errors
 

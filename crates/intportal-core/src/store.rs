@@ -3,6 +3,7 @@
 //! One JSON value per key: the data is small and read whole.
 
 use crate::backup::Backup;
+use crate::card::Card;
 use crate::exam_run::ExamRun;
 use crate::grades::{GradeReport, Goals};
 use crate::model::ClassSession;
@@ -791,6 +792,16 @@ impl Store {
         self.put("exam_runs", &runs)
     }
 
+    /// The student card (069).
+    pub fn card(&self) -> Result<Card, StoreError> {
+        // Not `get_or_default`: an unreadable card must not be saved over as an empty one, with what it owns.
+        Ok(self.get("card")?.unwrap_or_default())
+    }
+
+    pub fn save_card(&self, card: &Card) -> Result<(), StoreError> {
+        self.put("card", card)
+    }
+
     /// Best scores by deck id, or `all` for the all-due session (055 C14, 066 C23).
     pub fn bests(&self) -> Result<BTreeMap<String, u32>, StoreError> {
         self.get_or_default("study_bests")
@@ -984,6 +995,9 @@ impl Store {
         }
         if let Some(runs) = &b.exam_runs {
             kv.push(("exam_runs", serde_json::to_string(runs)?));
+        }
+        if let Some(card) = &b.card {
+            kv.push(("card", serde_json::to_string(card)?));
         }
         for (k, json) in kv {
             tx.execute(UPSERT, params![k, json])?;

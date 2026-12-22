@@ -5,6 +5,7 @@
 
 pub mod backup;
 pub mod calendar;
+pub mod card;
 pub mod campus;
 pub mod coach;
 pub mod deadline;

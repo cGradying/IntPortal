@@ -66,7 +66,7 @@ Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumb
 | [066-study-habit](066-study-habit.md) | building | Practice counts toward the streak, rest days, XP, three quests a day, racing your own best run, a deck as a file, a week in one picture; offline |
 | [067-exam-run](067-exam-run.md) | building | An exam becomes a countdown with a plan: how ready you'll be, today's share of cards, weak spots; offline |
 | [068-other-side](068-other-side.md) | on hold | A pixel island behind the portal that grows with what the student has learned; offline |
-| [069-student-card](069-student-card.md) | approved | An IntPortal card to personalize and show, with items bought with Fame earned by studying, and supporter frames from the website |
+| [069-student-card](069-student-card.md) | building | An IntPortal card to personalize and show, with items bought with Fame earned by studying, and supporter frames from the website |
 | [070-online-profile](070-online-profile.md) | draft | An optional online profile tied to the portal account, confirmed by signing in to PUP in the app, with an IntPortal ID |
 | [071-friends-circles](071-friends-circles.md) | draft | Friends by QR, friend streaks, cheers, and a weekly goal for a block section |
 | [072-ladder](072-ladder.md) | draft | A weekly ladder in groups of 25, five tiers, term seasons, and a friends board |
