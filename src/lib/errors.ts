@@ -27,6 +27,7 @@ const OWN = [
   "This PDF has no text to read", "This PDF is over 20 MB", "This PDF has ", "This file could not be read as a PDF",
   "This store can't be opened with this phone's key.", "That note isn't saved yet.", "Only a freeform note can change subject.", "A note holds up to 20 photos.", "This note has photos. Delete it from the note itself.", "There's nothing to undo.",
   "That file isn't a readable IntPortal backup.", "That file is too big to be an IntPortal backup.", "That backup is from a newer IntPortal. Update the app, then try again.",
+  "That file isn't an IntPortal deck.", "That deck is from a newer IntPortal. Update the app, then try again.", "This deck has no cards to send yet.", "A deck file holds 500 cards at most.", "This deck is too long to send as a file.",
   "That backup belongs to another student.", "Sign in first, then restore.", "Use a link that starts with https://",
   // the UI
   "I couldn't find new cards in that", "I couldn't wake up. Try again.", "I couldn't make cards for that. Try a note's own text instead.", "This phone can't share files from IntPortal yet.",

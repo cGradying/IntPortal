@@ -8,6 +8,7 @@ pub mod calendar;
 pub mod campus;
 pub mod coach;
 pub mod deadline;
+pub mod deck_file;
 pub mod demo;
 pub mod grades;
 pub mod mabini;
