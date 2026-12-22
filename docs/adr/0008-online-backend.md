@@ -15,6 +15,7 @@ One Worker at `api.intportal.app`, in `server/` in this repo ([ADR 0006](0006-on
 - **Resend** sends the rare mailbox code (070 C11).
 - **Accounts are a key on the phone.** An Ed25519 key pair is made on the phone and kept in the Keychain or Keystore. Every request is signed. There is no password.
 - **The XP rule is written twice and tested once.** Rust (the phone) and TypeScript (the server) run the same case file, `server/xp-cases.json`.
+- **A payment company's hosted page** sells supporter items (069 E) and tells the Worker when one is paid for. The Worker checks the message's signature before it makes a key.
 - No KV, R2, Queues or analytics.
 
 ## Cost

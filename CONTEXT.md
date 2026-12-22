@@ -153,12 +153,16 @@ Points for recalling cards, the same on the phone and the server. Not the score 
 _Avoid_: score, coins
 
 **Student card**:
-The IntPortal card a student personalizes and shows. Never a school ID. (Spec 069, draft.)
+The IntPortal card a student personalizes and shows. Never a school ID. (Spec 069.)
 _Avoid_: ID, school ID
 
 **Fame**:
 What studying earns to spend on the student card. Spending it never lowers XP.
 _Avoid_: coins, credits, points
+
+**Supporter item**:
+A look for the student card bought on the website and claimed with a one-time key. Never a feature.
+_Avoid_: premium, pro, DLC (in copy)
 
 **Ghost**:
 A saved Quiz run that can be raced later: the student's own best, or a friend's.

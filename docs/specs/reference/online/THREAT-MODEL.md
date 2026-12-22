@@ -16,6 +16,7 @@ The app is open to change by whoever holds the phone. So nothing a phone says is
 | The ladder | Forged XP | Below. |
 | People | Slurs, bullying, stalking | No typing to each other. Filtered nicknames, preset avatars, circle names from word lists, a block that works everywhere, report, one-tap pause. Someone removed for abuse can't confirm the same PUP account for a year. |
 | The mail service | Our codes used to flood someone | Codes go out only for a tie. Three a day per mailbox and per profile, 90 a day in all, one listed domain. |
+| Supporter keys | Guessed, used twice, or made by a fake payment message | 80 random bits, ten tries a day, only a hash kept, marked used in one step. Payment messages are checked by signature, and the same one twice makes one key. |
 | Our own admin access | A stolen laptop or token | Two-factor on Cloudflare, one scoped deploy token, no student data in logs. |
 
 ## Forged confirmations

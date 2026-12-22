@@ -52,7 +52,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
   A flashcard pays the same for every rating, so nobody gains by calling a miss "Good" and spoiling their own schedule. New cards pay little, so adding cards is never the quick way to points.
 - **C9. A day has a ceiling.** At most 400 XP a day from cards. Past it the session says so and the cards still count for the schedule.
-- **C10. Levels.** Total XP gives a level that never goes down: level n takes 100 × n² XP. A level unlocks looks only, for the student card (069 C12). Each one says what unlocks it before it is earned. Nothing is random and nothing is sold for money.
+- **C10. Levels.** Total XP gives a level that never goes down: level n takes 100 × n² XP. A level unlocks looks only, for the student card (069 C12). Each one says what unlocks it before it is earned. Nothing is random, and nothing here is also sold (069 C12).
 
 ### C. Quests
 

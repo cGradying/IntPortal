@@ -16,7 +16,7 @@ ADR 0002 gave three reasons: PUP's terms, the privacy duties that come with grad
 4. **These never go up:** the portal password or session, birthdate, student number, real name, grades, GPA, schedule, courses, notes, section, and anything said to LAR. A scrambled form of the student number goes up once, so that one PUP account makes one profile; the server keeps only its own keyed scramble of it. Card text goes up in one case only: a race a confirmed student sends to a friend (073 C1), kept for seven days.
 5. **The server does the sums that rank people.** XP and places come from events, never from totals a phone sends. The streak and level are the phone's word, shown and never ranked.
 6. **"Confirmed" means one thing:** the student signed in to their PUP account in the app. The owner chose this on 2026-12-22. It gives them an IntPortal ID, such as `2026-293`. It is never drawn as a school's approval.
-7. **Not the paid tier.** Sync between devices and a browser version stay in spec 056. Profiles, friends, the ladder and races are free.
+7. **Not the paid tier.** Sync between devices and a browser version stay in spec 056. Profiles, friends, the ladder and races are free. The only thing sold is looks for the student card, on the website (069 E).
 
 ## What was turned down
 

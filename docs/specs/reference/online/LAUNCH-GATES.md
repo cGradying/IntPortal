@@ -1,6 +1,6 @@
 # Before anyone goes online
 
-Draft, 2026-12-22. Each gate has an owner and a proof. Building can start before they pass. Real students can't join until every one does.
+Draft, 2026-12-22. Each gate has an owner and a proof. Building can start before they pass. Real students can't join until G1 to G9 do. Nothing is sold until G10 does.
 
 This is research, not legal advice. The marked items need someone qualified to confirm them.
 
@@ -16,6 +16,7 @@ This is research, not legal advice. The marked items need someone qualified to c
 | G6 | **A breach plan.** Who is told, within 72 hours, and how. | Owner | One page, tried once |
 | G7 | **The tie-break works.** Codes arrive at a real PUP mailbox, not in Junk. | Owner tries, core builds | Five codes in a row |
 | G8 | **Accounts are the owner's.** Cloudflare Worker and D1, Resend, and the mail records for the domain. Two-factor on each. | Owner | Done in the dashboards |
+| G10 | **Before selling anything** (069 E). PUP's terms allow its services for "academic, non-profit and non-commercial use", and the app reads them for the student. Ask about this in the G1 letter. Also: register to sell (DTI and BIR, *confirm*), pick the payment company, set prices, write the refund page. | Owner | PUP's answer, the registration, and one real purchase and refund |
 | G9 | **A small group first.** 10 to 30 students for two weeks. | Release | The numbers below |
 
 ## Numbers to watch in the test group

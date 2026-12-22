@@ -21,6 +21,7 @@ Not in force. [`PRIVACY.md`](../../../../PRIVACY.md) is true today and stays as 
 | A scrambled form of your student number, once | So one PUP account makes one profile | Nobody. We scramble it again with our own key and keep only that. |
 | Your student card and its items | To show it, and bring it back on a new phone | People you allow |
 | Your school mailbox, only if your PUP account already has a profile | To send a code that moves it to your new phone, or settles whose it is | Our mail service, to deliver it |
+| A supporter key, if you use one | To put the item on your card and mark the key used | Nobody. The payment company handles the payment and we never see your card or wallet number. |
 | The cards in a race you send | So your friend can race it | That friend, for seven days |
 
 **Never sent:** your portal password or session, birthdate, student number as it is, real name, section, grades, GPA, schedule, courses, notes, or anything you say to LAR.
