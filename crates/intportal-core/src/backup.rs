@@ -2,6 +2,7 @@
 //! from the data and never a copy of the store. No logins, tokens or SIS
 //! snapshot. Not encrypted: the page says so before it's saved.
 
+use crate::card::Card;
 use crate::deadline::OwnDeadline;
 use crate::exam_run::ExamRun;
 use crate::grades::Goals;
@@ -124,6 +125,9 @@ pub struct Backup {
     /// `None` in a file from before 067, the same way.
     #[serde(default)]
     pub exam_runs: Option<Vec<ExamRun>>,
+    /// `None` in a file from before 069, the same way.
+    #[serde(default)]
+    pub card: Option<Card>,
     /// The webview's saved themes (`[{id, code}]`), handed in by the UI.
     #[serde(default)]
     pub themes: Vec<serde_json::Value>,
@@ -200,6 +204,7 @@ impl Backup {
             study_bests: Some(store.bests()?),
             habit: Some(habit),
             exam_runs: store.kept("exam_runs"),
+            card: store.kept("card"),
             themes,
             photos: store.backup_photos()?,
         })
@@ -278,11 +283,17 @@ mod tests {
         s.beat("d", 140).unwrap();
         s.save_habit(&Habit { goal: 20, ..Default::default() }).unwrap();
         s.save_exam_runs(&[exam_run()]).unwrap();
+        s.save_card(&card()).unwrap();
         s
     }
 
     fn exam_run() -> ExamRun {
         ExamRun { deadline: "own:own1".into(), date: Date::new(2026, 12, 9), decks: vec!["d".into()], asked: None, after: None }
+    }
+
+    fn card() -> Card {
+        let day = Date::new(2026, 12, 9);
+        Card { nick: "Isko".into(), owned: vec![crate::card::Owned { item: "plain".into(), price: 50, day }], ..Default::default() }
     }
 
     fn file(s: &Store) -> String {
@@ -296,7 +307,7 @@ mod tests {
         let text = file(&s);
         let v: serde_json::Value = serde_json::from_str(&text).unwrap();
         let keys: Vec<&str> = v.as_object().unwrap().keys().map(String::as_str).collect();
-        let allowed = ["app", "class_info", "colors", "decks", "done", "exam_runs", "goals", "habit", "made", "marks", "notes", "own_classes", "own_deadlines", "photos", "student", "study_bests", "study_days", "study_events", "study_stats", "syllabus", "themes", "version"];
+        let allowed = ["app", "card", "class_info", "colors", "decks", "done", "exam_runs", "goals", "habit", "made", "marks", "notes", "own_classes", "own_deadlines", "photos", "student", "study_bests", "study_days", "study_events", "study_stats", "syllabus", "themes", "version"];
         assert_eq!(keys, allowed, "a new field in the file has to be added here on purpose");
         for secret in [ME, "password", "birth", "token", "keychain", "sis8.pup.edu.ph", "last_synced", "sessions", "grades", "mabini"] {
             assert!(!text.to_lowercase().contains(&secret.to_lowercase()), "backup mentions {secret}");
@@ -322,26 +333,29 @@ mod tests {
         o.remove("study_bests");
         o.remove("habit");
         o.remove("exam_runs");
+        o.remove("card");
         o.insert("study_stats".into(), serde_json::json!({ "streak": 60, "last_day": "2026-12-04", "reviews_today": 2, "total_reviews": 900 }));
         let s = Store::in_memory().unwrap();
         s.answer(None, answered("9", Date::new(2026, 12, 20))).unwrap();
         s.beat("d", 140).unwrap();
         s.save_habit(&Habit { goal: 30, ..Default::default() }).unwrap();
         s.save_exam_runs(&[exam_run()]).unwrap();
+        s.save_card(&card()).unwrap();
         s.restore(&Backup::parse(&v.to_string()).unwrap()).unwrap();
         let days = s.study_days().unwrap();
-        assert_eq!((streak(&days, &Habit::default(), Date::new(2026, 12, 4)).days, days.len()), (60, 60), "and the phone's own days are replaced");
+        assert_eq!((streak(&days, &Habit::default(), Date::new(2026, 12, 4)).days, days.len()), (60, 61), "and the phone's own days are replaced; one more holds the older reviews");
         assert!(s.study_events().unwrap().is_empty());
-        assert_eq!((s.bests().unwrap()["d"], s.habit().unwrap().goal, s.exam_runs().unwrap().len()), (140, 30, 1), "a file that says nothing about them leaves the phone's alone");
+        assert_eq!((s.bests().unwrap()["d"], s.habit().unwrap().goal, s.exam_runs().unwrap().len(), s.card().unwrap()), (140, 30, 1, card()), "a file that says nothing about them leaves the phone's alone");
     }
 
     #[test]
-    fn a_file_from_before_the_first_exam_run_leaves_the_phones_alone() {
+    fn a_file_from_before_the_first_run_or_card_leaves_the_phones_alone() {
         let s = Store::in_memory().unwrap();
         let early = Backup::parse(&file(&s)).unwrap();
         s.save_exam_runs(&[exam_run()]).unwrap();
+        s.save_card(&card()).unwrap();
         s.restore(&early).unwrap();
-        assert_eq!(s.exam_runs().unwrap(), [exam_run()]);
+        assert_eq!((s.exam_runs().unwrap(), s.card().unwrap()), (vec![exam_run()], card()));
     }
 
     #[test]
@@ -360,7 +374,7 @@ mod tests {
         let done: Vec<&str> = y.done.iter().map(String::as_str).collect();
         assert_eq!(done, ["mab:9", "own:own1"], "eMabini Done marks stay, own ones come from the file");
         assert_eq!((a.notes().unwrap(), a.decks().unwrap(), a.study_days().unwrap(), a.study_events().unwrap(), a.bests().unwrap(), a.habit().unwrap()), (fresh.notes().unwrap(), fresh.decks().unwrap(), fresh.study_days().unwrap(), fresh.study_events().unwrap(), fresh.bests().unwrap(), fresh.habit().unwrap()));
-        assert_eq!(fresh.exam_runs().unwrap(), [exam_run()]);
+        assert_eq!((fresh.exam_runs().unwrap(), fresh.card().unwrap()), (vec![exam_run()], card()));
         assert_eq!(y.class_info.len(), 1, "030 C1 info comes back");
         assert_eq!(y.host, None, "SIS data isn't restored");
         assert_eq!(b.preview().notes, 1);

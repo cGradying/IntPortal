@@ -3,6 +3,7 @@
 //! One JSON value per key: the data is small and read whole.
 
 use crate::backup::Backup;
+use crate::card::Card;
 use crate::exam_run::ExamRun;
 use crate::grades::{GradeReport, Goals};
 use crate::model::ClassSession;
@@ -129,7 +130,7 @@ fn put_days(db: &Connection, days: &Days) -> Result<(), StoreError> {
         let day = day.to_string();
         let total = match day_total(db, &day)? {
             Some(here) if here.studied || !total.studied => continue,
-            Some(here) => DayTotal { studied: true, answers: here.answers.max(total.answers), cards: here.cards.max(total.cards), ..here },
+            Some(here) => DayTotal { studied: true, answers: here.answers.max(total.answers), cards: here.cards.max(total.cards), old: here.old.max(total.old), ..here },
             None => total.clone(),
         };
         db.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
@@ -797,6 +798,16 @@ impl Store {
         self.put("exam_runs", &runs)
     }
 
+    /// The student card (069).
+    pub fn card(&self) -> Result<Card, StoreError> {
+        // Not `get_or_default`: an unreadable card must not be saved over as an empty one, with what it owns.
+        Ok(self.get("card")?.unwrap_or_default())
+    }
+
+    pub fn save_card(&self, card: &Card) -> Result<(), StoreError> {
+        self.put("card", card)
+    }
+
     /// Best scores by deck id, or `all` for the all-due session (055 C14, 066 C23).
     pub fn bests(&self) -> Result<BTreeMap<String, u32>, StoreError> {
         self.get_or_default("study_bests")
@@ -991,6 +1002,9 @@ impl Store {
         if let Some(runs) = &b.exam_runs {
             kv.push(("exam_runs", serde_json::to_string(runs)?));
         }
+        if let Some(card) = &b.card {
+            kv.push(("card", serde_json::to_string(card)?));
+        }
         for (k, json) in kv {
             tx.execute(UPSERT, params![k, json])?;
         }
@@ -1115,7 +1129,7 @@ mod tests {
         store.answer(None, answered("1", dec(1))).unwrap();
         store.beat("d", 90).unwrap();
         store.db.execute_batch("INSERT INTO study_days VALUES ('-001-12-03', '{}'), ('2026-12-02', 'oops'); INSERT INTO study_events VALUES ('x', '2026-12-02', 'd', 'z', 'oops');").unwrap();
-        for key in ["habit", "study_bests"] {
+        for key in ["habit", "study_bests", "exam_runs", "card"] {
             store.db.execute(UPSERT, params![key, "oops"]).unwrap();
         }
         for c in 1..=12 {
@@ -1123,7 +1137,9 @@ mod tests {
         }
         assert_eq!((store.study_days().unwrap().len(), store.habit().unwrap(), store.bests().unwrap().len()), (2, Habit::default(), 0));
         assert_eq!(store.study_days().unwrap()[&dec(2)].cards, 12);
-        assert!(Backup::make(&store, "2024-00001-MN-0", [7; 16], vec![], 0).is_ok());
+        assert!(store.exam_runs().unwrap().is_empty() && store.card().is_err(), "an unreadable card says so, rather than look like one that owns nothing");
+        let b = Backup::make(&store, "2024-00001-MN-0", [7; 16], vec![], 0).unwrap();
+        assert_eq!((b.exam_runs, b.card), (None, None));
     }
 
     #[test]
@@ -1156,6 +1172,7 @@ mod tests {
         store.move_old_stats().unwrap();
         let days = store.study_days().unwrap();
         assert_eq!((days[&dec(3)].studied, days[&dec(3)].answers, days[&dec(3)].xp), (true, 7, here.xp), "the day counts, and keeps the XP it earned here");
+        assert_eq!(days[&dec(3)].old, 7, "and its older reviews still pay Fame");
         let s = study_log::streak(&days, &Habit::default(), dec(4));
         assert_eq!((s.days, s.rested), (4, vec![]), "and no rest day is spent on it");
     }
