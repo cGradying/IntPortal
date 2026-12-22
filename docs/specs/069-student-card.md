@@ -1,6 +1,6 @@
 # 069 The student card
 
-**Status:** approved (the owner, 2026-12-22; the rules and data first, the looks with the redesign, and part E only after gate G10)
+**Status:** approved (the owner, 2026-12-22; the rules and data first, the looks with the redesign, and part E last, when the shop is ready)
 
 ## What changes for the student
 
@@ -113,4 +113,4 @@ The card reads as one sentence. An item's kind, price and state are words, not o
 
 ## Open questions
 
-None. The payment company and the prices are the owner's, in gate G10.
+None. The owner picks the payment company and the prices.

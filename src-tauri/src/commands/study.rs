@@ -44,7 +44,7 @@ pub fn study(state: tauri::State<'_, AppState>, today: Date, utc_offset: Option<
         })
         .collect();
     let days = store.study_days().map_err(err)?;
-    Ok(StudyOverview { due: decks.iter().map(|d| d.due).sum(), decks, streak: study_log::streak(&days, today).days, reviews_today: study_log::so_far(&days, today).answers, week: study_log::week(&days, today) })
+    Ok(StudyOverview { due: decks.iter().map(|d| d.due).sum(), decks, streak: study_log::streak(&days, &store.habit().map_err(err)?, today).days, reviews_today: study_log::so_far(&days, today).answers, week: study_log::week(&days, today) })
 }
 
 #[tauri::command(async)]
@@ -94,6 +94,12 @@ pub fn review_card(state: tauri::State<'_, AppState>, deck_id: String, card_id: 
     let e = StudyEvent { id: String::new(), at, day: today, utc_offset, deck: deck_id, card: card_id, face, kind, rating, ms };
     store.answer((!practice).then_some(&deck), e).map_err(err)?;
     Ok(card)
+}
+
+/// The best score for a deck, or `all`, before this one. A `score` that beats it is kept.
+#[tauri::command(async)]
+pub fn study_best(state: tauri::State<'_, AppState>, deck: String, score: u32) -> Res<u32> {
+    state.store.lock().unwrap().beat(&deck, score).map_err(err)
 }
 
 /// Seconds until the next review for each rating, Again to Easy (#268).

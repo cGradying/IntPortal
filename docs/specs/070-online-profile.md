@@ -9,9 +9,9 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 ## Direction and references
 
 - The owner, 2026-12-22: "a personal identity binded to their portal, with confirmed account and unconfirmed account, and they can see other people's stats".
-- [ADR 0007](../adr/0007-optional-online-layer.md) says what may leave the phone. [ADR 0008](../adr/0008-online-backend.md) says where it goes. The [threat model](reference/online/THREAT-MODEL.md) and [launch gates](reference/online/LAUNCH-GATES.md) apply.
+- [ADR 0007](../adr/0007-optional-online-layer.md) says what may leave the phone. [ADR 0008](../adr/0008-online-backend.md) says where it goes. The server's checks are kept apart from these specs.
 - The owner, later the same day: the key to confirming is "that they logged in to the PUP system". That makes a verified student in our database with their own ID, "like 2026-293", and their data is saved there, "but not personal data like grades". Also: 18 and over is right, since the app is for college students.
-- No portal can tell our server that a sign-in happened, so the server takes the app's word for it. What that allows, and what limits it, is in the threat model.
+- No portal can tell our server that a sign-in happened, so the server takes the app's word for it. Being confirmed therefore unlocks looks and the ladder, nothing of value.
 
 ## Keep
 
@@ -52,7 +52,7 @@ A student can turn on an online profile: a nickname, an avatar, and their streak
 - **C16. Offline first.** Study events wait on the phone and go up in batches: at a session's end, on opening the app, and at most every 15 minutes. On mobile data, a day's events stay under 50 KB.
 - **C17. Late is fine.** Events up to seven days late count for totals and XP.
 - **C18. Never in the way.** No screen waits for the server. With no signal, the last known numbers show with their time.
-- **C19. Who does which sum.** The server works out card XP and daily totals from the events, with the rule in 066 B, and turns down events it can't believe (threat model). Everything ranked uses only those. The streak, rest days and level come from the phone, are shown as they are, and are never ranked.
+- **C19. Who does which sum.** The server works out card XP and daily totals from the events, with the rule in 066 B, and turns down events it can't believe. Everything ranked uses only those. The streak, rest days and level come from the phone, are shown as they are, and are never ranked.
 
 ### E. Leaving
 

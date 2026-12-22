@@ -40,6 +40,7 @@
   import { watchDynamicIsland } from "$lib/glance";
   import { watchBars } from "$lib/bars";
   import { watchBack } from "$lib/back";
+  import { moveOldBests } from "$lib/study/best";
   import { app, adopt, applyLook, forgetStudent, hasClasses, listenForTaps, refreshLogins, setRoom, setTextStyle, startClock, syncIfStale, watchGlance } from "$lib/state.svelte";
 
   let ready = $state(false);
@@ -112,6 +113,7 @@
     await refreshLogins();
     signedIn = app.sisConnected || app.mabiniConnected || app.ownSchedule !== null;
     if (signedIn) void ownPortal();
+    if (signedIn) void moveOldBests();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Signed in: the dive is the loading screen, and the snapshot loads while it runs (spec 010 C26).
     greet = signedIn;

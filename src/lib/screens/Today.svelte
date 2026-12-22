@@ -24,7 +24,7 @@
   import { FLOW_MS } from "../doneRun";
   import Skeleton from "../Skeleton.svelte";
   import { previewOf } from "../photos";
-  import { app, editClass, hasClasses, openFromNotification, openNote, openSubject, startReview, syncNow } from "../state.svelte";
+  import { app, editClass, hasClasses, openDeck, openFromNotification, openNote, openSubject, startReview, syncNow } from "../state.svelte";
   import ClassSheet from "../ClassSheet.svelte";
   import Lar from "../lar/Lar.svelte";
   import { ago } from "../glance";
@@ -108,6 +108,7 @@
     if (n.kind === "deadline" && n.url) openPortalLink(n.url);
     else if (n.kind === "deadline") openSubject(n.subject, describe(n.subject), "outline");
     else if (n.kind === "target") app.tab = "grades";
+    else if (n.kind === "keep_streak" && n.deck) openDeck(n.deck);
     else if (n.kind !== "day_off") app.tab = "study";
   }
   /** Spec 042 C4: the deadline first (eMabini, or its subject's outline), else the cards. */

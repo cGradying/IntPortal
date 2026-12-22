@@ -23,7 +23,8 @@
   import { dueQueue, type Entry } from "./dueQueue";
   import { dueIn, interval } from "./interval";
   import { ms, reduced as still, tokens } from "./motion";
-  import { clockSecs, fresh, mult, play, readBest, requeue, saveBest, toNext, type Answer, type Face, type Mode } from "./study/game";
+  import { bestFor } from "./study/best";
+  import { clockSecs, fresh, mult, play, requeue, toNext, type Answer, type Face, type Mode } from "./study/game";
   import { claimFor, faceFor, optionsFor } from "./study/quiz";
   import { bursts, kick, swirl, table } from "./study/fx";
   import { chip } from "./assis/AssisWindow.svelte";
@@ -136,7 +137,7 @@
     stage = "play";
     filter = "all";
     newBest = false;
-    best = readBest(bestOf);
+    bestFor(bestOf).then((b) => (best = b));
     faces = [];
     claims = { t: 0, f: 0 };
     disp = 0;
@@ -316,7 +317,7 @@
     buzz.done();
     if (!practice && run.score > best) {
       newBest = best > 0;
-      saveBest(bestOf, run.score);
+      bestFor(bestOf, run.score);
     }
     tallyFrom = performance.now();
     say(newBest ? "Bagong rekord!" : missedLog.length ? "Balikan natin ang mali." : "Ang galing mo!", "happy", 1800);

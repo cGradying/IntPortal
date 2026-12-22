@@ -32,13 +32,14 @@ pub fn coach(state: tauri::State<'_, AppState>, now: Moment, dismissed: Vec<Stri
     let step = |d: &deadline::Deadline, subject: Option<String>| PlanStep { id: d.id.clone(), title: d.title.clone(), when: deadline::when_word(d, now, offset), subject, url: d.url.clone() };
     let plan_step = week.iter().find(|d| within(d, 4)).map(|d| step(d, d.subject.clone()));
     let later = week.iter().find(|d| !within(d, 2)).map(|d| step(d, Some(d.label().to_string()).filter(|l| !l.is_empty())));
-    let streak = study_log::streak(&days, now.date);
+    let streak = study_log::streak(&days, &store.habit().map_err(err)?, now.date);
     let signals = Signals {
         due_soon: week.iter().filter(|d| within(d, 2)).cloned().collect(),
         cards_due: decks.iter().map(|d| d.due(unix)).sum(),
         study_streak: streak.days,
         studied_today: streak.today,
         cards_to_go: study_log::so_far(&days, now.date).to_go(Left::of(&decks, unix)),
+        practice: study_log::to_practise(&decks),
         free_minutes: today::free_minutes(&agenda.items, now, &busy),
         needed_average: needed,
         classes_left: agenda.items.iter().filter(|i| i.phase != today::Phase::Past).count(),

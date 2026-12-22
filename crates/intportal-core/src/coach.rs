@@ -19,6 +19,8 @@ pub struct Signals {
     pub studied_today: bool,
     /// Cards still to answer before it is.
     pub cards_to_go: usize,
+    /// The deck to practise when nothing is due: the one with the most cards.
+    pub practice: Option<String>,
     /// Free minutes still ahead today, between classes.
     pub free_minutes: u16,
     /// The average the unposted subjects need for the target GPA, if one
@@ -52,7 +54,8 @@ pub struct PlanStep {
 pub enum Nudge {
     /// `url` opens an eMabini deadline where it lives; `overdue` when its time passed.
     Deadline { subject: String, topic: String, more: usize, overdue: bool, url: Option<String> },
-    KeepStreak { streak: u32, cards: usize },
+    /// `deck` opens for practice when nothing is due; else the due cards are what's asked for.
+    KeepStreak { streak: u32, cards: usize, deck: Option<String> },
     UseTheGap { minutes: u16, cards: usize },
     CardsDue { cards: usize },
     Target { needed: f64, target: f64 },
@@ -70,7 +73,7 @@ impl Nudge {
             Nudge::Deadline { subject, topic, overdue: true, .. } => format!("{} is past due. If it's done, mark it done.", named(topic, subject)),
             Nudge::Deadline { subject, topic, more: 0, .. } => format!("{} is due by tomorrow. Kaya mo 'yan.", named(topic, subject)),
             Nudge::Deadline { subject, topic, more, .. } => format!("{} and {more} more due by tomorrow. One at a time.", named(topic, subject)),
-            Nudge::KeepStreak { streak, cards } => format!("{streak}-day streak. {cards} {} for today.", if *cards == 1 { "card" } else { "cards" }),
+            Nudge::KeepStreak { streak, cards, .. } => format!("{streak}-day streak. {cards} {} for today.", if *cards == 1 { "card" } else { "cards" }),
             Nudge::UseTheGap { minutes, cards } => {
                 format!("{} free before your next class: enough for {cards} {}.", span(*minutes), if *cards == 1 { "card" } else { "cards" })
             }
@@ -137,7 +140,7 @@ pub fn pick(s: &Signals, dismissed: &[String]) -> Option<Nudge> {
     let candidates = [
         plan,
         s.due_soon.first().map(|d| Nudge::Deadline { subject: d.label().into(), topic: d.title.clone(), more: s.due_soon.len() - 1, overdue: d.overdue, url: d.url.clone() }),
-        (s.study_streak > 0 && !s.studied_today && s.cards_to_go > 0).then_some(Nudge::KeepStreak { streak: s.study_streak, cards: s.cards_to_go }),
+        (s.study_streak > 0 && !s.studied_today && s.cards_to_go > 0).then(|| Nudge::KeepStreak { streak: s.study_streak, cards: s.cards_to_go, deck: s.practice.clone().filter(|_| s.cards_due == 0) }),
         (s.free_minutes >= 30 && s.cards_due > 0 && s.classes_left > 0).then(|| Nudge::UseTheGap { minutes: s.free_minutes, cards: cards_fit(s.free_minutes) }),
         (s.cards_due > 0).then_some(Nudge::CardsDue { cards: s.cards_due }),
         s.needed_average.map(|(needed, target)| Nudge::Target { needed, target }),
@@ -180,7 +183,8 @@ mod tests {
     #[test]
     fn a_streak_at_risk_beats_a_free_gap() {
         assert_eq!(pick(&sig(), &[]).unwrap().line(), "4-day streak. 5 cards for today.");
-        let caught_up = Signals { study_streak: 4, cards_to_go: 1, ..Default::default() };
+        let caught_up = Signals { study_streak: 4, cards_to_go: 1, practice: Some("dsa".into()), ..Default::default() };
+        assert_eq!(pick(&caught_up, &[]), Some(Nudge::KeepStreak { streak: 4, cards: 1, deck: Some("dsa".into()) }), "a tap has somewhere to go");
         assert_eq!(pick(&caught_up, &[]).unwrap().line(), "4-day streak. 1 card for today.", "with nothing due, practice keeps it");
         let mut s = sig();
         s.studied_today = true;
