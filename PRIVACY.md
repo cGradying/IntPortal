@@ -30,7 +30,7 @@ The app sends nothing anywhere else. It has no crash reporting, analytics, track
 
 ## If you send feedback
 
-The website's feedback form is optional. It keeps what you see on the page when you press Send: the kind of message, your words, a way to reply if you give one, and the app's version and device type if you came from the app. It is stored with Cloudflare, which hosts the website, read only by the maker of IntPortal, and deleted after a year at most. To have a message deleted sooner, send another one that says when you sent it and how it started.
+The website's feedback form is optional. It keeps what you see on the page when you press Send: the kind of message, your words, a way to reply if you give one, and the app's version and device type if you came from the app. It is stored with Cloudflare, which hosts the website, read only by the maker of IntPortal, and kept for about a year: once it is a year old, it is deleted when the next message comes in. To have a message deleted sooner, send another one that says when you sent it and how it started.
 
 ## Permissions
 

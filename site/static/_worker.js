@@ -40,8 +40,9 @@ async function save(request, env) {
   try {
     const recent = await env.FEEDBACK.prepare("SELECT COUNT(*) AS n FROM feedback WHERE at > ?").bind(now - HOUR).first("n");
     if (recent >= PER_HOUR) return reply(429);
-    await env.FEEDBACK.prepare("INSERT INTO feedback (at, kind, message, contact, version, platform) VALUES (?, ?, ?, ?, ?, ?)").bind(now, f.kind, message, contact, version, platform).run();
+    // Before the insert, so a failure never says "not sent" about a message that was kept.
     await env.FEEDBACK.prepare("DELETE FROM feedback WHERE at < ?").bind(now - YEAR).run();
+    await env.FEEDBACK.prepare("INSERT INTO feedback (at, kind, message, contact, version, platform) VALUES (?, ?, ?, ?, ?, ?)").bind(now, f.kind, message, contact, version, platform).run();
   } catch {
     return reply(503);
   }

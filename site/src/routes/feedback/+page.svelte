@@ -113,7 +113,7 @@
       <div class="go">
         <button class="gold" type="submit" disabled={sending}>{sending ? "Sending…" : "Send"}</button>
         <p class="fine">
-          {#if version || platform}Sent with it: IntPortal{version ? ` ${version}` : ""}{platform ? ` on ${PLATFORMS[platform]}` : ""}.{" "}{/if}Only what's on this page is kept, for a year at most.
+          {#if version || platform}Sent with it: IntPortal{version ? ` ${version}` : ""}{platform ? ` on ${PLATFORMS[platform]}` : ""}.{" "}{/if}Only what's on this page is kept, for about a year.
         </p>
       </div>
 

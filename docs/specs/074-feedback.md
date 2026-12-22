@@ -24,7 +24,7 @@ They can say what's wrong, what's missing or what they like, from a form on the 
 - **C4. The app opens it** as `/feedback?v=0.7.0&on=ios`, from "Report a problem".
 - **C5. Nothing typed is lost.** If it doesn't send, the words stay in the box and the page says what to do.
 - **C6. Junk is kept out.** Only this site's own page may send. A hidden field catches bots, bodies are at most 16 KB, control characters are taken out, and the form stops at 100 messages an hour.
-- **C7. A year at most.** Older messages are deleted when a new one arrives.
+- **C7. About a year.** A message over a year old is deleted when the next one arrives. The page and `PRIVACY.md` say so.
 - **C8. Off until connected.** Until the owner connects the database, the page isn't linked, isn't listed for search engines, and says it couldn't send.
 
 ## Copy
@@ -64,7 +64,7 @@ Every field has a label and its hint is read with it. Errors are announced. Afte
 ## Turning it on
 
 1. The owner creates the D1 database, runs `site/feedback.sql` on it and binds it to the Pages project as `FEEDBACK`.
-2. One pull request links the page: the footer, the beta line, Help, the sitemap (and drops `noindex`), and the app's "Report a problem" (C4).
+2. One pull request links the page: the footer, the beta line, Help, the sitemap (and drops `noindex`), and the app's "Report a problem" (C4). It also corrects what the website says about data: "There is no IntPortal server" and "nothing is collected" on the home page, and "no server" in the privacy page's description, are then true of the app only.
 
 ## Test map
 

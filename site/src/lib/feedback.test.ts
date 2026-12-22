@@ -103,6 +103,10 @@ describe("074 the feedback endpoint", () => {
 
   it("C5 says so when it isn't connected or the database fails", async () => {
     expect((await post(good, { env: {} })).status).toBe(503);
+    db.exec("CREATE TRIGGER stuck BEFORE DELETE ON feedback BEGIN SELECT RAISE(ABORT, 'no'); END");
+    db.exec("INSERT INTO feedback (at, kind, message, contact, version, platform) VALUES (0, 'idea', 'old', '', '', '')");
+    expect((await post(good)).status).toBe(503);
+    expect(rows().length, "not kept, so sending again doesn't store it twice").toBe(1);
     db.exec("DROP TABLE feedback");
     expect((await post(good)).status).toBe(503);
   });
