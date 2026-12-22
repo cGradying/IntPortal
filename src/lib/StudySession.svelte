@@ -33,7 +33,10 @@
   import type { State as LarState } from "./lar/sprite";
 
   let { decks, mode, onclose, title, all = false, limit = 0 }: { decks: Deck[]; mode: Mode; onclose: () => void; title?: string; all?: boolean; limit?: number } = $props();
-  $effect(() => closable(() => onclose()));
+  // Leaving waits for the last answer's save: the page behind reloads its deck, and an older copy saved
+  // from there would undo the answer.
+  const close = () => void saving.then(() => onclose());
+  $effect(() => closable(close));
 
   type Item = Entry & { again: boolean };
   type Seg = "todo" | "ok" | "miss" | "re";
@@ -242,6 +245,7 @@
 
   /** What an answer does on screen, on the tap (065 C5). Returns how to put the card back if its save fails. */
   function react(it: Item, kind: Answer, secs: number): () => void {
+    if (!alive) return () => {}; // closed while a typed answer was being checked: it still saves, and nothing plays
     const was = { run, queue, segs: [...segs], line };
     const undo = () => {
       if (!alive) return;
@@ -487,7 +491,7 @@
 
 <div class="session" bind:this={root} role="dialog" aria-label="Studying {name}" style:translate={shake || null}>
   <header>
-    <button class="back" onclick={onclose}>‹ {name}</button>
+    <button class="back" onclick={close}>‹ {name}</button>
     <p class="label num">{stage === "play" ? `${Math.min(pos + 1, queue.length)} / ${queue.length}` : "Results"}{practice ? " · practice" : ""}</p>
   </header>
   <div class="segs" role="progressbar" aria-label="Cards done" aria-valuemin={0} aria-valuemax={segs.length} aria-valuenow={okCount}>
@@ -568,7 +572,7 @@
       </div>
     {:else if face === "type"}
       <div class="typed">
-        <input bind:value={typed} readonly={locked} class:ok={verdict === true} class:no={verdict === false} autocapitalize="off" spellcheck="false" placeholder="Type the term" aria-label="Your answer" oninput={() => { if (!locked) say("Isipin mo muna…", "think", 1600); }} onkeydown={(e) => e.key === "Enter" && (missed ? advance() : check())} />
+        <input bind:value={typed} readonly={locked} class:ok={verdict === true} class:no={verdict === false} autocapitalize="off" spellcheck="false" placeholder="Type the term" aria-label="Your answer" oninput={() => { if (!locked) say("Isipin mo muna…", "think", 1600); }} onkeydown={(e) => e.key === "Enter" && !e.repeat && (missed ? advance() : check())} />
         <button class="tile go" onclick={check} disabled={!typed.trim() || locked}>Check</button>
       </div>
     {:else if face === "tf" && claim}
@@ -627,7 +631,7 @@
       </ul>
       <div class="acts">
         <button class="tile go" disabled={!missedLog.length} onclick={() => begin(missedLog.map((l) => l.entry), true, "Balikan natin ang mali.")}>{missedLog.length ? `Practice misses (${missedLog.length})` : "No misses to practice"}</button>
-        <button class="tile" onclick={onclose}>{mixed ? "Back to Study" : "Back to the deck"}</button>
+        <button class="tile" onclick={close}>{mixed ? "Back to Study" : "Back to the deck"}</button>
       </div>
     </section>
   {/if}

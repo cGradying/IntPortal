@@ -79,7 +79,7 @@ C2's line is a polite live region.
 | C2 | core tests on `merge`: empty over full keeps, full over full replaces, empty over empty stays empty, own classes untouched |
 | C3 | core test: a failure between the card and the count leaves neither saved |
 | C4 | vitest: 29 minutes doesn't sync, 31 does, a pull always does |
-| C5, C6 | vitest on the session with a slow fake `review_card`, then a failing one |
+| C5, C6 | vitest on `actThenSave` with a slow save, then a failing one; the session itself in the browser build, with `review_card` slowed and failed |
 | C7 | dropped |
 | C8 | vitest: ten edits that change no reminder make no plugin call |
 | C9 | frame counter over 60 s idle, before and after |
