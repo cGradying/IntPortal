@@ -42,6 +42,7 @@ Each layer only calls the one below it. The core has no UI and no platform code,
 | `today.rs` | The agenda for a moment: up next, free time, marks and moves, busy spans, reminders, the glance line. The largest module. |
 | `coach.rs` | Picks LAR's one nudge from signals. |
 | `study.rs` | Decks, cards and FSRS scheduling, answer checks, distractors, the streak. |
+| `study_log.rs` | Every answer, the study day, the streak with its rest days, and XP |
 | `syllabus.rs` | Parses a pasted course outline into items, and the grade tally. |
 | `notes.rs` | Notes per class or per day, and their Markdown export. |
 | `calendar.rs` | `.ics` export and the class events written to the phone's calendar. |

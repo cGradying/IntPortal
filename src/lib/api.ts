@@ -1,6 +1,7 @@
 // Typed wrappers over the Tauri commands in src-tauri/src/lib.rs.
 // See docs/design/core-api.md.
 import { invoke } from "@tauri-apps/api/core";
+import type { Face } from "./study/game";
 
 export type Weekday = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
 export const WEEKDAYS: Weekday[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -525,8 +526,9 @@ export const api = {
   saveDeck: (deck: Deck) => invoke<Deck>("save_deck", { deck }),
   deleteDeck: (id: string) => invoke<void>("delete_deck", { id }),
   parseCards: (text: string) => invoke<Card[]>("parse_cards", { text }),
-  reviewCard: (deckId: string, cardId: string, rating: Rating, today: string) =>
-    invoke<{ deck: Deck }>("review_card", { deckId, cardId, rating, today }),
+  /** Saves one answer and returns the card. Practice counts toward the day and leaves the schedule alone. */
+  reviewCard: (deckId: string, cardId: string, rating: Rating, today: string, how: { face: Face; ms: number; practice: boolean }) =>
+    invoke<Card>("review_card", { deckId, cardId, rating, today, utcOffset: -new Date().getTimezoneOffset(), ...how }),
   /** Seconds until the next review for Again, Hard, Good and Easy. */
   reviewPreview: (memory: Memory) => invoke<[number, number, number, number]>("review_preview", { memory }),
   checkAnswer: (card: Card, typed: string) => invoke<boolean>("check_answer", { card, typed }),

@@ -222,8 +222,10 @@
     const secs = (performance.now() - t0) / 1000;
     let dueAt: number | null = null;
     try {
-      // Practice (nothing was due, or a card coming back) leaves the schedule alone.
-      if (!practice && !it.again) dueAt = (await api.reviewCard(it.deck.id, it.card.id, rating, isoDate(new Date()))).deck.cards.find((c) => c.id === it.card.id)?.memory.due ?? null;
+      // Practice (nothing was due, or a card coming back) counts toward the day and leaves the schedule alone.
+      const extra = practice || it.again;
+      const saved = await api.reviewCard(it.deck.id, it.card.id, rating, isoDate(new Date()), { face, ms: Math.round(secs * 1000), practice: extra });
+      if (!extra) dueAt = saved.memory.due;
     } catch (e) {
       problem = friendly(e);
       locked = false;

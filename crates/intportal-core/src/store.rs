@@ -7,6 +7,7 @@ use crate::grades::{GradeReport, Goals};
 use crate::model::ClassSession;
 use crate::notes::Note;
 use crate::study::{Deck, Stats};
+use crate::study_log::{self, DayTotal, Days, Left, StudyEvent};
 use crate::syllabus::Plan;
 use crate::today::{ClassInfo, Marks};
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
@@ -116,6 +117,16 @@ fn stamp_of(text: &str) -> i64 {
 
 #[cfg(feature = "store")]
 const UPSERT: &str = "INSERT INTO kv (key, json) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET json = excluded.json";
+const PUT_DAY: &str = "INSERT INTO study_days (day, json) VALUES (?1, ?2) ON CONFLICT(day) DO UPDATE SET json = excluded.json";
+const PUT_EVENT: &str = "INSERT OR IGNORE INTO study_events (id, day, deck, card, json) VALUES (?1, ?2, ?3, ?4, ?5)";
+
+#[cfg(feature = "store")]
+fn put_days(db: &Connection, days: &Days) -> Result<(), StoreError> {
+    for (day, total) in days {
+        db.execute(PUT_DAY, params![day.to_string(), serde_json::to_string(total)?])?;
+    }
+    Ok(())
+}
 
 #[cfg(feature = "store")]
 pub struct Store {
@@ -287,10 +298,25 @@ impl Store {
              CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL, ask INTEGER NOT NULL);
              CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, note_key TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL, created INTEGER NOT NULL, bytes BLOB NOT NULL, thumb BLOB);
              CREATE INDEX IF NOT EXISTS photos_note ON photos (note_key);
-             CREATE TABLE IF NOT EXISTS note_undo (key TEXT PRIMARY KEY, text TEXT NOT NULL, title TEXT, subject TEXT, pinned INTEGER NOT NULL, updated INTEGER NOT NULL);",
+             CREATE TABLE IF NOT EXISTS note_undo (key TEXT PRIMARY KEY, text TEXT NOT NULL, title TEXT, subject TEXT, pinned INTEGER NOT NULL, updated INTEGER NOT NULL);
+             CREATE TABLE IF NOT EXISTS study_events (id TEXT PRIMARY KEY, day TEXT NOT NULL, deck TEXT NOT NULL, card TEXT NOT NULL, json TEXT NOT NULL);
+             CREATE INDEX IF NOT EXISTS study_events_day ON study_events (day, deck, card);
+             CREATE TABLE IF NOT EXISTS study_days (day TEXT PRIMARY KEY, json TEXT NOT NULL);",
         )?;
         add_note_columns(&db)?;
-        Ok(Store { db, cache: RefCell::new(None) })
+        let store = Store { db, cache: RefCell::new(None) };
+        store.move_old_stats()?;
+        Ok(store)
+    }
+
+    /// The streak kept before the study log moves into it, once (spec 066 C23). A row that can't be read
+    /// stays where it is: it must not keep the store from opening.
+    fn move_old_stats(&self) -> Result<(), StoreError> {
+        let Ok(Some(old)) = self.get::<Stats>("study_stats") else { return Ok(()) };
+        let tx = self.db.unchecked_transaction()?;
+        put_days(&tx, &study_log::from_stats(&old))?;
+        tx.execute("DELETE FROM kv WHERE key = 'study_stats'", [])?;
+        Ok(tx.commit()?)
     }
 
     fn get<T: DeserializeOwned>(&self, key: &str) -> Result<Option<T>, StoreError> {
@@ -687,12 +713,51 @@ impl Store {
         Ok(())
     }
 
-    pub fn study_stats(&self) -> Result<Stats, StoreError> {
-        Ok(self.get("study_stats")?.unwrap_or_default())
+    /// Saves one answer: the deck with the card's new memory (none for practice), the answer itself, and
+    /// what its day now adds up to. All or nothing (065 C3, 066 C1).
+    pub fn answer(&self, deck: Option<&Deck>, mut e: StudyEvent) -> Result<DayTotal, StoreError> {
+        let tx = self.db.unchecked_transaction()?;
+        let last: Option<String> = tx.query_row("SELECT MAX(day) FROM study_days", [], |r| r.get(0))?;
+        e.day = study_log::day_for(e.day, last.and_then(|d| d.parse().ok()));
+        if e.id.is_empty() {
+            e.id = tx.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?;
+        }
+        let day = e.day.to_string();
+        let seen = tx.query_row("SELECT EXISTS (SELECT 1 FROM study_events WHERE day = ?1 AND deck = ?2 AND card = ?3)", [&day, &e.deck, &e.card], |r| r.get(0))?;
+        if let Some(deck) = deck {
+            self.save_deck(deck)?;
+        }
+        tx.execute(PUT_EVENT, params![e.id, day, e.deck, e.card, serde_json::to_string(&e)?])?;
+        let mut total = tx
+            .query_row("SELECT json FROM study_days WHERE day = ?1", [&day], |r| r.get::<_, String>(0))
+            .optional()?
+            .map(|j| serde_json::from_str::<DayTotal>(&j))
+            .transpose()?
+            .unwrap_or_default();
+        // Counting what's left reads every deck, so it stops once the day counts.
+        let left = if total.studied { Left { due: 0, cards: 0 } } else { Left::of(&self.decks()?, e.at) };
+        total.add(&e, seen, left);
+        tx.execute(PUT_DAY, params![day, serde_json::to_string(&total)?])?;
+        tx.execute("DELETE FROM study_events WHERE day < ?1", [e.day.add_days(-study_log::KEEP_DAYS).to_string()])?;
+        tx.commit()?;
+        Ok(total)
     }
 
-    pub fn save_study_stats(&self, s: &Stats) -> Result<(), StoreError> {
-        self.put("study_stats", s)
+    pub fn study_days(&self) -> Result<Days, StoreError> {
+        let mut q = self.db.prepare("SELECT day, json FROM study_days")?;
+        let rows = q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        rows.map(|r| {
+            let (day, json) = r?;
+            Ok((day.parse().map_err(|e: String| StoreError::Io(std::io::Error::other(e)))?, serde_json::from_str(&json)?))
+        })
+        .collect()
+    }
+
+    /// The answers still kept, oldest first.
+    pub fn study_events(&self) -> Result<Vec<StudyEvent>, StoreError> {
+        let mut q = self.db.prepare("SELECT json FROM study_events ORDER BY day, rowid")?;
+        let rows = q.query_map([], |r| r.get::<_, String>(0))?;
+        rows.map(|j| Ok(serde_json::from_str(&j?)?)).collect()
     }
 
     /// Sign-out: drops what came from SIS (schedule, grades, the server)
@@ -765,7 +830,7 @@ impl Store {
     /// because the notes they came from just changed; search re-reads them.
     pub fn restore(&self, b: &Backup) -> Result<(), StoreError> {
         let tx = self.db.unchecked_transaction()?;
-        tx.execute_batch("DELETE FROM notes; DELETE FROM decks; DELETE FROM chunks; DELETE FROM note_undo;")?;
+        tx.execute_batch("DELETE FROM notes; DELETE FROM decks; DELETE FROM chunks; DELETE FROM note_undo; DELETE FROM study_events; DELETE FROM study_days;")?;
         let notes: Vec<_> = b.notes.iter().filter(|n| crate::notes::is_known_key(&n.key)).collect();
         for n in &notes {
             tx.execute(
@@ -792,6 +857,12 @@ impl Store {
         }
         for d in &b.decks {
             tx.execute("INSERT INTO decks (id, json) VALUES (?1, ?2)", params![d.id, serde_json::to_string(d)?])?;
+        }
+        // A file from before the study log has only the old stats.
+        let old = study_log::from_stats(&b.study_stats);
+        put_days(&tx, if b.study_days.is_empty() { &old } else { &b.study_days })?;
+        for e in &b.study_events {
+            tx.execute(PUT_EVENT, params![e.id, e.day.to_string(), e.deck, e.card, serde_json::to_string(e)?])?;
         }
         // eMabini's Done marks (`mab:`) belong to this phone's sync; only own ones come from the file.
         let mut done: std::collections::BTreeSet<String> = tx
@@ -830,7 +901,6 @@ impl Store {
             ("syllabus", serde_json::to_string(&b.syllabus)?),
             ("own_deadlines", serde_json::to_string(&b.own_deadlines)?),
             ("done", serde_json::to_string(&done)?),
-            ("study_stats", serde_json::to_string(&b.study_stats)?),
         ];
         if let Some(c) = class_info {
             kv.push(("class_info", serde_json::to_string(&c)?));
@@ -850,7 +920,9 @@ impl Store {
         let decks = sum("SELECT COALESCE(SUM(length(CAST(json AS BLOB))), 0) FROM decks")?;
         let other = sum("SELECT COALESCE(SUM(length(CAST(json AS BLOB))), 0) FROM kv")?
             + sum("SELECT COALESCE(SUM(length(CAST(text AS BLOB)) + length(vec)), 0) FROM chunks")?
-            + sum("SELECT COALESCE(SUM(length(CAST(text AS BLOB))), 0) FROM turns")?;
+            + sum("SELECT COALESCE(SUM(length(CAST(text AS BLOB))), 0) FROM turns")?
+            + sum("SELECT COALESCE(SUM(length(CAST(json AS BLOB))), 0) FROM study_events")?
+            + sum("SELECT COALESCE(SUM(length(CAST(json AS BLOB))), 0) FROM study_days")?;
         let photos = sum("SELECT COALESCE(SUM(length(bytes) + COALESCE(length(thumb), 0)), 0) FROM photos")?;
         Ok(Space { notes, photos, decks, other })
     }
@@ -858,7 +930,7 @@ impl Store {
     /// Erase everything on the device, the student's own work included.
     pub fn wipe(&self) -> Result<(), StoreError> {
         let tx = self.db.unchecked_transaction()?;
-        tx.execute_batch("DELETE FROM kv; DELETE FROM notes; DELETE FROM decks; DELETE FROM chunks; DELETE FROM turns; DELETE FROM photos; DELETE FROM note_undo;")?;
+        tx.execute_batch("DELETE FROM kv; DELETE FROM notes; DELETE FROM decks; DELETE FROM chunks; DELETE FROM turns; DELETE FROM photos; DELETE FROM note_undo; DELETE FROM study_events; DELETE FROM study_days;")?;
         tx.commit()?;
         self.forget();
         // Deleting doesn't shrink the file; erasing everything does (046 Data).
@@ -873,6 +945,68 @@ mod tests {
     use super::*;
     use crate::model::Weekday;
     use crate::today::{Date, Mark, Marks, Slot};
+    use crate::study_log::answered;
+
+    fn dec(d: u8) -> Date {
+        Date::new(2026, 12, d)
+    }
+
+    #[test]
+    fn c23_an_update_moves_the_old_streak_once() {
+        let store = Store::in_memory().unwrap();
+        store.put("study_stats", &Stats { streak: 60, last_day: Some(dec(4)), reviews_today: 2, ..Default::default() }).unwrap();
+        store.move_old_stats().unwrap();
+        assert_eq!(study_log::streak(&store.study_days().unwrap(), dec(5)).days, 60);
+        store.answer(None, answered("1", dec(5))).unwrap();
+        store.move_old_stats().unwrap();
+        assert_eq!(study_log::streak(&store.study_days().unwrap(), dec(5)).days, 61, "opening again changes nothing");
+        store.db.execute(UPSERT, params!["study_stats", "not json"]).unwrap();
+        store.move_old_stats().expect("an unreadable row doesn't stop the store from opening");
+    }
+
+    #[test]
+    fn c1_c2_answers_are_kept_and_make_a_study_day() {
+        let store = Store::in_memory().unwrap();
+        let mut deck = Deck { id: "d".into(), name: "D".into(), subject: None, cards: (0..8).map(|i| card(&i.to_string())).collect() };
+        store.save_deck(&deck).unwrap();
+        for c in ["0", "1", "1", "2", "3"] {
+            assert!(!store.answer(None, answered(c, dec(1))).unwrap().studied);
+        }
+        let day = store.answer(None, answered("4", dec(1))).unwrap();
+        assert_eq!((day.studied, day.answers, day.cards, day.xp), (true, 6, 5, 10), "the card answered twice pays once");
+        let events = store.study_events().unwrap();
+        assert_eq!(events.iter().map(|e| e.card.as_str()).collect::<Vec<_>>(), ["0", "1", "1", "2", "3", "4"]);
+        assert!(events.iter().all(|e| e.id.len() == 32));
+        // 065 C3: the deck and the answer go in together.
+        deck.name = "Renamed".into();
+        store.answer(Some(&deck), answered("5", dec(1))).unwrap();
+        assert_eq!((store.deck("d").unwrap().unwrap().name.as_str(), store.study_events().unwrap().len()), ("Renamed", 7));
+    }
+
+    #[test]
+    fn c3_a_failed_answer_saves_nothing() {
+        let store = Store::in_memory().unwrap();
+        let deck = Deck { id: "d".into(), name: "D".into(), subject: None, cards: vec![card("1")] };
+        store.db.execute_batch("DROP TABLE study_days; CREATE TABLE study_days (day TEXT PRIMARY KEY, json TEXT NOT NULL CHECK (json = ''));").unwrap();
+        assert!(store.answer(Some(&deck), answered("1", dec(1))).is_err());
+        assert!(store.deck("d").unwrap().is_none() && store.study_events().unwrap().is_empty());
+    }
+
+    #[test]
+    fn c4_a_clock_a_day_back_counts_for_the_last_day_and_old_answers_go() {
+        let store = Store::in_memory().unwrap();
+        store.answer(None, answered("1", dec(10))).unwrap();
+        store.answer(None, answered("2", dec(9))).unwrap();
+        assert_eq!(store.study_days().unwrap().into_iter().map(|(d, t)| (d, t.answers)).collect::<Vec<_>>(), [(dec(10), 2)]);
+        store.answer(None, answered("1", dec(10).add_days(91))).unwrap();
+        assert_eq!((store.study_events().unwrap().len(), store.study_days().unwrap().len()), (1, 2), "the day's totals stay");
+        store.wipe().unwrap();
+        assert!(store.study_days().unwrap().is_empty() && store.study_events().unwrap().is_empty());
+    }
+
+    fn card(id: &str) -> crate::study::Card {
+        crate::study::Card { id: id.into(), front: id.into(), back: id.into(), accepted: vec![], wrong: vec![], memory: crate::study::Memory::new(0) }
+    }
 
     /// A student a few terms in: a week of classes, eight past terms, colours and own deadlines.
     fn seasoned() -> Snapshot {
@@ -1091,13 +1225,13 @@ mod tests {
         store.save(&snap).unwrap();
         store.set_note("class:A", "keep me", None, 1).unwrap();
         store.save_deck(&Deck { id: "d".into(), name: "D".into(), subject: None, cards: vec![] }).unwrap();
-        store.save_study_stats(&Stats { streak: 3, ..Default::default() }).unwrap();
+        store.answer(None, answered("1", Date::new(2026, 12, 1))).unwrap();
 
         store.forget_sis().unwrap();
         let kept = store.load().unwrap();
         assert_eq!((kept.sessions.len(), kept.grades, kept.host, kept.last_synced), (0, None, None, None));
         assert_eq!((kept.colors, kept.goals, kept.marks, kept.syllabus), (snap.colors, snap.goals, snap.marks, snap.syllabus));
-        assert_eq!((store.notes().unwrap().len(), store.decks().unwrap().len(), store.study_stats().unwrap().streak), (1, 1, 3));
+        assert_eq!((store.notes().unwrap().len(), store.decks().unwrap().len(), store.study_days().unwrap().len(), store.study_events().unwrap().len()), (1, 1, 1, 1));
     }
 
     #[test]
