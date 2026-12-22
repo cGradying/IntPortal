@@ -246,6 +246,7 @@ impl Demo {
             "delete_deck" => {
                 let id: String = arg(a, "id")?;
                 self.decks.retain(|d| d.id != id);
+                self.bests.remove(&id);
                 out(())
             }
             "parse_cards" => out(study::parse_cards(&arg::<String>(a, "text")?)
@@ -379,6 +380,7 @@ impl Demo {
             study_streak: streak.days,
             studied_today: streak.today,
             cards_to_go: study_log::so_far(&self.days, now.date).to_go(Left::of(&self.decks, unix)),
+            practice: study_log::to_practise(&self.decks),
             free_minutes: today::free_minutes(&agenda.items, now, &busy),
             needed_average: needed,
             classes_left: agenda.items.iter().filter(|i| i.phase != today::Phase::Past).count(),

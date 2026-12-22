@@ -105,7 +105,7 @@ export interface Space {
 
 export type Nudge =
   | { kind: "deadline"; subject: string; topic: string; more: number; overdue: boolean; url: string | null }
-  | { kind: "keep_streak"; streak: number; cards: number }
+  | { kind: "keep_streak"; streak: number; cards: number; deck: string | null }
   | { kind: "use_the_gap"; minutes: number; cards: number }
   | { kind: "cards_due"; cards: number }
   | { kind: "target"; needed: number; target: number }

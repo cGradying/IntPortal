@@ -30,9 +30,9 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 - **C1. Every answer is recorded.** Each answered card adds one study event: when, which local day, the deck, the card, the mode, whether it was due, a repeat or practice, the rating, and the time it took. The time stops while the app is hidden and counts at most 60 s a card.
 - **C2. What makes a study day.** Five different cards answered, practice included, or everything that was due. A student with fewer than five cards needs all of them.
 - **C3. The daily goal is separate.** 5, 10, 20 or 30 cards, 10 to start, changed in Study. Missing the goal never touches the streak.
-- **C4. The streak is counted from the days.** It is worked out from the set of study days each time, so a phone clock set back, or a flight west, can't reset it. An answer dated up to two days before the last study day counts for that day. Further back than that, the phone's date is used, so a clock that was wrong once can't lock the streak. A day already counted is never lost. Someone can still fill an old gap on their own phone by changing its date; the server doesn't take it (threat model).
+- **C4. The streak is counted from the days.** It is worked out from the set of study days each time, so a phone clock set back, or a flight west, can't reset it. An answer dated up to two days before the last study day counts for that day. Only a full study day holds answers this way: one stray answer under a fast clock costs nothing. Further back than that, the phone's date is used, so a clock that was wrong once can't lock the streak. A day already counted is never lost. Someone can still fill an old gap on their own phone by changing its date; the server doesn't take it (threat model).
 - **C5. Rest days cover a miss.** A student starts with one rest day, earns one for every seven study days, and holds at most two. A missed day uses one by itself. The week shows it as a rest, not a gap.
-- **C6. Breaks.** The student can set a break of up to 30 days (sem break, a sick week), starting today or later. The streak sleeps through it and wakes on the next study day.
+- **C6. Breaks.** The student can set a break of up to 30 days (sem break, a sick week), starting today or later. Breaks that touch count as one. The streak sleeps through it and wakes on the next study day.
 - **C7. Win it back.** The day after a streak ends (the first day the rest days no longer cover), 20 cards or twice the daily goal, whichever is more, restores it. Once every 30 days.
 
 ### B. XP
@@ -102,7 +102,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 ## Data shape
 
 - `crates/intportal-core/src/study_log.rs` (new, pure): `StudyEvent { id, at, day, utc_offset, deck, card, face, kind, rating, ms }`, where `kind` is new, due or practice, `DayTotal { day, studied, cards, right, ms, xp, goal_met, rest }`, `fold(events) -> Vec<DayTotal>`, `streak(days, rests, breaks, today)`, `xp(event, seen_today)`.
-- `store.rs`: tables `study_events` and `study_days`, both added to `wipe`, `restore` and the backup. Events older than 90 days fold into their day and go. The `id` is 16 random bytes and an insert with a known id does nothing.
+- `store.rs`: tables `study_events` and `study_days`, both added to `wipe`, `restore` and the backup. The answers of the last 90 days that have any are kept; older ones go and their day's total stays. A row that can't be read is skipped. The `id` is 16 random bytes and an insert with a known id does nothing.
 - The update marks the old `Stats.streak` days up to `last_day` as studied, whatever their count was, so no streak is lost. A backup made before this spec is read the same way.
 - Deck file: `.ipdeck`, JSON, size and card count checked before it's read.
 - `crates/intportal-core/src/quests.rs` (new, pure): `pick(&Facts, day) -> [Quest; 3]`, `done(&Quest, &Facts)`.

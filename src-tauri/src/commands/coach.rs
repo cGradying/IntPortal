@@ -39,6 +39,7 @@ pub fn coach(state: tauri::State<'_, AppState>, now: Moment, dismissed: Vec<Stri
         study_streak: streak.days,
         studied_today: streak.today,
         cards_to_go: study_log::so_far(&days, now.date).to_go(Left::of(&decks, unix)),
+        practice: study_log::to_practise(&decks),
         free_minutes: today::free_minutes(&agenda.items, now, &busy),
         needed_average: needed,
         classes_left: agenda.items.iter().filter(|i| i.phase != today::Phase::Past).count(),

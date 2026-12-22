@@ -10,7 +10,7 @@ vi.mock("../api", () => ({
     },
   },
 }));
-import { bestFor } from "./best";
+import { bestFor, moveOldBests } from "./best";
 
 beforeEach(() => {
   kept.clear();
@@ -27,8 +27,9 @@ it("c23: bests saved in the page move to the store once", async () => {
   localStorage.setItem("studyBest:dsa", "120");
   localStorage.setItem("studyBest:all", "junk");
   localStorage.setItem("theme", "ube");
-  expect(await bestFor("dsa")).toBe(120);
+  await moveOldBests();
   expect(Object.keys(localStorage)).toEqual(["theme"]);
+  expect(await bestFor("dsa")).toBe(120);
   expect(await bestFor("dsa", 90)).toBe(120);
   expect(await bestFor("dsa", 150)).toBe(120);
   expect(await bestFor("dsa")).toBe(150);

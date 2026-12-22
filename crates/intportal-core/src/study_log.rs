@@ -134,11 +134,17 @@ impl Habit {
         if to < from {
             return Err("A break ends on or after the day it starts.".into());
         }
-        if to.days_since(from) >= LONGEST_BREAK {
+        // One planned break at a time; the ones already begun stay, since the streak rests on them.
+        let begun: Vec<Break> = self.breaks.iter().copied().filter(|b| b.from < today).collect();
+        // Breaks that touch count as one, or a row of them would keep a streak asleep for good.
+        let mut start = from;
+        while let Some(b) = begun.iter().find(|b| b.from < start && b.to.add_days(1) >= start) {
+            start = b.from;
+        }
+        if to.days_since(start) >= LONGEST_BREAK {
             return Err("A break is 30 days at most.".into());
         }
-        // One planned break at a time; the ones already lived through stay, since past streaks rest on them.
-        self.breaks.retain(|b| b.from < today);
+        self.breaks = begun;
         self.breaks.push(Break { from, to });
         Ok(())
     }
@@ -203,12 +209,10 @@ pub fn xp(e: &StudyEvent, seen: bool) -> u32 {
 
 /// The day an answer counts for (C4). A phone a little behind the last study day (a flight west, a clock set
 /// back) counts for that day. One far behind follows its own date, so a clock that was wrong once can't lock
-/// the streak.
-pub fn day_for(today: Date, last: Option<Date>) -> Date {
-    match last {
-        Some(d) if d > today && d.days_since(today) <= SLACK => d,
-        _ => today,
-    }
+/// the streak. A day with answers that isn't a study day holds nothing: one stray answer under a fast clock
+/// must not swallow the days after it.
+pub fn day_for(today: Date, days: &Days) -> Date {
+    days.range(today.add_days(1)..=today.add_days(SLACK)).rfind(|(_, t)| t.studied).map_or(today, |(d, _)| *d)
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
@@ -227,7 +231,7 @@ pub struct Streak {
 /// rest days for all of it (C5): one to start with, one more every seven study days, two at most. Days in a
 /// break aren't missed (C6).
 pub fn streak(days: &Days, habit: &Habit, today: Date) -> Streak {
-    let today = day_for(today, days.keys().next_back().copied());
+    let today = day_for(today, days);
     let fresh = || Streak { rests: 1, ..Default::default() };
     let mut s = fresh();
     let mut last: Option<Date> = None;
@@ -277,14 +281,19 @@ pub fn wins_back(days: &Days, habit: &Habit, today: Date, cards: u32) -> bool {
     streak(&before, habit, today.add_days(-1)).days > 0 && streak(&before, habit, today).days == 0
 }
 
+/// The deck to practise when nothing is due.
+pub fn to_practise(decks: &[Deck]) -> Option<String> {
+    decks.iter().filter(|d| !d.cards.is_empty()).max_by_key(|d| d.cards.len()).map(|d| d.id.clone())
+}
+
 /// What today adds up to so far.
 pub fn so_far(days: &Days, today: Date) -> DayTotal {
-    days.get(&day_for(today, days.keys().next_back().copied())).cloned().unwrap_or_default()
+    days.get(&day_for(today, days)).cloned().unwrap_or_default()
 }
 
 /// Answers on each of the seven days ending `today`, oldest first.
 pub fn week(days: &Days, today: Date) -> [u32; 7] {
-    let today = day_for(today, days.keys().next_back().copied());
+    let today = day_for(today, days);
     std::array::from_fn(|i| days.get(&today.add_days(i as i64 - 6)).map_or(0, |t| t.answers))
 }
 
@@ -302,8 +311,8 @@ pub fn from_stats(s: &Stats) -> Days {
     if let Some(last) = s.last_day {
         put(last, s.reviews_today);
         // A hand-edited backup can claim any streak; ten years is plenty.
-        for i in 1..s.streak.min(3650) {
-            put(last.add_days(-i64::from(i)), 0);
+        for day in (1..s.streak.min(3650)).map(|i| last.add_days(-i64::from(i))).take_while(|d| d.y >= 1) {
+            put(day, 0);
         }
     }
     days
@@ -398,8 +407,8 @@ mod tests {
         let days = on(1..=6);
         assert_eq!(streak(&days, d(6)).days, 6);
         assert_eq!(streak(&days, d(5)).days, 6, "a flight west or a clock a day back changes nothing");
-        assert_eq!((day_for(d(5), Some(d(6))), day_for(d(4), Some(d(6)))), (d(6), d(6)));
-        assert_eq!(day_for(d(3), Some(d(6))), d(3), "far behind follows the phone");
+        assert_eq!((day_for(d(5), &days), day_for(d(4), &days)), (d(6), d(6)));
+        assert_eq!(day_for(d(3), &on([6])), d(3), "far behind follows the phone");
         // A clock once set to next year leaves a stray day. It can't hold the streak or lock it.
         let mut stray = on(1..=6);
         stray.insert(d(400), DayTotal { studied: true, ..Default::default() });
@@ -541,5 +550,36 @@ mod tests {
         assert!(!wins_back(&won, &h, d(8), 20), "once in 30 days");
         won.insert(d(34), DayTotal { studied: true, ..Default::default() });
         assert!(wins_back(&won, &h, d(37), 20));
+    }
+
+    #[test]
+    fn c4_a_stray_answer_under_a_fast_clock_costs_nothing() {
+        let mut days = on(1..=5);
+        // The clock ran two days ahead for one practice answer: a row, but no study day.
+        days.insert(d(7), DayTotal { answers: 1, cards: 1, ..Default::default() });
+        assert_eq!(streak(&days, d(5)).days, 5);
+        assert_eq!(so_far(&days, d(6)).answers, 0, "day 6 is its own day");
+        for n in [6, 7, 8] {
+            days.insert(d(n), DayTotal { studied: true, answers: 5, ..Default::default() });
+            assert_eq!(streak(&days, d(n)).days, n as u32);
+        }
+        // A date a year ahead doesn't switch the two days of slack off.
+        days.insert(d(400), DayTotal { studied: true, ..Default::default() });
+        assert_eq!(streak(&days, d(7)).days, 8);
+    }
+
+    #[test]
+    fn c23_stats_from_the_first_year_stop_at_year_one() {
+        let forged = Stats { streak: 400, last_day: Some(Date::new(1, 1, 5)), ..Default::default() };
+        assert_eq!(from_stats(&forged).keys().next(), Some(&Date::new(1, 1, 1)));
+    }
+
+    #[test]
+    fn c6_breaks_cannot_be_joined_into_a_longer_one() {
+        let mut h = Habit::default();
+        h.take_break(d(5), d(34), d(5)).unwrap();
+        assert!(h.take_break(d(6), d(35), d(6)).is_err(), "one that runs into another counts with it");
+        assert!(h.take_break(d(35), d(36), d(20)).is_err(), "so does one that starts the day after");
+        assert!(h.take_break(d(36), d(65), d(20)).is_ok());
     }
 }
