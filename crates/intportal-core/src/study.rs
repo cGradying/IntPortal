@@ -51,6 +51,14 @@ fn retrievability(elapsed_days: f64, stability: f64) -> f64 {
     (1.0 + FACTOR * elapsed_days / stability).powf(DECAY)
 }
 
+/// The chance the student still knows the card at `at`. 0 for one never answered.
+pub fn recall(m: &Memory, at: i64) -> f64 {
+    match m.last_review {
+        Some(last) if m.reps > 0 && m.stability > 0.0 => retrievability((at - last).max(0) as f64 / DAY as f64, m.stability),
+        _ => 0.0,
+    }
+}
+
 /// The card's memory after the student rates it at `now`.
 pub fn review(m: &Memory, rating: Rating, now: i64) -> Memory {
     let g = rating as u8 as f64;

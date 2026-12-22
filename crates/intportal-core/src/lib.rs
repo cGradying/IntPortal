@@ -9,6 +9,7 @@ pub mod campus;
 pub mod coach;
 pub mod deadline;
 pub mod demo;
+pub mod exam_run;
 pub mod grades;
 pub mod mabini;
 pub mod model;
