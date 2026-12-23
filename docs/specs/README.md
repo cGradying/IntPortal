@@ -21,7 +21,7 @@ A change that contradicts an approved spec changes the spec first, in the same P
 - `040-049` everyday UX: deadlines, trust and speed, the day plan.
 - `050-059` the release: finishing the app, the website, the browser demo, desktop, the reel.
 - `060-069` own schedule, LAR v3, and the offline study loop.
-- `070-079` the optional online layer: profiles, friends, the ladder, races. Also the website's feedback form (074).
+- `070-079` the optional online layer: profiles, friends, the ladder, races. Also, because the numbers ran on: the website's feedback form (074), cards first (075), study times (076) and the home page (077).
 - Later ranges follow the app's areas as they get specs.
 
 Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumbered once approved; a dropped criterion is marked *removed*.
@@ -72,6 +72,9 @@ Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumb
 | [072-ladder](072-ladder.md) | draft | A weekly ladder in groups of 25, five tiers, term seasons, and a friends board |
 | [073-live-races](073-live-races.md) | draft | Racing a friend's saved run, and later live rooms for two to eight |
 | [074-feedback](074-feedback.md) | building | A feedback form on the website, with no account needed |
+| [075-cards-first](075-cards-first.md) | draft | Five of the student's own cards before the apps they choose, then 15 minutes in them; offline |
+| [076-study-times](076-study-times.md) | draft | A study time for each day, suggested from the free hours in the student's own timetable |
+| [077-website-v5](077-website-v5.md) | building | The home page again: one promise, two phones, four colour panels, a memory chart and one button |
 
 Decisions behind them: [ADR 0004](../adr/0004-landing-renders-in-rust-wasm-tiles.md), [ADR 0005](../adr/0005-portals-are-first-class.md) and [ADR 0006](../adr/0006-one-repo.md). Proposed, for 070 to 073: [ADR 0007](../adr/0007-optional-online-layer.md) and [ADR 0008](../adr/0008-online-backend.md).
 

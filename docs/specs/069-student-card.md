@@ -61,9 +61,19 @@ They get an IntPortal card of their own to make look how they like and show to o
 - **C25. Supporters aren't ranked.** No list of supporters, no amount shown, and the ladder doesn't mark them.
 - **C26. App stores.** Keys work because the app is installed from the website and GitHub. If it goes on the App Store or Google Play, that build hides supporter items until they go through the store's own payments.
 
+### F. Milestones
+
+Added 2026-12-23, from the research into what keeps people coming back. The items' looks come with the redesign.
+
+- **C27. Shown before they're reached.** Every milestone (C12 calls it a mark) is on the card's page from the first day, with the look it unlocks and how far along the student is: "18 of 30 days".
+- **C28. The milestones.** Days of streak: 7, 30, 100. Right answers in all: 100, 500, 2,000. Exam runs finished: 1, 3, 10. Levels: 5, 10, 20. A right answer counts once a card a day, practice included.
+- **C29. Once reached, always reached.** Ending a streak, deleting a deck or clearing old answers takes nothing back.
+- **C30. Told once, in place.** The results of the session that reached it show it with its look. No notification, and nothing on Today.
+
 ## Copy
 
 - "IntPortal card. Not a school ID."
+- Milestones: "{n} of {m} days", "{n} of {m} right answers", "{n} of {m} exam runs", "Level {n} of {m}". Reached: "Yours."
 - No ID yet: "Not confirmed"
 - Item: "{n} Fame", "Reach a 30-day streak", "Ginto, any season", "Until 18 Dec. Back next year."
 - Supporter: "From a supporter key", "Enter a key". Used: "This key was already used." Wrong: "That key doesn't work. Check for a typo." Added: "Salamat! It's on your card."
@@ -115,6 +125,8 @@ The card reads as one sentence. An item's kind, price and state are words, not o
 | C2 to C5 | core test: no field for the student number, birthdate or a grade; a screenshot when the card is drawn |
 | C7 to C9 | `cargo test -p intportal-core card`: Fame from known days, a streak mark once a term, spending leaves XP alone, the first-launch grant once |
 | C12, C14 | table tests: every item has one way to get it; the day before, during and after a season, and next year |
+| C27 to C29 | `cargo test -p intportal-core card`: how far along each one is, and each one kept after the streak ends and after old answers are cleared |
+| C30 | `vitest`, with the screen |
 | C13 | a test that nothing in `card.rs` draws a random number |
 | C17, C18 | `merge` tests: same item twice, overspent, a backup from before this |
 | C19, C12 | a table test: a `Key` item is a frame or an effect and has no other way to get it; owning every one changes no XP, Fame or rank |
