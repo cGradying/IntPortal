@@ -160,6 +160,10 @@ _Avoid_: ID, school ID
 What studying earns to spend on the student card. Spending it never lowers XP.
 _Avoid_: coins, credits, points
 
+**Milestone**:
+Something reached once by studying, such as a 30-day streak, that unlocks a look for the student card. In the code it is `card::Mark`.
+_Avoid_: mark (that is the student's label on a class), badge, achievement
+
 **Supporter item**:
 A look for the student card bought on the website and claimed with a one-time key. Never a feature.
 _Avoid_: premium, pro, DLC (in copy)
@@ -167,6 +171,18 @@ _Avoid_: premium, pro, DLC (in copy)
 **Ghost**:
 A saved Quiz run that can be raced later: the student's own best, or a friend's.
 _Avoid_: replay, bot
+
+**Cards first**:
+Five of the student's own cards before an app they chose opens. (Spec 075, draft.)
+_Avoid_: blocker, lock, screen time
+
+**Pass**:
+The minutes a chosen app stays open after the five cards.
+_Avoid_: unlock, reward
+
+**Study time**:
+The time of day the student means to study, one for each day of the week. (Spec 076, draft.)
+_Avoid_: minutes studied (say that instead), schedule (that is classes)
 
 **Exam run**:
 The plan for one exam: its decks, the days left and today's share of cards. (Spec 067, draft.)

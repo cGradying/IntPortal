@@ -61,9 +61,19 @@ They get an IntPortal card of their own to make look how they like and show to o
 - **C25. Supporters aren't ranked.** No list of supporters, no amount shown, and the ladder doesn't mark them.
 - **C26. App stores.** Keys work because the app is installed from the website and GitHub. If it goes on the App Store or Google Play, that build hides supporter items until they go through the store's own payments.
 
+### F. Milestones
+
+Added 2026-12-23, from the research into what keeps people coming back. The items' looks come with the redesign.
+
+- **C27. Shown before they're reached.** Every milestone (C12 calls it a mark) is on the card's page from the first day, with the look it unlocks and how far along the student is: "18 of 30 days".
+- **C28. The milestones.** Days of streak: 7, 30, 100. Right answers in all: 100, 500, 2,000. Exam runs finished: 1, 3, 10. Levels: 5, 10, 20. A day adds its right answers, practice included, up to the number of different cards answered that day, so one card over and over doesn't count. Reviews from before the study log weren't marked right or wrong, and add none. An exam run is finished when the student says how it went (067 C9).
+- **C29. Once reached, always reached.** Ending a streak, deleting a deck or clearing old answers takes nothing back.
+- **C30. Told once, in place.** The next results screen shows any milestone reached since the last one, with its look, because some are reached outside a session: an exam run, a quest, cards first (075). Those reached before the update that brings this aren't announced. No notification, and nothing on Today.
+
 ## Copy
 
 - "IntPortal card. Not a school ID."
+- Milestones: "{n} of {m} days", "{n} of {m} right answers", "{n} of {m} exam runs", "Level {n} of {m}". Reached: "Yours."
 - No ID yet: "Not confirmed"
 - Item: "{n} Fame", "Reach a 30-day streak", "Ginto, any season", "Until 18 Dec. Back next year."
 - Supporter: "From a supporter key", "Enter a key". Used: "This key was already used." Wrong: "That key doesn't work. Check for a typo." Added: "Salamat! It's on your card."
@@ -73,6 +83,7 @@ They get an IntPortal card of their own to make look how they like and show to o
 
 - `crates/intportal-core/src/card.rs` (pure): `Card { nick, avatar, campus, program, year, wearing, owned, edited }` with `write`, `get`, `wear`, `take_off`, `worn` and `balance`; `Item { id, kind, get: Price | Mark, season }`; `Facts { days, habit, exam_runs, today }`; `earned(facts)`; `can_get(item, items, facts) -> Result<(), Why>`; `merge(a, b)`. `Tier` and `Key` items come with the server.
 - Fame is worked out, not stored: earned from the study days, less what was spent. The store keeps the card, with `owned(item, price, day)` in it.
+- Milestones: `card::MARKS` is the list (C28) and `Facts::progress(mark)` says how far along each one is (C27). The card keeps the ones already told (C30).
 - `write` refuses the nine digits of a PUP student number, with or without anything between the year and the rest (C4). Digits split up in other ways get through, because refusing any nine would refuse "SY 2026-2027, 1st year" too. It also drops characters nobody can see. A profile's server has to check the same, since a file can be edited by hand.
 - Server: `keys(hash, item, order_ref, made, used_by, used_at, revoked)`. A key is 80 random bits, and only its hash is kept. Orders hold the payment company's reference and the item, not a name.
 - `Owned { item, account, signature }` on the phone, checked with the server's public key.
@@ -115,6 +126,8 @@ The card reads as one sentence. An item's kind, price and state are words, not o
 | C2 to C5 | core test: no field for the student number, birthdate or a grade; a screenshot when the card is drawn |
 | C7 to C9 | `cargo test -p intportal-core card`: Fame from known days, a streak mark once a term, spending leaves XP alone, the first-launch grant once |
 | C12, C14 | table tests: every item has one way to get it; the day before, during and after a season, and next year |
+| C27 to C29 | `cargo test -p intportal-core card`: how far along each one is, and each one kept after the streak ends and after old answers are cleared |
+| C30 | `vitest`, with the screen |
 | C13 | a test that nothing in `card.rs` draws a random number |
 | C17, C18 | `merge` tests: same item twice, overspent, a backup from before this |
 | C19, C12 | a table test: a `Key` item is a frame or an effect and has no other way to get it; owning every one changes no XP, Fame or rank |
