@@ -213,7 +213,8 @@
     gap: 8px;
   }
   .opts button {
-    height: 44px;
+    min-height: 44px;
+    padding: 4px 6px;
     border: 0;
     border-radius: var(--radius);
     background: var(--sunk);
@@ -221,7 +222,6 @@
     font-weight: 600;
   }
   .opts .note {
-    height: 44px;
     border: 0;
     border-radius: var(--radius);
     background: var(--gold);
@@ -253,6 +253,7 @@
   }
   .swatches {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
   }
