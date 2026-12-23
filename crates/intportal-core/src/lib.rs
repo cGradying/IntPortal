@@ -9,6 +9,7 @@ pub mod card;
 pub mod campus;
 pub mod coach;
 pub mod deadline;
+pub mod deck_file;
 pub mod demo;
 pub mod exam_run;
 pub mod grades;

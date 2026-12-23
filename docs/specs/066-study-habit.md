@@ -87,7 +87,7 @@ Every kind of studying counts. A student who is caught up keeps the streak by pr
 
 ### G. Kept safe
 
-- **C24. A deck as a file.** A deck can be exported to a file and sent any way the student likes. The app opens it as a copy with fresh memory. Text only, 500 cards at most.
+- **C24. A deck as a file.** A deck can be exported to a file and sent any way the student likes. The app opens it as a copy with fresh memory. Text only, 500 cards and 1 MB at most. It holds the cards and the deck's name: no subject, no progress, nothing about who made it.
 - **C23. Bests, events, XP, rest days and quests live in the encrypted store,** go into backups, and stay on sign-out with the decks. Erase everything removes them.
 
 ## Rules for this and every spec after it
