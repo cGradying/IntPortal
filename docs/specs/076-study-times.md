@@ -16,34 +16,35 @@ The app offers a time to study on each day, taken from the free hours in their o
 ## Keep
 
 - 066 C17: one reminder at most, only if reminders are on, and it is cancelled the moment the day counts.
-- The daily limit and the quiet hours, 22:00 to 06:00 (042).
-- A student who already set a time keeps it, on every day.
+- The daily limit and the quiet hours, 22:00 to 07:00 (042).
+- A student who already set a time keeps it, on every day, and isn't offered others.
 - Gap cards (067 C8) are a card on Today during a gap. They are not a notification, and this doesn't change them.
 
 ## Behaviour
 
-- **C1. One time a day of the week.** Each of the seven days has a time or none.
-- **C2. What it suggests for a day with classes.** The longest gap between two classes that is at least 40 minutes, starting 10 minutes after the first one ends. The earlier gap wins a tie. Online classes count as classes. Vacant ones don't.
-- **C3. What it suggests otherwise.** 19:30. If a class ends after 18:30, an hour after it ends, and never later than 21:30.
+- **C1. One time a day of the week.** Each of the seven days has a time or none. The student can pick from 07:00 to 21:30.
+- **C2. What it suggests for a day with classes.** The longest gap between two classes that is at least 40 minutes, starting 10 minutes after the first one ends. The earlier gap wins a tie. Online classes count as classes. Vacant ones don't. It goes by the whole term's timetable: a class moved or vacant for one week changes nothing here.
+- **C3. What it suggests otherwise.** 19:30. If a class ends after 18:30, an hour after it ends, and never later than 21:30. If that isn't 10 minutes after the class, nothing.
 - **C4. It says why.** Each suggestion names what it follows: "after Calculus". The evening one just says the time.
-- **C5. Offered once, after studying.** On the results of the first session with a schedule on the phone. Not on first launch, when there is nothing to study. Yes sets all seven. "Change" opens the week. "No thanks" is final, and the setting stays in Reminders.
+- **C5. Offered once, after studying.** On the results of the first session with a schedule on the phone, and only if the study reminder is off. Not on first launch, when there is nothing to study. Yes sets all seven. "Change" opens the week. "No thanks" is final, and the setting stays in Reminders.
 - **C6. It asks for notifications then,** and only if the student said yes.
-- **C7. Never in a class.** If the time falls in a class on that date, because one was added or moved, that day's reminder comes 10 minutes after the class ends. If that is past 21:30, that day has none.
-- **C8. A new term.** When the schedule changes to a new term, Study shows one line: "New schedule. Same study times?" It offers new ones and keeps the old until the student picks.
+- **C7. Never in a class.** If the time falls in a class on that date, because one was added or moved, that day's reminder comes 10 minutes after the class ends. If the next class has started by then, 10 minutes after that one. Past 21:30, that day has none.
+- **C8. A new schedule.** When the schedule has none of the subjects it had when the times were set, Study shows one line: "New schedule. Same study times?" It offers new ones and keeps the old until the student picks.
 - **C9. What the reminder says.** As in 066: "{goal} cards for today? About {n} min." It comes with nothing due too, because practice counts.
 
 ## Copy
 
 - Offer: "When will you study?" Under it, the next three: "Mon 10:40, after Calculus". Buttons: "Set these", "Change", "No thanks"
 - Setting: "Study times". Each day: a time, or "None"
-- New term: "New schedule. Same study times?" Buttons: "See new times", "Keep mine"
+- New schedule: "New schedule. Same study times?" Buttons: "See new times", "Keep mine"
 
 ## Data shape
 
 - `crates/intportal-core/src/study_time.rs` (new, pure):
   - `Week([Option<u16>; 7])`, minutes after midnight, Monday first.
-  - `suggest(sessions, marks) -> [Suggestion; 7]`, `Suggestion { minute, after: Option<String> }` with the subject's code (C2 to C4).
-  - `at(week, date, sessions, marks) -> Option<u16>` for one date (C7).
+  - `suggest(sessions, marks) -> [Option<Suggestion>; 7]`, `Suggestion { minute, after: Option<String> }` with the subject's code (C2 to C4).
+  - `Week::at(date, sessions, marks) -> Option<u16>` for one date (C7).
+- The subject codes the times were set from are kept beside them (C8).
 - `study::study_reminders` takes the time for each date instead of one minute.
 - `ReminderPrefs.study` holds one minute today. It is read as that minute on all seven days.
 

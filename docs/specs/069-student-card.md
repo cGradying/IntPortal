@@ -66,9 +66,9 @@ They get an IntPortal card of their own to make look how they like and show to o
 Added 2026-12-23, from the research into what keeps people coming back. The items' looks come with the redesign.
 
 - **C27. Shown before they're reached.** Every milestone (C12 calls it a mark) is on the card's page from the first day, with the look it unlocks and how far along the student is: "18 of 30 days".
-- **C28. The milestones.** Days of streak: 7, 30, 100. Right answers in all: 100, 500, 2,000. Exam runs finished: 1, 3, 10. Levels: 5, 10, 20. A right answer counts once a card a day, practice included.
+- **C28. The milestones.** Days of streak: 7, 30, 100. Right answers in all: 100, 500, 2,000. Exam runs finished: 1, 3, 10. Levels: 5, 10, 20. A day adds its right answers, practice included, up to the number of different cards answered that day, so one card over and over doesn't count. Reviews from before the study log weren't marked right or wrong, and add none. An exam run is finished when the student says how it went (067 C9).
 - **C29. Once reached, always reached.** Ending a streak, deleting a deck or clearing old answers takes nothing back.
-- **C30. Told once, in place.** The results of the session that reached it show it with its look. No notification, and nothing on Today.
+- **C30. Told once, in place.** The next results screen shows any milestone reached since the last one, with its look, because some are reached outside a session: an exam run, a quest, cards first (075). Those reached before the update that brings this aren't announced. No notification, and nothing on Today.
 
 ## Copy
 
@@ -83,6 +83,7 @@ Added 2026-12-23, from the research into what keeps people coming back. The item
 
 - `crates/intportal-core/src/card.rs` (pure): `Card { nick, avatar, campus, program, year, wearing, owned, edited }` with `write`, `get`, `wear`, `take_off`, `worn` and `balance`; `Item { id, kind, get: Price | Mark, season }`; `Facts { days, habit, exam_runs, today }`; `earned(facts)`; `can_get(item, items, facts) -> Result<(), Why>`; `merge(a, b)`. `Tier` and `Key` items come with the server.
 - Fame is worked out, not stored: earned from the study days, less what was spent. The store keeps the card, with `owned(item, price, day)` in it.
+- Milestones: `card::MARKS` is the list (C28) and `Facts::progress(mark)` says how far along each one is (C27). The card keeps the ones already told (C30).
 - `write` refuses the nine digits of a PUP student number, with or without anything between the year and the rest (C4). Digits split up in other ways get through, because refusing any nine would refuse "SY 2026-2027, 1st year" too. It also drops characters nobody can see. A profile's server has to check the same, since a file can be edited by hand.
 - Server: `keys(hash, item, order_ref, made, used_by, used_at, revoked)`. A key is 80 random bits, and only its hash is kept. Orders hold the payment company's reference and the item, not a name.
 - `Owned { item, account, signature }` on the phone, checked with the server's public key.
