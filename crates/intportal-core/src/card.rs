@@ -2,7 +2,7 @@
 //! is worked out from the study days every time, so spending it can't touch XP or the streak. Items for a
 //! season tier or a supporter key come with the server.
 
-use crate::study_log::{level, streak_by_day, total_xp, Days, Habit};
+use crate::study_log::{level, streak, streak_by_day, total_xp, Days, Habit};
 use crate::today::Date;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -38,7 +38,25 @@ pub enum Mark {
     Level(u32),
     Streak(u32),
     ExamRuns(u32),
+    /// Right answers in all.
+    Right(u32),
 }
+
+/// Every mark on the card's page, in the order it shows them (C28).
+pub const MARKS: [Mark; 12] = [
+    Mark::Streak(7),
+    Mark::Streak(30),
+    Mark::Streak(100),
+    Mark::Right(100),
+    Mark::Right(500),
+    Mark::Right(2_000),
+    Mark::ExamRuns(1),
+    Mark::ExamRuns(3),
+    Mark::ExamRuns(10),
+    Mark::Level(5),
+    Mark::Level(10),
+    Mark::Level(20),
+];
 
 /// The one way to get an item (C12).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -162,7 +180,26 @@ impl Facts<'_> {
             Mark::Level(n) => level(total_xp(self.days)) >= n,
             Mark::Streak(n) => streak_by_day(self.days, self.habit, self.today).iter().any(|(_, s)| *s >= n),
             Mark::ExamRuns(n) => self.exam_runs >= n,
+            Mark::Right(n) => self.right() >= n,
         }
+    }
+
+    /// How far along a mark is (C27). A streak counts from the one going on now, because that is the one that
+    /// can still get there. A mark once reached stays full.
+    pub fn progress(&self, mark: Mark) -> u32 {
+        let (all, now) = match mark {
+            Mark::Level(n) => (n, level(total_xp(self.days))),
+            Mark::Streak(n) => (n, streak(self.days, self.habit, self.today).days),
+            Mark::ExamRuns(n) => (n, self.exam_runs),
+            Mark::Right(n) => (n, self.right()),
+        };
+        if self.reached(mark) { all } else { now }
+    }
+
+    /// Right answers in all, from the days' totals because single answers aren't kept for good. A day adds no
+    /// more than its different cards, so one card over and over doesn't count (C28).
+    fn right(&self) -> u32 {
+        self.days.values().fold(0, |n, t| n.saturating_add(t.right.min(t.cards)))
     }
 
     /// About how many days `fame` more takes, at the pace of the last four weeks.
@@ -397,6 +434,28 @@ mod tests {
         assert!(Card::default().can_get(it("gold"), ITEMS, &f).is_ok(), "the streak ended, the mark didn't");
         assert_eq!((f.reached(Mark::Level(2)), f.reached(Mark::Level(3))), (true, false), "620 XP");
         assert_eq!((f.reached(Mark::ExamRuns(1)), Facts { exam_runs: 1, ..f }.reached(Mark::ExamRuns(1))), (false, true));
+    }
+
+    #[test]
+    fn c27_c29_progress_is_todays_streak_and_a_mark_once_reached_stays() {
+        let days = run(on(2026, 9, 1), 18, 10);
+        let f = facts(&days, on(2026, 9, 18));
+        assert_eq!([7, 30, 100].map(|n| f.progress(Mark::Streak(n))), [7, 18, 18]);
+        let ended = facts(&days, on(2026, 11, 1));
+        assert_eq!([7, 30].map(|n| ended.progress(Mark::Streak(n))), [7, 0], "18 days count for nothing towards the next 30");
+        assert!(ended.reached(Mark::Streak(7)) && !ended.reached(Mark::Streak(30)));
+        assert_eq!((f.progress(Mark::Level(5)), Facts { exam_runs: 2, ..f }.progress(Mark::ExamRuns(3))), (1, 2));
+    }
+
+    #[test]
+    fn c28_right_answers_count_up_to_the_cards_of_the_day() {
+        let day = |right, cards| DayTotal { answers: 40, right, cards, studied: true, ..Default::default() };
+        let days: Days = [(on(2026, 9, 1), day(60, 60)), (on(2026, 9, 2), day(40, 39)), (on(2026, 9, 3), DayTotal { old: 900, ..day(0, 900) })].into();
+        let f = facts(&days, on(2026, 9, 3));
+        assert_eq!((f.progress(Mark::Right(100)), f.reached(Mark::Right(100))), (99, false), "one card twice is one, and old reviews had no marks");
+        let days: Days = [(on(2026, 9, 1), day(100, 100))].into();
+        let f = facts(&days, on(2026, 12, 1));
+        assert_eq!((f.progress(Mark::Right(100)), f.reached(Mark::Right(100)), f.progress(Mark::Right(500))), (100, true, 100));
     }
 
     #[test]

@@ -6,6 +6,7 @@
 pub mod backup;
 pub mod calendar;
 pub mod card;
+pub mod cards_first;
 pub mod campus;
 pub mod coach;
 pub mod deadline;
@@ -27,6 +28,7 @@ pub mod sis;
 pub mod store;
 pub mod study;
 pub mod study_log;
+pub mod study_time;
 pub mod syllabus;
 pub mod timetable;
 pub mod today;
