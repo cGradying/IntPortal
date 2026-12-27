@@ -55,7 +55,7 @@
 </svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
-<p class="beta"><span class="tag pixel">Beta</span> IntPortal is still being tested. Expect bugs, and check anything important against your school's own portal. <a href={`${REPO_URL}/issues`} rel="noopener">Report a problem</a></p>
+<p class="beta"><span class="tag pixel">Beta</span> <span class="long">IntPortal is still being tested. Expect bugs, and check anything important against your school's own portal.</span><span class="short">Check anything important<i>{" "}yourself</i>.</span> <a href={`${REPO_URL}/issues`} rel="noopener">Report a problem</a></p>
 <Nav />
 <main id="main">{@render children()}</main>
 <Footer />
@@ -88,6 +88,24 @@
     color: var(--gold);
     white-space: nowrap;
   }
+  .short {
+    display: none;
+  }
+  .short i {
+    font-style: normal;
+  }
+  @media (max-width: 599px) {
+    .beta {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+  }
   .skip {
     position: absolute;
     left: 12px;
@@ -101,5 +119,11 @@
   }
   .skip:focus {
     top: 12px;
+  }
+  /* One line on the narrowest phones too. */
+  @media (max-width: 392px) {
+    .short i {
+      display: none;
+    }
   }
 </style>

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { FORMS } from "./forms";
-import { talk } from "./talk";
+import { own, talk } from "./talk";
 
 it("starts with his hello, then the app's lines, each once (058 C12)", () => {
   expect(talk[0].text).toBe("Tara, pasok!");
@@ -15,4 +15,9 @@ it("gives every line after the hello a sculpture that exists (059 C1)", () => {
     expect(t.form, t.text).not.toBeNull();
     expect(FORMS[t.form!], t.text).toBeDefined();
   }
+});
+
+it("has every line he says by himself (077 C23)", () => {
+  expect(own).toHaveLength(5);
+  for (const i of own) expect(talk[i]).toBeDefined();
 });

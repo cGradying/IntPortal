@@ -26,6 +26,7 @@ Each layer only calls the one below it. The core has no UI and no platform code,
 | `intportal-ai` | The assistant's logic that needs no model: prompts, schemas, reply parsing, search over notes. | `cargo test` with a fake model |
 | `intportal-llm` | llama.cpp behind the `Llm` trait, and the model download. Linux gets a stub. | By hand on a Mac (CI never compiles llama.cpp) |
 | `intportal-tiles` | The landing's tile portal, compiled to WebAssembly by `scripts/tiles.sh`. | `cargo test` |
+| `intportal-lanyard` | The card on its lanyard on the website's home page (spec 077 C12), compiled to WebAssembly by `scripts/lanyard.sh`. | `cargo test` |
 | `intportal-web` | The browser demo. It answers each `invoke` from an in-memory demo account with the same core functions the shell uses. Commands that need the phone return "That works in the app". | `cargo test`, plus a wasm build in CI |
 
 `spikes/` holds two throwaway experiments (`s0-sis-http`, `s1-llama`). CI still tests `s0-sis-http`.

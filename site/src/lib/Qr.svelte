@@ -6,16 +6,17 @@
     q.addData(text);
     q.make();
     const n = q.getModuleCount();
-    const out: [number, number][] = [];
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) out.push([c, r]);
-    return { n, out };
+    // One path, not an element for each of its 700 dark cells.
+    let dark = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) dark += `M${c} ${r}h1v1h-1z`;
+    return { n, dark };
   });
 </script>
 
 <figure>
   <svg viewBox="-2 -2 {cells.n + 4} {cells.n + 4}" shape-rendering="crispEdges" role="img" aria-label={label}>
     <rect x="-2" y="-2" width={cells.n + 4} height={cells.n + 4} fill="#f4ecd8" />
-    {#each cells.out as [x, y] (x * 1000 + y)}<rect {x} {y} width="1" height="1" fill="#0b0710" />{/each}
+    <path d={cells.dark} fill="#0b0710" />
   </svg>
   <figcaption>{label}</figcaption>
 </figure>

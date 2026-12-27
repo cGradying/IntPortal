@@ -57,11 +57,14 @@
     <span>Day {day}</span>
     <input type="range" min="0" max={DAYS} bind:value={day} aria-valuetext="Day {day}: {percent(reviewed(day))} {asked}, {percent(once(day))} without" />
   </label>
-  <table class="sr">
-    <caption>Chance of still knowing the card</caption>
-    <thead><tr><th>Day</th><th>With reviews on days 3 and 14</th><th>Without</th></tr></thead>
-    <tbody>{#each rows as d (d)}<tr><td>{d}</td><td>{percent(reviewed(d))}</td><td>{percent(once(d))}</td></tr>{/each}</tbody>
-  </table>
+  <!-- The box hides it, not the table: a table is never narrower than its words. -->
+  <div class="sr">
+    <table>
+      <caption>Chance of still knowing the card</caption>
+      <thead><tr><th>Day</th><th>With reviews on days 3 and 14</th><th>Without</th></tr></thead>
+      <tbody>{#each rows as d (d)}<tr><td>{d}</td><td>{percent(reviewed(d))}</td><td>{percent(once(d))}</td></tr>{/each}</tbody>
+    </table>
+  </div>
   <figcaption>One example card, worked out with the formula the app uses to decide when to ask you again.</figcaption>
 </figure>
 

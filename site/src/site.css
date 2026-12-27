@@ -12,7 +12,9 @@ body {
 html {
   font: 17px/1.5 "Source Sans 3 Variable", system-ui, sans-serif;
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  /* The island's room at the top of the window. */
+  --nav: 76px;
+  scroll-padding-top: 88px;
   background: var(--void);
   color-scheme: dark;
 }

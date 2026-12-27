@@ -1,5 +1,5 @@
-// Spec 058 C12 and 059 C1: what LAR says on the website, and the sculpture the
-// portal sends out for each line. The app's own lines, first his hellos, then
+// Spec 058 C12 and 059 C1: what LAR says on the website, and the sculpture that
+// comes out of the phone for each line. The app's own lines, first his hellos, then
 // his tips, leaving out the ones about the app's landing (swipe the portal, tap
 // the portal, sign in and he'll handle it).
 import { LINES } from "$app_lib/lar/lines";
@@ -26,3 +26,6 @@ export const talk: Line[] = [
   ...LINES.filter((l) => l.topic === "tap" && fits(l.text)).map((l) => ({ text: l.text, form: formOf(l.text) })),
   ...LINES.filter((l) => l.topic === "tip" && fits(l.text)).map((l) => ({ text: l.text, form: formOf(l.text) })),
 ];
+
+/** The lines he says by himself, one after the other: his hello, and the four that say most about the app. */
+export const own = [0, ...["calendar", "phone", "bell", "cards"].map((form) => talk.findIndex((l) => l.form === form))];

@@ -74,7 +74,7 @@ Criterion ids are `C1`, `C2`, … within one spec and are never reused or renumb
 | [074-feedback](074-feedback.md) | building | A feedback form on the website, with no account needed |
 | [075-cards-first](075-cards-first.md) | draft | Five of the student's own cards before the apps they choose, then 15 minutes in them; offline |
 | [076-study-times](076-study-times.md) | draft | A study time for each day, suggested from the free hours in the student's own timetable |
-| [077-website-v5](077-website-v5.md) | building | The home page again: one promise, two phones, four colour panels, a memory chart and one button |
+| [077-website-v5](077-website-v5.md) | building | The home page again: one promise and one button, one phone that tells the story, questions to try, and a first look at the ID card |
 
 Decisions behind them: [ADR 0004](../adr/0004-landing-renders-in-rust-wasm-tiles.md), [ADR 0005](../adr/0005-portals-are-first-class.md) and [ADR 0006](../adr/0006-one-repo.md). Proposed, for 070 to 073: [ADR 0007](../adr/0007-optional-online-layer.md) and [ADR 0008](../adr/0008-online-backend.md).
 
