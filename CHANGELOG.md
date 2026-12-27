@@ -33,6 +33,10 @@ Sync and speed:
 - Changing one deadline no longer sets every reminder again, and LAR stops drawing when he is off screen (#391)
 - The website is at intportal.app now (#384)
 
+Fixes:
+
+- The class sheet fits the phone again. Vacant, Syllabus & grading and Back to SIS time were cut off on the right
+
 Known gaps:
 
 - Some of LAR's quiz wrong answers are true: 6 of 60 in a check by hand. Read a quiz over before you trust its marks
