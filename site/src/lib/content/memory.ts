@@ -17,3 +17,8 @@ export function reviewed(day: number) {
   return known(day - last.day, last.stability);
 }
 export const percent = (chance: number) => `${Math.round(chance * 100)}%`;
+
+/** Days until a card comes back, by how it was answered each time it was due: "k" knew it, "m" missed
+ *  it. After a miss it is asked again ten minutes later, whatever came before (077 C11). */
+const GAPS: Record<string, number> = { k: 3, kk: 11, mk: 1, kkk: 35, kmk: 1, mkk: 2, mmk: 1, kkkk: 101, kkmk: 3, kmkk: 4, mkkk: 6, kmmk: 1, mkmk: 1, mmkk: 2, mmmk: 1 };
+export const gap = (answers: string) => (answers.endsWith("m") ? 0 : GAPS[answers]);

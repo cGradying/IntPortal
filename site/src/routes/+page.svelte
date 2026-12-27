@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import PixelIcon, { type SpriteName } from "$app_lib/PixelIcon.svelte";
-  import Lar from "$app_lib/lar/Lar.svelte";
-  import Campus from "$lib/Campus.svelte";
+  import Ask from "$lib/Ask.svelte";
   import Downloads from "$lib/Downloads.svelte";
   import Memory from "$lib/Memory.svelte";
-  import Still from "$lib/hero/Still.svelte";
+  import Card from "$lib/card/Card.svelte";
+  import Story from "$lib/Story.svelte";
+  import lens from "$lib/intro/lens";
+  import { ROWS } from "$lib/intro/lens/title";
   import { device } from "$lib/device";
   import { firstFor, PLATFORMS } from "$lib/platforms";
   import { REPO_URL, SITE_URL } from "$lib/releases";
@@ -31,12 +33,6 @@
     { icon: "sync", lead: "It only talks to your school.", more: "It signs in to your school's portal with your own login, the way your browser would, then works offline. If you add LAR's AI, it also downloads the model files from Hugging Face, sending nothing about you beyond the download itself." },
     { icon: "find", lead: "Anyone can read the code.", more: "It's published on GitHub, so anyone can check what the app does.", href: REPO_URL, link: "The code on GitHub" },
   ];
-  const questions = [
-    ["q-is-this-official", "Is this official?"],
-    ["q-is-my-password-safe", "Is my password safe?"],
-    ["q-why-isnt-it-on-the-app-store", "Why isn't it on the App Store?"],
-  ];
-
   const shipped = $derived(
     data.release?.date ? new Date(data.release.date).toLocaleDateString("en-PH", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" }) : null,
   );
@@ -66,80 +62,43 @@
   <meta name="twitter:card" content="summary_large_image" />
   <!-- eslint-disable-next-line svelte/no-at-html-tags: our own constant text -->
   {@html `<script type="application/ld+json">${about}<\/script>`}
+  <!-- Without scripts the story and the questions are plain text, in order (077, Errors). -->
+  <noscript>
+    <style>
+      .story, .story .stage { height: auto !important; }
+      .story .stage { padding: 96px 0 24px; }
+      .story .stage .words { position: static !important; width: auto !important; max-width: 640px; margin: 0 auto 72px !important; padding: 0 20px !important; }
+      .story .stage::after, .story .phone, .story .behind, .story .front, .story .rail, .ask .tabs, .ask .screen, .soon .hang, .soon .hint { display: none !important; }
+      .story article { position: static !important; width: auto !important; max-width: 640px; margin: 0 auto 56px !important; padding: 0 20px !important; opacity: 1 !important; }
+      .story article h2, .story article > p:not(.bubble) { color: var(--site-ink) !important; }
+    </style>
+  </noscript>
 </svelte:head>
 
-<section class="hero" aria-labelledby="hero-h">
-  <div class="wrap">
-    <div class="copy">
-      <h1 id="hero-h">Stop asking the group chat.</h1>
-      <p class="line">Your classes, grades and deadlines from PUP SIS and eMabini, on your phone.</p>
-      <a class="gold big" href={cta.href}>{cta.text}</a>
-      <p class="un">Free, in beta, and unofficial. Not made by or affiliated with any school.</p>
-    </div>
-    <div class="phones">
-      <div class="gate"><Still /></div>
-      <div class="device back"><img src="/media/game.webp" alt="A card in the study game, with LAR cheering in Taglish" width="450" height="1000" /></div>
-      <div class="device front"><img src="/media/due.webp" alt="Today: the campus, 18 minutes left in class, and three things due" width="450" height="1000" fetchpriority="high" /></div>
-    </div>
-  </div>
-</section>
+<!-- Under the headline, but on a small screen, where the phone is, under the rows. -->
+{#snippet line()}<p class="line">Your classes, grades and deadlines from PUP SIS and eMabini, on your phone.</p>{/snippet}
 
-<section class="band" aria-label="What it costs you">
+<Story intro={lens}>
+  <div class="title">
+    <h1 id="hero-h"><span>Stop asking</span> <span>the group chat.</span></h1>
+    {@render line()}
+    <p class="now" aria-hidden="true"><b>11:42</b>Monday, November 16</p>
+    {#each ROWS as r (r.ask)}<p class="row" style:--c={r.colour}><span class="ask">{r.ask}</span> <b class="guess"><span>{r.guess}</span></b><span class="seen" aria-hidden="true">{r.seen}</span><b class="fact" aria-hidden="true">{r.fact}</b> <b class="ans">{r.is}</b></p>{/each}
+  </div>
+  <div class="do">
+    {@render line()}
+    <a class="gold big get" href={cta.href}>{cta.text}</a>
+    <p class="un">Free, in beta, and unofficial. Not made by or affiliated with any school.</p>
+  </div>
+</Story>
+
+<section id="after-story" class="band" aria-label="What it costs you">
   <ul class="wrap">
     <li>Free.</li>
     <li>No account.</li>
     <li>No ads.</li>
     <li>Works with no signal.</li>
   </ul>
-</section>
-
-<section class="wrap rows" aria-labelledby="rows-h">
-  <h2 id="rows-h">Everything SIS has, and the parts it never had</h2>
-
-  <article>
-    <div class="panel blue"><div class="device low"><img src="/media/schedule.webp" alt="Monday's classes, with 1h 30m free between two of them" loading="lazy" width="450" height="1000" /></div></div>
-    <div class="text">
-      <h3>See your free hours.</h3>
-      <p>The time between classes shows up as time you can use.</p>
-    </div>
-  </article>
-
-  <article>
-    <div class="panel coral">
-      <div class="chat">
-        <p class="bubble"><b>Class rep</b>Guys, reminders:<br />COMP 20073 Problem Set 2 due Thursday<br />GEED 10053 PETA 1 due Nov 20</p>
-        <ul class="due">
-          <li><i aria-hidden="true"></i><span><b>Problem Set 2</b>Thu · COMP 20073</span></li>
-          <li><i aria-hidden="true"></i><span><b>PETA 1</b>Fri · GEED 10053</span></li>
-        </ul>
-      </div>
-    </div>
-    <div class="text">
-      <h3>Paste the chat. Get the deadlines.</h3>
-      <p>Dates in a message become a list, next to what's due on eMabini.</p>
-    </div>
-  </article>
-
-  <article>
-    <div class="panel violet"><div class="device"><img src="/media/game.webp" alt="A Data Structures card: Big-O of merge sort" loading="lazy" width="450" height="1000" /></div></div>
-    <div class="text">
-      <h3>Study like it's a game.</h3>
-      <p>Right answers in a row multiply your score. Cards come back just before you'd forget them.</p>
-    </div>
-  </article>
-
-  <article>
-    <div class="panel green"><div class="device small"><img src="/media/grades.webp" alt="Grades: a GPA of 1.28, its trend, and a target to set" loading="lazy" width="450" height="1000" /></div></div>
-    <div class="text">
-      <h3>Know the grade you need.</h3>
-      <p>Set a target, and see what the rest of the term has to be.</p>
-    </div>
-  </article>
-
-  <div class="again">
-    <a class="gold big" href={cta.href}>{cta.text}</a>
-    <a class="more" href="/features">Every feature<PixelIcon name="chev" size={12} /></a>
-  </div>
 </section>
 
 <section class="wrap memory" aria-labelledby="m-h">
@@ -151,17 +110,7 @@
   <Memory />
 </section>
 
-<section class="wrap maker" aria-labelledby="w-h">
-  <div class="lar"><Lar size={9} gesture="wave" label="LAR, the Lakbay-Aral Robot, waving" /></div>
-  <div>
-    <h2 id="w-h">Made by one student</h2>
-    <p class="lede">
-      Students check their schedule many times a day, often on weak data, while the portal itself is slow or down. So a student at PUP built an app
-      that signs in once and keeps everything on the phone.
-    </p>
-    <a class="more" href="/about">Who makes it<PixelIcon name="chev" size={12} /></a>
-  </div>
-</section>
+<Ask />
 
 <section class="wrap data" aria-labelledby="d-h">
   <h2 id="d-h">Stays on your phone</h2>
@@ -177,133 +126,67 @@
   <p class="fine">The whole of it is in the <a href="/privacy">privacy policy</a>.</p>
 </section>
 
-<section id="download" class="dl" aria-labelledby="dl-h">
-  <Campus />
-  <div class="wrap">
-    <h2 id="dl-h">Get it</h2>
-    <Downloads release={data.release} />
-    <p class="fine after">Installing it for the first time? <a href="/help#install">Install help for every device</a>.</p>
+<section class="wrap maker" aria-labelledby="w-h">
+  <h2 id="w-h">Made by one student</h2>
+  <div>
+    <p class="lede">
+      Students check their schedule many times a day, often on weak data, while the portal itself is slow or down. So a student at PUP built an app
+      that signs in once and keeps everything on the phone.
+    </p>
+    <a class="more" href="/about">Who makes it<PixelIcon name="chev" size={12} /></a>
   </div>
 </section>
 
-<section class="wrap ask" aria-labelledby="q-h">
-  <h2 id="q-h">Questions?</h2>
-  <ul>
-    {#each questions as [id, q] (id)}<li><a href="/help#{id}">{q}<PixelIcon name="chev" size={12} /></a></li>{/each}
-  </ul>
-  <p>
-    <a href="/help#questions">All questions</a>
+<Card />
+
+<section id="download" data-sound="home" class="wrap dl" aria-labelledby="dl-h">
+  <h2 id="dl-h">Get it</h2>
+  <Downloads release={data.release} />
+  <p class="fine after">
+    Installing it for the first time? <a href="/help#install">Install help for every device</a>.
+  </p>
+  <p class="news">
     <a href="/roadmap">What's being built</a>
     <a href="/changelog">{data.release ? `What's new in ${data.release.version}` : "What's new"}{#if shipped}, {shipped}{/if}</a>
   </p>
 </section>
 
 <style>
-  .hero {
-    position: relative;
-    margin-top: -64px;
-    padding-top: 64px;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse 55% 60% at 30% 55%, rgba(148, 28, 48, 0.34), transparent 70%),
-      radial-gradient(rgba(245, 178, 39, 0.09) 1px, transparent 1.5px) 0 0 / 15px 15px,
-      var(--void);
+  /* What to do about the title. The intro sets the title itself (intro/lens/lens.css). */
+  .do {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* The chat goes on beside it, behind the phone. */
+    width: fit-content;
+    margin-top: 22px;
   }
-  .hero .wrap {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: clamp(32px, 5vw, 72px);
-    min-height: min(760px, calc(100svh - 64px));
-  }
-  .copy {
-    grid-column: 2;
-  }
-  h1 {
-    font-size: clamp(2.9rem, 4.8vw, 4.3rem);
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 0.98;
-  }
-  .line {
-    margin: 20px 0 30px;
-    max-width: 30ch;
-    font-size: clamp(1.15rem, 1.7vw, 1.45rem);
-    line-height: 1.4;
-    color: var(--site-ink-2);
+  .do .line {
+    display: none;
   }
   .big {
+    align-self: flex-start;
     min-height: 60px;
     padding-inline: 32px;
     font-size: 1.18rem;
   }
   .un {
-    margin-top: 18px;
-    max-width: 40ch;
+    margin-top: 12px;
+    max-width: 44ch;
+    font-size: 0.95rem;
     color: var(--site-ink-2);
   }
-
-  /* A phone, drawn from its screen. */
-  .device {
-    aspect-ratio: 9 / 20;
-    padding: 2.6%;
-    border-radius: 13% / 6%;
-    background: #050307;
-    box-shadow: inset 0 0 0 1.5px rgba(244, 236, 216, 0.2);
-  }
-  .device img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 11.5% / 5.1%;
-    object-fit: cover;
-  }
-  .phones {
-    grid-area: 1 / 1;
-    position: relative;
-    height: clamp(540px, 76svh, 700px);
-    perspective: 1500px;
-  }
-  .gate {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    height: 112%;
-    aspect-ratio: 12 / 16;
-    translate: -50% -50%;
-  }
-  .phones .device {
-    position: absolute;
-    height: 84%;
-    width: auto;
-    transform: rotateY(var(--ry)) rotateX(7deg) rotateZ(var(--rz));
-    /* The phone's edge, stacked one pixel at a time so it reads as thickness. */
-    box-shadow:
-      inset 0 0 0 1.5px rgba(244, 236, 216, 0.22),
-      var(--e) 1px 0 #3a2446,
-      calc(var(--e) * 3) 2px 0 #2a1a34,
-      calc(var(--e) * 6) 3px 0 #1c1124,
-      calc(var(--e) * 14) 40px 70px rgba(0, 0, 0, 0.65);
-    animation: rise 700ms var(--ease) both;
-  }
-  .phones .back {
-    --ry: 24deg;
-    --rz: 5deg;
-    --e: -1.5px;
-    right: 2%;
-    top: 3%;
-    animation-delay: 90ms;
-  }
-  .phones .front {
-    --ry: 20deg;
-    --rz: -7deg;
-    --e: -1.5px;
-    left: 4%;
-    bottom: 1%;
-  }
-  @keyframes rise {
-    from {
-      translate: 0 64px;
-      opacity: 0;
+  @media (max-width: 899px), (max-aspect-ratio: 1/1) {
+    .do {
+      margin-top: 20px;
+    }
+    .do .line {
+      display: block;
+      margin-bottom: 14px;
+      max-width: 34ch;
+      font-size: clamp(1.08rem, 1.5vw, 1.4rem);
+      line-height: 1.4;
+      color: var(--site-ink-2);
     }
   }
 
@@ -336,138 +219,10 @@
     line-height: 1.55;
     color: var(--site-ink-2);
   }
-  .rows,
   .memory,
   .maker,
-  .data,
-  .dl,
-  .ask {
+  .data {
     margin-top: clamp(88px, 14vh, 150px);
-  }
-  .rows > h2 {
-    max-width: 17ch;
-    margin-bottom: clamp(36px, 6vw, 64px);
-  }
-  article {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(32px, 6vw, 88px);
-  }
-  article + article {
-    margin-top: clamp(40px, 6vw, 72px);
-  }
-  article:nth-of-type(even) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  }
-  article:nth-of-type(even) .panel {
-    order: 1;
-  }
-  h3 {
-    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-  }
-  .text p {
-    margin-top: 14px;
-    max-width: 32ch;
-    font-size: clamp(1.12rem, 1.5vw, 1.3rem);
-    line-height: 1.5;
-    color: var(--site-ink-2);
-  }
-  /* A subject's colour with the ground's dots in it, and the app's stepped corner. */
-  .panel {
-    --s: 6px;
-    display: grid;
-    grid-template-rows: 100%;
-    justify-items: center;
-    height: clamp(380px, 40vw, 520px);
-    overflow: hidden;
-    background: radial-gradient(rgba(23, 11, 26, 0.2) 1.5px, transparent 2px) 0 0 / 15px 15px var(--c);
-    clip-path: polygon(0 calc(2 * var(--s)), var(--s) calc(2 * var(--s)), var(--s) var(--s), calc(2 * var(--s)) var(--s), calc(2 * var(--s)) 0, calc(100% - 2 * var(--s)) 0, calc(100% - 2 * var(--s)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(2 * var(--s)), 100% calc(2 * var(--s)), 100% calc(100% - 2 * var(--s)), calc(100% - var(--s)) calc(100% - 2 * var(--s)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - 2 * var(--s)) calc(100% - var(--s)), calc(100% - 2 * var(--s)) 100%, calc(2 * var(--s)) 100%, calc(2 * var(--s)) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - 2 * var(--s)), 0 calc(100% - 2 * var(--s)));
-  }
-  .blue {
-    --c: #7ea3e0;
-  }
-  .coral {
-    --c: #e8866f;
-  }
-  .violet {
-    --c: #b58ad0;
-  }
-  .green {
-    --c: #5fbf9c;
-  }
-  .panel .device {
-    width: min(350px, 74%);
-    height: max-content;
-    margin-top: 44px;
-  }
-  .panel .small {
-    width: min(310px, 74%);
-    margin-top: 32px;
-  }
-  /* Cut off by the panel's top edge instead: this screen's point is lower down. */
-  .panel .low {
-    align-self: end;
-    margin: 0 0 44px;
-  }
-  .chat {
-    align-self: center;
-    width: min(400px, 86%);
-    font-size: 1.06rem;
-    line-height: 1.45;
-  }
-  .bubble {
-    margin-right: 28px;
-    padding: 14px 18px;
-    border-radius: 20px 20px 20px 5px;
-    background: #fff6dc;
-    color: #1b1406;
-  }
-  .chat b {
-    display: block;
-    font-weight: 700;
-  }
-  .bubble b {
-    font-size: 0.92rem;
-    color: #7a1128;
-  }
-  .due {
-    margin: 18px 0 0 28px;
-    padding: 6px 18px;
-    border-radius: 14px;
-    background: #170b1a;
-    list-style: none;
-  }
-  .due li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 0;
-    color: rgba(244, 236, 216, 0.78);
-  }
-  .due li + li {
-    box-shadow: inset 0 1px 0 var(--site-line);
-  }
-  .due b {
-    color: var(--site-ink);
-    font-size: 1.14rem;
-  }
-  .due i {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    border: 2px solid rgba(244, 236, 216, 0.5);
-    border-radius: 4px;
-  }
-  .again {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 12px 28px;
-    margin-top: clamp(48px, 7vw, 80px);
   }
   .more {
     display: inline-flex;
@@ -490,12 +245,19 @@
 
   .maker {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(32px, 7vw, 96px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: clamp(40px, 6vw, 88px);
+  }
+  .maker h2 {
+    max-width: 9ch;
   }
   .maker .lede {
+    margin-top: 6px;
     max-width: 54ch;
+  }
+  .dl {
+    margin-top: clamp(56px, 9vh, 96px);
   }
   .maker .more {
     margin-top: 12px;
@@ -548,100 +310,56 @@
   .after {
     margin-top: 32px;
   }
-  .dl .wrap {
-    padding-top: clamp(40px, 6vw, 72px);
-  }
 
-  .ask ul {
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ask li a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 56px;
-    box-shadow: inset 0 -1px 0 var(--site-line);
-    font-size: 1.12rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .ask p {
+  .news {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 28px;
-    margin-top: 18px;
+    margin-top: 8px;
   }
-  .ask p a {
+  .news a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
 
   @media (max-width: 820px) {
-    .hero .wrap {
-      display: block;
-      min-height: 0;
-      padding-top: 36px;
-    }
-    h1 {
-      font-size: min(12vw, 4.3rem);
-    }
-    .line {
-      margin: 14px 0 22px;
-    }
-    .phones {
-      height: 118vw;
-      max-height: 620px;
-      margin-top: 44px;
-    }
-    .phones .device {
-      height: 100%;
-    }
-    .phones .front {
-      left: 0;
-      bottom: -16%;
-    }
-    .phones .back {
-      right: 0;
-      top: 4%;
-    }
     .band ul {
       display: grid;
       gap: 2px;
     }
-    article,
-    article:nth-of-type(even),
     .memory,
     .maker {
       grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
-    article:nth-of-type(even) .panel {
-      order: 0;
-    }
-    article + article {
-      margin-top: 56px;
-    }
-    .panel {
-      --s: 4px;
-      height: 400px;
-    }
-    .panel .device {
-      margin-top: 32px;
-    }
     .big {
+      align-self: stretch;
       width: 100%;
+    }
+    /* The chat and the phone get what this saves. */
+    .get {
+      min-height: 54px;
+    }
+    .un {
+      margin-top: 9px;
+      font-size: 0.88rem;
+    }
+    .do {
+      width: auto;
     }
     dl {
       grid-template-columns: 1fr;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .phones .device {
-      animation: none;
+
+  /* A phone held sideways: beside the phone, so that they can stay as the page scrolls. */
+  @media (max-width: 899px) and (max-height: 480px) {
+    .do {
+      width: fit-content;
+    }
+    .do .big {
+      width: auto;
     }
   }
 </style>

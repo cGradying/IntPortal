@@ -339,15 +339,14 @@
 
 <script lang="ts">
   let { name, size = 24, accent = "var(--gold)" }: { name: SpriteName; size?: number; accent?: string } = $props();
-  const cells = $derived(
-    SPRITES[name].flatMap((row, y) =>
-      [...row].map((c, x) => ({ x, y, c })).filter((p) => p.c !== "."),
-    ),
-  );
+  // One path a colour, a run of cells at a time. A cell of its own each made 66 elements an icon, and the website's
+  // first screen has 170 icons.
+  const runs = (of: (c: string) => boolean) => SPRITES[name].map((row, y) => [...row.replace(/./g, (c) => (of(c) ? "x" : ".")).matchAll(/x+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join("")).join("");
+  const line = $derived(runs((c) => c !== "." && c !== "+"));
+  const lit = $derived(runs((c) => c === "+"));
 </script>
 
 <svg width={size} height={size} viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-  {#each cells as p (p.x * 12 + p.y)}
-    <rect x={p.x} y={p.y} width="1" height="1" fill={p.c === "+" ? accent : "currentColor"} />
-  {/each}
+  <path d={line} fill="currentColor" />
+  {#if lit}<path d={lit} fill={accent} />{/if}
 </svg>

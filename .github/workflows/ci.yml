@@ -53,9 +53,9 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       # The shell embeds the web build, so it needs build/ to exist.
       - run: mkdir -p build
-      - run: cargo test -p intportal-core -p intportal -p intportal-tiles -p intportal-web -p s0-sis-http
+      - run: cargo test -p intportal-core -p intportal -p intportal-tiles -p intportal-lanyard -p intportal-web -p s0-sis-http
       # The browser demo's core (spec 052) must keep building without SQLCipher or the network.
       - run: cargo build -p intportal-web --target wasm32-unknown-unknown --release
       # The test build generates the ACL manifest this compares capabilities against.
       - run: node scripts/commands-check.mjs
-      - run: cargo clippy -p intportal-core -p intportal -p intportal-tiles -p intportal-web -p s0-sis-http --all-targets -- -D warnings
+      - run: cargo clippy -p intportal-core -p intportal -p intportal-tiles -p intportal-lanyard -p intportal-web -p s0-sis-http --all-targets -- -D warnings

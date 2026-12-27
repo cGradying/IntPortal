@@ -1,0 +1,369 @@
+/* Spec 077 C19, intro A. The wall and the sheet behind the glass share one layout (wall.ts): the same box
+   for a question and its answer. */
+.story .stage.lens .words {
+  /* On the page's own grid: from the left side of every section to the right. */
+  left: max(var(--site-gutter), (100% - var(--site-max)) / 2);
+  top: calc(var(--nav) + 24px);
+  width: min(var(--site-max), 100% - 2 * var(--site-gutter));
+  /* The title's letters go by it. */
+  container-type: inline-size;
+}
+/* The title (title.ts): the headline, and under it three ruled rows in three columns. 1em is a row, --head the headline's
+   letters. Every word of a row stands on one line. */
+.lens .title {
+  /* In a short window they stop getting smaller, and the button goes on below. */
+  --head: max(35px, min(7.4cqw, 16svh - 50px));
+  --b: 43.5%;
+  position: relative;
+  width: 100%;
+  margin: 0;
+  font-family: var(--site-display);
+  font-weight: 800;
+  font-size: max(52px, min(10.6cqw, (100svh - 348px - 2.04 * var(--head)) / 3));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--site-ink);
+}
+.lens .title.there {
+  opacity: 0;
+}
+.lens .title.twin {
+  position: absolute;
+}
+.lens .title h1 {
+  font-size: var(--head);
+  font-weight: inherit;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.lens .title h1 span {
+  display: block;
+}
+/* What day and time it is in there, over the answers. */
+.lens .title .now {
+  position: absolute;
+  left: var(--rest, 86%);
+  top: calc(var(--head) * 0.36);
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font: 400 clamp(15px, 0.16em, 21px) / 1.2 var(--site-text, "Source Sans 3 Variable", system-ui, sans-serif);
+  letter-spacing: 0;
+  color: rgba(244, 236, 216, 0.78);
+}
+.lens .title .now b {
+  display: block;
+  font: 700 3.3em / 1.05 var(--site-display);
+  letter-spacing: -0.04em;
+  color: #f4ecd8;
+}
+.lens .title .line {
+  margin: 10px 0 20px;
+  max-width: none;
+  font: 400 clamp(1.05rem, 1.4vw, 1.3rem) / 1.4 var(--site-text, "Source Sans 3 Variable", system-ui, sans-serif);
+  letter-spacing: 0;
+  color: var(--site-ink-2);
+}
+.lens .title .row {
+  position: relative;
+  height: 1em;
+  box-shadow: inset 0 2px rgba(244, 236, 216, 0.24);
+}
+.lens .title .row:last-child {
+  box-shadow: inset 0 2px rgba(244, 236, 216, 0.24), inset 0 -2px rgba(244, 236, 216, 0.24);
+}
+.lens .sheet .row,
+.lens .sheet .row:last-child {
+  box-shadow: inset 0 -5px var(--c);
+  transition: box-shadow 0.18s;
+}
+.lens .sheet .row.off {
+  box-shadow: inset 0 -5px transparent;
+}
+.lens .title .row > * {
+  position: absolute;
+  bottom: 0;
+}
+.lens .title .ask {
+  left: 0;
+  padding-bottom: 0.52em;
+  font-size: 0.33em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.lens .title .guess {
+  left: var(--b);
+  padding-bottom: 0.13em;
+}
+.lens .title .guess span {
+  padding: 0.5em 0.85em 0.56em;
+  border-radius: 1em 1em 0.32em 1em;
+  background: #2b1d36;
+  color: rgba(244, 236, 216, 0.86);
+  font: 400 clamp(20px, 0.21em, 34px) / 1.1 var(--site-text, "Source Sans 3 Variable", system-ui, sans-serif);
+}
+.lens .title .seen {
+  left: var(--rest, 86%);
+  padding-bottom: 1.1em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font: 400 clamp(17px, 0.17em, 22px) / 1 var(--site-text, "Source Sans 3 Variable", system-ui, sans-serif);
+  letter-spacing: 0;
+  color: rgba(244, 236, 216, 0.6);
+}
+.lens .title .fact {
+  left: var(--b);
+  padding-bottom: 0.66em;
+  font-size: 0.24em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--c);
+}
+.lens .title .ans {
+  left: var(--rest, 86%);
+  padding-bottom: 0.05em;
+  color: var(--c);
+  transform: translateX(-50%) scale(var(--k, 1));
+  transform-origin: 50% 90%;
+}
+/* Without scripts, and until they run, it is a table like any other. */
+.lens .words .ans {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.lens .words .now,
+.lens .words .seen,
+.lens .words .fact,
+.lens .wall .now,
+.lens .wall .fact,
+.lens .wall .ans,
+.lens .sheet .guess,
+.lens .sheet .seen {
+  display: none;
+}
+/* The chat dissolves on its way up behind the site's bar. */
+.lens .behind {
+  -webkit-mask-image: linear-gradient(transparent calc(var(--nav) * 0.45), #000 calc(var(--nav) + 26px));
+  mask-image: linear-gradient(transparent calc(var(--nav) * 0.45), #000 calc(var(--nav) + 26px));
+}
+.lens .wall,
+.lens .sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: calc(1rem * var(--fit, 1));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.lens .q,
+.lens .a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 62px;
+  margin: 0;
+  padding: 0 24px;
+  white-space: nowrap;
+  border-radius: 24px 24px 24px 8px;
+  visibility: hidden;
+}
+.lens .wall .on,
+.lens .sheet .on {
+  visibility: visible;
+}
+/* What is left of the chat at the top goes with it. */
+.lens.arrived .wall .on,
+.lens.arrived .sheet .on {
+  visibility: hidden;
+}
+.lens .q {
+  background: #21172a;
+  color: rgba(244, 236, 216, 0.74);
+  font-size: 1.32em;
+}
+.lens .q.on {
+  animation: lens-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--in);
+}
+@keyframes lens-in {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+.lens .a {
+  font-size: 1em;
+  gap: 10px;
+  padding: 0 20px 0 16px;
+  color: #1d0f21;
+}
+.lens .a b {
+  font: 800 1.62em / 1 var(--site-display);
+  letter-spacing: -0.035em;
+}
+.lens .a span {
+  font-size: 1.12em;
+  font-weight: 600;
+}
+.lens .dark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.lens .glass {
+  visibility: hidden;
+}
+.lens.open .glass:not(.over) {
+  visibility: visible;
+}
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .story .stage.lens .words {
+    top: calc(var(--nav) + 20px);
+  }
+  /* A guess stands under its question. The rows go on under the phone, which is as tall as all of it. */
+  .lens .title {
+    --tall: max(270px, min(86vw, 100svh - 336px));
+    --head: min(12.6cqw, 84px, var(--tall) * 0.2);
+    --b: 0%;
+    height: var(--tall);
+    font-size: min(20cqw, (var(--tall) - 1.968 * var(--head) - 18px) / 3);
+  }
+  .lens .title h1 {
+    line-height: 0.98;
+    margin-bottom: 14px;
+  }
+  .lens .title .now,
+  .lens .title .line {
+    display: none;
+  }
+  .lens .title .ask {
+    top: 0.45em;
+    bottom: auto;
+    padding: 0;
+    font-size: min(5cqw, 0.27em, 32px);
+  }
+  .lens .title .guess {
+    padding-bottom: 0.07em;
+  }
+  .lens .title .guess span {
+    padding: 0.34em 0.75em 0.4em;
+    font-size: min(4.2cqw, 0.22em, 26px);
+  }
+}
+/* A phone held sideways. */
+@media (max-width: 899px) and (max-height: 480px) {
+  .lens .title {
+    --tall: 350px;
+  }
+}
+/* The last row is where LAR stands: he comes once it has gone up past him. */
+.lens.stacked .lar .self {
+  transition: opacity 200ms, scale 320ms var(--ease-spring);
+}
+.lens.crowded .lar .self {
+  opacity: 0;
+  scale: 0.7;
+}
+.lens.crowded .talk {
+  visibility: hidden;
+}
+/* They are measured right after they change size or place: no transition, not even Reduce Motion's short one. */
+.lens .words,
+.lens .words :not(a),
+.lens .wall,
+.lens .sheet,
+.lens .wall *,
+.lens .sheet * {
+  transition-property: none;
+}
+.lens .q,
+.lens .wall .guess {
+  transition: opacity 160ms, scale 160ms;
+}
+/* On its way into the phone it follows the scroll, and nothing else. */
+.lens .q.off {
+  transition: none;
+  animation: none;
+  will-change: transform;
+}
+/* It makes way for LAR and what he says. */
+.lens .wall .shy {
+  opacity: 0;
+  scale: 0.92;
+  animation: none;
+}
+/* Once they are all in, one that made way comes back at once. */
+.lens.ran .q.on {
+  animation: none;
+}
+/* There is no room over LAR for what he talks about. */
+.lens .talk.bare > canvas {
+  opacity: 0;
+}
+.lens .talk.mum .slab {
+  opacity: 0;
+}
+/* Someone is typing. */
+.lens .typing .it {
+  opacity: 0;
+}
+.lens .q.typing::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  width: 38px;
+  height: 8px;
+  margin-top: -4px;
+  background: linear-gradient(currentColor, currentColor) 0 0 / 8px 8px no-repeat, linear-gradient(currentColor, currentColor) 15px 0 / 8px 8px no-repeat, linear-gradient(currentColor, currentColor) 30px 0 / 8px 8px no-repeat;
+  animation: lens-type 500ms steps(3, jump-none) infinite;
+}
+@keyframes lens-type {
+  from {
+    background-size: 8px 8px, 8px 3px, 8px 3px;
+  }
+  50% {
+    background-size: 8px 3px, 8px 8px, 8px 3px;
+  }
+  to {
+    background-size: 8px 3px, 8px 3px, 8px 8px;
+  }
+}
+/* The big part over the small one, so an answer fits the glass. */
+.lens.slim .q {
+  /* Two lines at most: the wall itself has no width to go by. */
+  width: max-content;
+  max-width: var(--col);
+  padding: 0 14px;
+  font-size: 1em;
+  line-height: 1.2;
+  white-space: normal;
+}
+.lens.slim .a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: 1px 9px;
+  padding: 0 14px 0 12px;
+}
+.lens.slim .a > :first-child {
+  grid-row: span 2;
+}
+.lens.slim .a b {
+  font-size: 1.2em;
+}
+.lens.slim .a span {
+  font-size: 0.95em;
+  line-height: 1.1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lens .q.on {
+    animation: none;
+  }
+}

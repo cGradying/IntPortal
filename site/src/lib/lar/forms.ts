@@ -1,14 +1,14 @@
-// Spec 059: what comes out of the portal. Small voxel sculptures, like the forms
+// Spec 059: what comes out of the phone. Small voxel sculptures, like the forms
 // LAR's crystal takes in the app (spec 046 C1b3), each standing for what he is
 // talking about. Drawn as layers, front to back; each row top to bottom. A digit
 // is a tone of the SIS ramp (0 dark maroon to 4 pale gold), "." is empty. Front
 // faces stay at tone 2 or lighter, so nothing sinks into the swirl behind.
-import { RAMP } from "./portal";
+import { RAMP } from "../ramp";
 
 export type Voxel = { x: number; y: number; z: number; tone: number };
 export type Form = { id: string; voxels: Voxel[] };
 
-/** At most this many voxels in a form: one instanced mesh holds them all. */
+/** At most this many voxels in a form. */
 export const MAX = 72;
 
 const DRAWN: Record<string, string[][]> = {

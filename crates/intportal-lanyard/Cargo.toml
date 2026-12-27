@@ -1,0 +1,10 @@
+[package]
+name = "intportal-lanyard"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The card on its lanyard on the website's home page (spec 077 C12). No dependencies: it builds for
+# wasm32-unknown-unknown with plain exports, and natively for cargo test.
+[lib]
+crate-type = ["cdylib", "rlib"]
