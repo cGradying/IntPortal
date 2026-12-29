@@ -286,11 +286,22 @@
 .lens .wall .guess {
   transition: opacity 160ms, scale 160ms;
 }
-/* On its way into the phone it follows the scroll, and nothing else. */
-.lens .q.off {
-  transition: none;
-  animation: none;
-  will-change: transform;
+/* It has come apart: its pixels are there now. */
+.lens .on.gone {
+  visibility: hidden;
+}
+/* Without them it fades. */
+.lens.bare-hands .on.gone {
+  visibility: visible;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+.lens .swarm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  image-rendering: pixelated;
 }
 /* It makes way for LAR and what he says. */
 .lens .wall .shy {

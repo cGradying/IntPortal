@@ -28,6 +28,8 @@ export type Look = {
   run: number;
   /** Where the marked words of the pasted message are, in px from the phone's middle. */
   spots: number[];
+  /** A ring of light round the phone: its radius in px, and how strong it is. */
+  ring: [number, number];
   still: boolean;
 };
 
@@ -40,6 +42,7 @@ uniform vec2 uRes, uPhone, uHalf, uFace, uSpot[4];
 uniform vec3 uLamp;
 uniform vec4 uWords[2];
 uniform vec4 uWaves;
+uniform vec2 uRing;
 uniform vec2 uPlayed;
 uniform float uTime, uT, uFar, uRun, uStill;
 uniform int uFrom;
@@ -116,6 +119,15 @@ void main() {
     float k = smoothstep(0., 1., uT);
     o = mix(o, vec4(b.rgb, 1), k);
   }
+  // The ring the portal sends out: it lights the page's own dots as it passes, and a little fire between them.
+  if (uRing.y > 0.) {
+    float past = (uRing.x - length(p)) / (190. * uRing.y + 30.);
+    if (past > 0. && past < 1.) {
+      vec2 dot_ = mod(vec2(cell.x, uRes.y - 1. - cell.y), 5.);
+      float glow = (1. - past) * uRing.y;
+      if (dot_.x < 1. && dot_.y < 1. ? glow > 0.08 : d < glow * glow * 0.75) o = vec4(RAMP[clamp(int((1. - past) * 4.4 * (0.45 + 0.55 * uRing.y) + d), 0, 4)], 1);
+    }
+  }
   // The rim of a wave. It thins out to a clean edge where there are words.
   vec4 text = uWords[uT > 0.5 ? 1 : 0];
   float calm = box(at - text.xy - text.zw / 2., text.zw / 2. + 8., 60.);
@@ -144,7 +156,7 @@ export function ground(canvas: HTMLCanvasElement, scenes: Parameters<typeof shad
   gl.useProgram(program);
   canvas.addEventListener("webglcontextlost", lost, { once: true });
   const u = (name: string) => gl.getUniformLocation(program, name);
-  const at = Object.fromEntries(["uRes", "uPhone", "uHalf", "uFace", "uLamp", "uSpot", "uWords", "uWaves", "uPlayed", "uTime", "uT", "uFar", "uRun", "uStill", "uFrom"].map((n) => [n, u(n)]));
+  const at = Object.fromEntries(["uRes", "uPhone", "uHalf", "uFace", "uLamp", "uSpot", "uWords", "uWaves", "uRing", "uPlayed", "uTime", "uT", "uFar", "uRun", "uStill", "uFrom"].map((n) => [n, u(n)]));
 
   return {
     /** The stage's size and half the phone's, in px. */
@@ -167,6 +179,7 @@ export function ground(canvas: HTMLCanvasElement, scenes: Parameters<typeof shad
       gl.uniform2f(at.uFace, Math.sin((l.face * Math.PI) / 180), Math.cos((l.face * Math.PI) / 180));
       gl.uniform4fv(at.uWords, l.words.flat());
       gl.uniform4f(at.uWaves, l.waves[0] ?? 0, l.waves[1] ?? 0, l.waves[2] ?? 0, l.waves[3] ?? 0);
+      gl.uniform2f(at.uRing, ...l.ring);
       gl.uniform1f(at.uRun, l.run);
       gl.uniform2fv(at.uSpot, l.spots.length === 8 ? l.spots : new Float32Array(8));
       gl.uniform1f(at.uTime, l.still ? 0 : seconds);

@@ -25,20 +25,26 @@ export type Room = {
   end: Pose;
   /** The top of the first chapter's text, once it is in place. */
   next: number;
+  /** How far the page scrolls before the first chapter, in px. */
+  lead: number;
 };
 
 export type Run = {
   /** Called before the first `pose`, and whenever the window or the words change size. */
   size(room: Room): void;
+  /** How far the first screen has come, 0 to 1. `px`: how far the page is scrolled, `seen`: the same, eased; `dt` in ms since the
+   *  last frame, below 0 on the first one and after a jump. The first chapter waits until it is 1. */
+  time(px: number, seen: number, dt: number): number;
   /** `p`: how far the page has scrolled through the intro, 0 to 1; `now` in ms. */
   pose(p: number, now: number): Pose;
   /** Everything else that moves, after the phone has its place. Called every frame while p < 1, and once at 1. */
   draw(p: number, now: number, pose: Pose): void;
   /** The phone's own light on the stage, 0 to 1; without it, it comes up with the first chapter. */
   lamp?(p: number, now: number): number;
-  /** How far below its place the first chapter's text still is, in px: it comes up with the page. Without it, it
-   *  fades in at the end. On a small screen the phone stands in its way, so there it always fades. */
-  follow?(p: number): number;
+  /** A ring of light on the page's dots, from the phone's middle: its radius in px, and how strong it is, 0 to 1. */
+  ring?(): [radius: number, strength: number];
+  /** Something is going on that LAR stares at. */
+  busy?(): boolean;
   stop(): void;
 };
 

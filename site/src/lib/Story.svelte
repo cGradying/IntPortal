@@ -104,6 +104,8 @@
   let night = $state(false);
   /** Where the eased story is, in screens; NaN draws the next frame outright. */
   let cur = NaN;
+  /** The page went on while the phone opened: the story catches up with it at a pace one can follow. */
+  let behindhand = false;
   // How long the intro is changes what the same scroll position means.
   $effect(() => {
     void lead;
@@ -200,7 +202,7 @@
       section.style.setProperty("--head", `${head}px`);
       // Where they are before an intro moves them.
       front = [hero.offsetLeft, hero.offsetTop, hero.offsetWidth, hero.offsetHeight];
-      opening.size({ W, H, fold: Math.min(H, innerHeight - head), nav: NAV, wide, pw, ph, pad, words: front, end: pose(0), next: words[0][1] });
+      opening.size({ W, H, fold: Math.min(H, innerHeight - head), nav: NAV, wide, pw, ph, pad, words: front, end: pose(0), next: words[0][1], lead: (section.offsetHeight - H) * (lead / (RUN + lead)) });
       painter?.size(W, H, [pw / 2, ph / 2]);
       motes?.size(W, H);
       cur = NaN;
@@ -249,12 +251,21 @@
       const units = RUN + lead;
       const to = clamp(-r.top / travel) * units;
       const was = cur;
+      const fresh = Number.isNaN(cur);
       // A wheel turns in steps; the story eases after it. A finger is already smooth.
       if (Number.isNaN(cur) || still.matches || Math.abs(to - cur) < 0.0004) cur = to;
-      else cur += (to - cur) * (1 - Math.exp(-dt / 80));
-      const p = clamp(cur / lead);
+      else {
+        const step = (to - cur) * (1 - Math.exp(-dt / 80));
+        cur += behindhand ? Math.min(step, dt * 0.0026) : step;
+      }
+      const px = travel / units;
+      const p = opening.time(to * px, cur * px, fresh ? -1 : dt);
+      // The first chapter waits until the phone is open.
+      if (p < 1 && !still.matches) cur = Math.min(cur, lead);
+      if (p < 1) behindhand = true;
+      else if (to - cur < 0.3) behindhand = false;
       // At rest only the ground moves, slowly: twenty times a second is enough. The first screen keeps moving.
-      const quiet = cur === was && look && (still.matches || p === 1);
+      const quiet = cur === was && look && (still.matches || (p === 1 && arrived));
       if (quiet && (still.matches || now - drawn < 48)) return;
       drawn = now;
       if (quiet) {
@@ -292,11 +303,10 @@
       lar.style.opacity = ((still.matches ? alpha : wide ? 1 : 1 - smooth(0.2, 0.34, p)) * (1 - away)).toFixed(3);
       texts.forEach((el, i) => {
         const v = i === from ? 1 - smooth(0, 0.36, t) : i === from + 1 ? smooth(0.64, 1, t) : 0;
-        const rides = i === 0 && p < 1 && wide && !still.matches && opening.follow;
-        const o = rides ? 1 : i === 0 && p < 1 ? (still.matches ? +inside : wide ? smooth(0.9, 1, p) : smooth(0.54, 0.72, p)) : v;
+        const o = i === 0 && p < 1 ? (still.matches ? +inside : smooth(0.86, 0.99, p)) : v;
         el.style.opacity = o.toFixed(3);
         el.style.setProperty("--v", still.matches ? "1" : o.toFixed(3));
-        el.style.transform = rides ? `translateY(${rides(p).toFixed(1)}px)` : still.matches || i !== from ? "" : `translateY(${(-(1 - o) * 26).toFixed(1)}px)`;
+        el.style.transform = still.matches || i !== from ? "" : `translateY(${(-(1 - o) * 26).toFixed(1)}px)`;
         const gone = i === from ? t : i < from ? 1 : 0;
         const on = play(i) > 0 && gone < 1 && !(still.matches && !inside);
         arts[i].classList.toggle("shown", on);
@@ -321,7 +331,7 @@
       const [la, lb] = [from, next].map((i) => lamp(i, still.matches ? 1 : play(i)));
       const lit = la.map((v, k) => (v + (lb[k] - v) * e) * [(ph * 9) / 40, ph / 2, 1][k]) as [number, number, number];
       if (p < 1 && opening.lamp && !still.matches) lit[2] = Math.max(lit[2], opening.lamp(p, now));
-      look = { from, t, played: still.matches ? [1, 1] : [play(from), play(next)], phone: [cx, cy], far, lamp: lit, face: ry, words: [words[from], words[next]], waves: rims, run: still.matches ? 10 : answers(play(GAME)), spots, still: still.matches };
+      look = { from, t, played: still.matches ? [1, 1] : [play(from), play(next)], phone: [cx, cy], far, lamp: lit, face: ry, words: [words[from], words[next]], waves: rims, run: still.matches ? 10 : answers(play(GAME)), spots, ring: (!still.matches && p < 1 && opening.ring?.()) || [0, 0], still: still.matches };
       // Nothing plays with Reduce Motion, so the first chapter's ground comes with its phone, not before.
       wipe.style.opacity = still.matches && !inside ? "0" : "";
       painter?.draw(look, now / 1000);
@@ -329,6 +339,7 @@
       hear(Object.fromEntries(CHAPTERS.map((c, i) => [c.id, i === from || i === from + 1 ? play(i) : 0])));
       float(look, Number.isNaN(was) ? 0 : (cur - was) * H, now);
       shown = t > 0.5 ? from + 1 : from;
+      talking.wow = p < 1 && !!opening.busy?.();
       arrived = inside;
       up = true;
     }
@@ -388,7 +399,7 @@
         {#if intro.Glass}<div class="glass" class:over={arrived} aria-hidden="true"><intro.Glass /></div>{/if}
       </div>
       {#each SCENES as { default: Pieces }, i (i)}<div class="art" bind:this={arts[i]} aria-hidden="true"><Pieces bind:this={scenes[i]} /></div>{/each}
-      <div class="lar" bind:this={lar} aria-hidden="true"><div class="self" class:away={CHAPTERS[shown].id === "game"}><Lar size={4} gesture={arrived ? CHAPTERS[shown].gesture : talking.says ? "reach" : "wave"} mood={!arrived && talking.says ? "happy" : undefined} cube={arrived || !talking.form} shadow={false} label="" /></div></div>
+      <div class="lar" bind:this={lar} aria-hidden="true"><div class="self" class:away={CHAPTERS[shown].id === "game"}><Lar size={4} gesture={arrived ? CHAPTERS[shown].gesture : talking.says ? "reach" : "wave"} mood={talking.wow ? "wow" : !arrived && talking.says ? "happy" : undefined} cube={arrived || !talking.form} shadow={false} label="" /></div></div>
     </div>
     {#each CHAPTERS as c, i (c.id)}
       <article class:right={i % 2 === 1} class:low={c.low} class:ink={c.colour} bind:this={texts[i]}>
@@ -583,6 +594,11 @@
     transform: translateX(-30%);
     filter: brightness(0.5);
   }
+  /* The app comes towards the glass as the portal opens. */
+  .layer:first-child > :global(*) {
+    transform: scale(calc(1.16 - 0.16 * var(--near, 1)));
+    filter: brightness(calc(1.7 - 0.7 * var(--near, 1)));
+  }
   .layer img {
     display: block;
     width: 100%;
@@ -674,6 +690,8 @@
     font-size: clamp(1.15rem, 1.6vw, 1.4rem);
     line-height: 1.45;
     color: var(--site-ink-2);
+    /* After the heading, whose words come up over its place. */
+    opacity: clamp(0, var(--v, 1) * 4 - 3, 1);
   }
   article.ink,
   article.ink > p {

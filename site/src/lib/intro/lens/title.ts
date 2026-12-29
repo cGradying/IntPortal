@@ -14,10 +14,6 @@ export const ROWS = rows.map((r) => {
   const { colour, at } = CHAT.find((c) => [c.a, c.more].includes(r.is) && [c.a, c.more].some((t) => t.toLowerCase() === r.fact.toLowerCase()))!;
   return { ...r, colour, at };
 });
-/** When each answer sets off into the app and lands there, in shares of the first screen's scroll: before the page has taken it out of the glass,
- *  and the lowest first. The first one goes the furthest, past where the others land, so they have to be gone by then. */
-export const LEAVES: [number, number][] = [[0.028, 0.21], [0.01, 0.15], [0.004, 0.13]];
-
 export function twins(title: HTMLElement, wall: HTMLElement, sheet: HTMLElement) {
   let both: HTMLElement[] = [];
   const clear = () => {
