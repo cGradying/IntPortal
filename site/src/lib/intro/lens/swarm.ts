@@ -15,8 +15,8 @@ export type Drawn = {
   /** Its icon, in the 12 by 12 the app draws them in. */
   icon?: { x: number; y: number; size: number; paths: { d: string; colour: string }[] };
 };
-/** The pixels of all bubbles of one side: where on the wall, the colour, and whose they are. */
-export type Cells = { at: Float32Array; colour: Uint8Array; of: Uint16Array; many: number };
+/** The pixels of all bubbles of one side: where on the wall, the colour, and where each bubble's begin; the last one is how many there are. */
+export type Cells = { at: Float32Array; colour: Uint8Array; first: Uint32Array };
 
 /** Draws them small and reads the pixels back. */
 export function crumble(all: Drawn[], W: number, floor: number): Cells {
@@ -46,18 +46,22 @@ export function crumble(all: Drawn[], W: number, floor: number): Cells {
     pen.restore();
   }
   const most = all.reduce((n, d) => n + Math.ceil(d.box[2] / ART + 1) * Math.ceil(d.box[3] / ART + 1), 0);
-  const out: Cells = { at: new Float32Array(most * 2), colour: new Uint8Array(most * 3), of: new Uint16Array(most), many: 0 };
+  const out: Cells = { at: new Float32Array(most * 2), colour: new Uint8Array(most * 3), first: new Uint32Array(all.length + 1) };
+  let many = 0;
   all.forEach((d, i) => {
+    out.first[i + 1] = many;
     const [x0, y0] = [Math.max(0, Math.floor(d.box[0] / ART)), Math.max(0, Math.floor(d.box[1] / ART))];
     const [w, h] = [Math.min(c.width - x0, Math.ceil(d.box[2] / ART)), Math.min(c.height - y0, Math.ceil(d.box[3] / ART))];
     if (w <= 0 || h <= 0) return;
     const { data } = pen.getImageData(x0, y0, w, h);
     for (let n = 0; n < w * h; n++) {
       if (data[n * 4 + 3] < 128) continue;
-      out.at.set([(x0 + (n % w) + 0.5) * ART, (y0 + Math.floor(n / w) + 0.5) * ART], out.many * 2);
-      out.colour.set(data.subarray(n * 4, n * 4 + 3), out.many * 3);
-      out.of[out.many++] = i;
+      out.at[many * 2] = (x0 + (n % w) + 0.5) * ART;
+      out.at[many * 2 + 1] = (y0 + Math.floor(n / w) + 0.5) * ART;
+      for (let k = 0; k < 3; k++) out.colour[many * 3 + k] = data[n * 4 + k];
+      many++;
     }
+    out.first[i + 1] = many;
   });
   return out;
 }
@@ -140,7 +144,12 @@ void main() { o = vec4(vColour, 1); }`;
 
 export type Phone = { mid: [number, number]; half: [number, number]; quad: [number, number][] };
 
-export function swarm(canvas: HTMLCanvasElement) {
+/** What a pixel throws once, 0 to 255 each, and how that spreads its waiting: most of them soon. */
+const THROWS = Uint8Array.from({ length: 65536 * 4 }, () => Math.random() * 256);
+const SOON = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 1.4);
+
+/** `gone`: the browser has taken the graphics back. */
+export function swarm(canvas: HTMLCanvasElement, gone: () => void) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const program = gl.createProgram();
@@ -165,7 +174,11 @@ export function swarm(canvas: HTMLCanvasElement) {
   let many = 0;
   let clean = true;
   let lost = false;
-  canvas.addEventListener("webglcontextlost", () => (lost = true), { once: true });
+  const taken = () => {
+    lost = true;
+    gone();
+  };
+  canvas.addEventListener("webglcontextlost", taken, { once: true });
 
   return {
     size(W: number, H: number) {
@@ -178,27 +191,32 @@ export function swarm(canvas: HTMLCanvasElement) {
     },
     /** Takes the pixels that can be seen: of the questions beside the phone, of the answers behind its glass. `starts`: when each
      *  bubble comes apart; within one, the side nearest to the phone goes first. */
-    load(sides: { cells: Cells; seen: (x: number, y: number, whose: number) => boolean }[], starts: number[], up: number, H: number, mid: [number, number]) {
-      const most = sides.reduce((n, s) => n + s.cells.many, 0);
+    load(sides: { cells: Cells; seen: (whose: number) => boolean | ((x: number, y: number) => boolean) }[], starts: number[], up: number, H: number, mid: [number, number]) {
+      const most = sides.reduce((n, s) => n + s.cells.first.at(-1)!, 0);
       const [where, colour, when, chance] = [new Float32Array(most * 2), new Uint8Array(most * 3), new Float32Array(most * 2), new Uint8Array(Math.max(most, SPARKS) * 4)];
+      for (let i = 0; i < chance.length; i += THROWS.length) chance.set(THROWS.subarray(0, Math.min(THROWS.length, chance.length - i)), i);
       let n = 0;
       for (const { cells, seen } of sides)
-        for (let i = 0; i < cells.many; i++) {
-          const [x, y] = [cells.at[i * 2], cells.at[i * 2 + 1]];
-          if (y - up < -8 || y - up > H + 8 || !seen(x, y - up, cells.of[i])) continue;
-          where.set([x, y], n * 2);
-          colour.set(cells.colour.subarray(i * 3, i * 3 + 3), n * 3);
-          const near = Math.min(1, Math.hypot(x - mid[0], y - up - mid[1]) / 900);
-          when.set([starts[cells.of[i]], starts[cells.of[i]] + 90 + WAIT * (0.3 * near + 0.7 * Math.random() ** 1.4)], n * 2);
-          n++;
+        for (let b = 0; b < starts.length; b++) {
+          const shows = seen(b);
+          if (!shows) continue;
+          for (let i = cells.first[b]; i < cells.first[b + 1]; i++) {
+            const [x, y] = [cells.at[i * 2], cells.at[i * 2 + 1] - up];
+            if (y < -8 || y > H + 8 || (shows !== true && !shows(x, y))) continue;
+            where[n * 2] = x;
+            where[n * 2 + 1] = y + up;
+            for (let k = 0; k < 3; k++) colour[n * 3 + k] = cells.colour[i * 3 + k];
+            const near = Math.min(1, Math.hypot(x - mid[0], y - mid[1]) / 900);
+            when[n * 2] = starts[b];
+            when[n * 2 + 1] = starts[b] + 90 + WAIT * (0.3 * near + 0.7 * SOON[chance[n * 4 + 1] ^ chance[n * 4 + 2]]);
+            n++;
+          }
         }
       many = n;
-      for (let i = 0; i < chance.length; i++) chance[i] = Math.random() * 256;
       feed(homes, 0, where, 2, gl.FLOAT);
       feed(colours, 1, colour, 3, gl.UNSIGNED_BYTE);
       feed(times, 2, when, 2, gl.FLOAT);
       feed(dice, 3, chance, 4, gl.UNSIGNED_BYTE);
-      return n;
     },
     draw(ms: number, up: number, { mid, half, quad }: Phone) {
       if (lost) return;
@@ -228,6 +246,9 @@ export function swarm(canvas: HTMLCanvasElement) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       clean = true;
     },
-    free: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+    free() {
+      canvas.removeEventListener("webglcontextlost", taken);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    },
   };
 }

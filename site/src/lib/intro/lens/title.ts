@@ -9,10 +9,10 @@ const rows = [
   { ask: "When is it due?", guess: "next week pa ba", seen: "Seen by 38", is: "Thu", fact: "Problem Set 2" },
   { ask: "What did I get?", guess: "sana pasado", seen: "Seen by 44", is: "1.28", fact: "This term" },
 ];
-/** An answer and what it is about are one of the chat's, with its colour and the part of the app's first screen it is from. */
+/** An answer and what it is about are one of the chat's, with its colour. */
 export const ROWS = rows.map((r) => {
-  const { colour, at } = CHAT.find((c) => [c.a, c.more].includes(r.is) && [c.a, c.more].some((t) => t.toLowerCase() === r.fact.toLowerCase()))!;
-  return { ...r, colour, at };
+  const { colour } = CHAT.find((c) => [c.a, c.more].includes(r.is) && [c.a, c.more].some((t) => t.toLowerCase() === r.fact.toLowerCase()))!;
+  return { ...r, colour };
 });
 export function twins(title: HTMLElement, wall: HTMLElement, sheet: HTMLElement) {
   let both: HTMLElement[] = [];

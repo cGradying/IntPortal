@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { seen } from "../types";
-import { CHAT } from "../chat";
 import { column, lay, SLOTS, TALL, window, type Box } from "./wall";
 
 const on = (m: number[], x: number, y: number) => {
@@ -35,8 +34,5 @@ describe("077 C19 look through it", () => {
         for (const b of all.slice(i + 1)) if (Math.abs(a.x - b.x) < 2) expect(Math.abs(a.y - b.y)).toBeGreaterThan(TALL);
       }
     }
-  });
-  it("knows where on the app's screen every question is answered", () => {
-    for (const c of CHAT) for (const v of c.at) expect(v > 0 && v < 100).toBe(true);
   });
 });

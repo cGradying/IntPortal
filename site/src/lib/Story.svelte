@@ -129,6 +129,8 @@
     let wide = true;
     let last = 0;
     let drawn = 0;
+    /** Where the page was a frame earlier, in screens. */
+    let goal = 0;
     let unmounted = false;
     /** Where each chapter's words are on the stage: x, y, width, height. */
     let words: number[][] = [];
@@ -202,7 +204,7 @@
       section.style.setProperty("--head", `${head}px`);
       // Where they are before an intro moves them.
       front = [hero.offsetLeft, hero.offsetTop, hero.offsetWidth, hero.offsetHeight];
-      opening.size({ W, H, fold: Math.min(H, innerHeight - head), nav: NAV, wide, pw, ph, pad, words: front, end: pose(0), next: words[0][1], lead: (section.offsetHeight - H) * (lead / (RUN + lead)) });
+      opening.size({ W, H, fold: Math.min(H, innerHeight - head), nav: NAV, wide, pw, ph, pad, words: front, end: pose(0), lead: (section.offsetHeight - H) * (lead / (RUN + lead)) });
       painter?.size(W, H, [pw / 2, ph / 2]);
       motes?.size(W, H);
       cur = NaN;
@@ -245,11 +247,16 @@
 
     function frame(now: number) {
       const dt = Math.min(100, now - last);
+      // Out of view, or in a tab behind another one, there are no frames.
+      const paused = now - last > 300;
       last = now;
       const r = section.getBoundingClientRect();
       const travel = r.height - H;
       const units = RUN + lead;
       const to = clamp(-r.top / travel) * units;
+      // Come back to from below, or sent somewhere else by the browser: it is there at once, and nothing plays on the way.
+      if (Math.abs(to - goal) > 1.5 || (paused && Math.abs(to - cur) > 1)) cur = NaN;
+      goal = to;
       const was = cur;
       const fresh = Number.isNaN(cur);
       // A wheel turns in steps; the story eases after it. A finger is already smooth.
@@ -261,9 +268,10 @@
       const px = travel / units;
       const p = opening.time(to * px, cur * px, fresh ? -1 : dt);
       // The first chapter waits until the phone is open.
-      if (p < 1 && !still.matches) cur = Math.min(cur, lead);
-      if (p < 1) behindhand = true;
-      else if (to - cur < 0.3) behindhand = false;
+      if (p < 1 && !still.matches) {
+        behindhand = cur > lead;
+        cur = Math.min(cur, lead);
+      } else if (to - cur < 0.3) behindhand = false;
       // At rest only the ground moves, slowly: twenty times a second is enough. The first screen keeps moving.
       const quiet = cur === was && look && (still.matches || (p === 1 && arrived));
       if (quiet && (still.matches || now - drawn < 48)) return;
@@ -345,7 +353,8 @@
     }
 
     const ro = new ResizeObserver(layout);
-    [stage, hero, ...texts].forEach((el) => ro.observe(el));
+    // The section too: in a low window only its height changes with the window's.
+    [section, stage, hero, ...texts].forEach((el) => ro.observe(el));
     layout();
     // The words are another size once their fonts are in.
     document.fonts.ready.then(() => unmounted || layout());
@@ -597,7 +606,7 @@
     filter: brightness(0.5);
   }
   /* The app comes towards the glass as the portal opens. */
-  .layer:first-child > :global(*) {
+  .opening .layer:first-child > :global(*) {
     transform: scale(calc(1.16 - 0.16 * var(--near, 1)));
     filter: brightness(calc(1.7 - 0.7 * var(--near, 1)));
   }

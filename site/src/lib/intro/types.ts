@@ -23,8 +23,6 @@ export type Room = {
   words: [number, number, number, number];
   /** Where the first chapter has it. `pose` ends here. */
   end: Pose;
-  /** The top of the first chapter's text, once it is in place. */
-  next: number;
   /** How far the page scrolls before the first chapter, in px. */
   lead: number;
 };

@@ -31,6 +31,11 @@ const LAR = { h: 92, half: 74, beside: 72, near: 64, small: 0.78 };
 const SAYS = 190;
 /** How long after one part of the app the next one comes in, in ms. */
 const PART = 84;
+/** The chat runs on for this many ms at the speed it had, slower and slower, and no faster than this, in px a ms. */
+const RUN_ON = 260;
+const FAST = 0.9;
+/** What the sound knows before it starts: `gather` is how long it still thinks the pixels gather, in ms. */
+const nothing = () => ({ gather: Infinity, open: false, parts: 0 });
 
 export default {
   name: "lens",
@@ -42,7 +47,12 @@ export default {
     const el = (s: string) => stage.querySelector<HTMLElement>(s)!;
     const [wall, sheet, words, talk] = [el(".wall"), el(".sheet"), el(".words"), el(".talk")];
     const glass = portal(stage.querySelector<HTMLCanvasElement>(".dark")!);
-    const pixels = swarm(stage.querySelector<HTMLCanvasElement>(".swarm")!);
+    const points = stage.querySelector<HTMLCanvasElement>(".swarm")!;
+    let pixels = swarm(points, () => {
+      // The browser has taken the graphics back, and would show the canvas as a white sheet.
+      [pixels, points.hidden] = [null, true];
+      stage.classList.add("bare-hands");
+    });
     const screen = el(".screen");
     stage.classList.toggle("bare-hands", !pixels);
     const slab = talk.querySelector<HTMLElement>(".slab")!;
@@ -76,16 +86,19 @@ export default {
     /** The opening's clock in ms, and the px of scrolling that start it. */
     let ms = 0;
     let way: Way = { from: 1, to: 2 };
-    /** How fast the page went as it started: the chat runs on a little. */
+    /** How fast the page went as it started, in px a ms: the chat runs on a little (`RUN_ON`). */
     let speed = 0;
-    let was = 0;
+    /** Where the page is, where it is seen to be, and how long the last frame took. */
+    let page = { px: 0, seen: 0, dt: 0 };
+    /** The window has another size: a clock that runs goes on, and the phone is where it belongs now. */
+    let resized = false;
     /** The pixels of the questions and of the answers, read once for a size, and when each bubble comes apart. */
     let cells: [Cells, Cells] | null = null;
     let starts: number[] = [];
     let loaded = false;
     let apart = 0;
     /** What the sound was last told. */
-    let told = { gather: 0, open: false, parts: 0 };
+    let told = nothing();
     /** The app's own parts, from the top down, which come in one after the other. */
     let parts: HTMLElement[] = [];
     /** Which questions the phone is over, and which step aside for LAR. */
@@ -94,13 +107,17 @@ export default {
     /** The middle of the column behind the glass once the phone has stopped on one: the answers next to it leave, or they
      *  would show as slivers at its sides. NaN while it still goes along with the mouse. */
     let stops = NaN;
-    const beside = (i: number) => Math.abs(slots[i].x + slots[i].w / 2 - stops) > stride / 2;
+    /** It is about to begin: the answers that would be half under the glass's top or bottom edge leave too. */
+    let soon = false;
+    const leaves = new Set<number>();
     let types = 0;
     let began = 0;
     let last = 0;
     /** Where the phone is and where the mouse wants it, from the stage's middle. */
     let floor = 0;
     let at = { x: 0, y: 0, vx: 0 };
+    /** The phone as the window it was when the chat fell apart: that is where the pixels go back to. */
+    let lens: Pose = { x: 0, y: 0, rx: 0, ry: 0, rz: 0, scale: 1 };
     let want: { x: number; y: number } | null = null;
 
     const point = (e: PointerEvent) => {
@@ -151,7 +168,7 @@ export default {
         talk.style.setProperty("--tail", `${(x - 12).toFixed(1)}px`);
         talk.style.setProperty("--room", `${(side - 22).toFixed(1)}px`);
       }
-      const under = foot[1] + foot[3] + 6 - rise(p);
+      const under = foot[1] + foot[3] + 6 - rise();
       // On a small screen the last row is over him. Until it leaves room for that, he says nothing by himself.
       const tight = !wide && y - 10 - under < 84;
       if (tight !== (talk.dataset.tight === "yes")) talk.dataset.tight = tight ? "yes" : "";
@@ -177,7 +194,7 @@ export default {
       const mid = wide ? x - 8 : Math.min(x, side - 6 - SHAPE / 2);
       talk.style.setProperty("--aside", `${(mid - x).toFixed(1)}px`);
       talk.style.setProperty("--rise", `${(top - y).toFixed(1)}px`);
-      const fits = wide ? mid - SHAPE / 2 > head + 8 && (mid - SHAPE / 2 > edge + 8 || top > under || top + SHAPE < foot[1] - rise(p)) : top > under;
+      const fits = wide ? mid - SHAPE / 2 > head + 8 && (mid - SHAPE / 2 > edge + 8 || top > under || top + SHAPE < foot[1] - rise()) : top > under;
       talk.classList.toggle("bare", !fits);
       return fits && talk.classList.contains("shape") ? [him, says, [mid - SHAPE / 2, top, SHAPE, SHAPE]] : [him, says];
     }
@@ -267,22 +284,41 @@ export default {
     const read = () => void (cells ??= [crumble(drawn(asks), room.W, floor), crumble(drawn(says), room.W, floor)]);
     let reading = 0;
     /** Takes what can be seen of the chat as pixels, right before it comes apart. */
-    function load(up: number, pose: Pose) {
+    function load(up: number) {
       loaded = true;
       apart = 0;
-      const { H, pad } = room;
-      const phone = outline(pose);
+      const { pad } = room;
+      clears();
+      // What comes up from below while the chat runs on falls apart as well.
+      const H = room.H + speed * RUN_ON;
+      const phone = outline(lens);
       starts = falls(slots.map((s) => {
         const [x, y] = [s.x + s.w / 2, s.y - up + TALL / 2];
         return y < -TALL || y > H + TALL ? 1e5 : Math.hypot(x - phone.mid[0], y - phone.mid[1]);
       }));
       if (!pixels) return;
       read();
-      const [glazed, body] = [outline(pose, -pad).quad, outline(pose, 4).quad];
+      const [glazed, body] = [outline(lens, -pad).quad, outline(lens, 4).quad];
+      /** How much of a bubble is on that part of the phone: all, nothing, or this says it pixel by pixel. */
+      const on = (quad: [number, number][], i: number) => {
+        const [x, y, w] = [slots[i].x, slots[i].y - up, slots[i].w];
+        const corners = [[x, y], [x + w, y], [x, y + TALL], [x + w, y + TALL]].map(([x, y]) => inside(quad, x, y));
+        if (corners.every(Boolean)) return true;
+        const [xs, ys] = [0, 1].map((k) => quad.map((c) => c[k]));
+        if (x > Math.max(...xs) || x + w < Math.min(...xs) || y > Math.max(...ys) || y + TALL < Math.min(...ys)) return false;
+        return (x: number, y: number) => inside(quad, x, y);
+      };
       pixels.load(
         [
-          { cells: cells![0], seen: (x, y, i) => !shy.has(i) && !inside(body, x, y) },
-          { cells: cells![1], seen: (x, y, i) => !beside(i) && inside(glazed, x, y) },
+          {
+            cells: cells![0],
+            seen: (i) => {
+              if (shy.has(i)) return false;
+              const covered = on(body, i);
+              return typeof covered === "boolean" ? !covered : (x, y) => !covered(x, y);
+            },
+          },
+          { cells: cells![1], seen: (i) => !leaves.has(i) && on(glazed, i) },
         ],
         starts, up, H, phone.mid,
       );
@@ -290,8 +326,9 @@ export default {
 
     /** Everything that runs on the opening's clock. */
     function open(up: number, pose: Pose) {
-      if (ms && !loaded) load(up, pose);
-      if (!ms) loaded = false;
+      // With Reduce Motion, and further down the page, it is over at once, and there is nothing to take apart.
+      if (ms && ms < T.end && !loaded) load(up);
+      if (!ms) [loaded, starts] = [false, []];
       const { W } = room;
       // A bubble is gone the moment its pixels are there.
       const gone = ms ? starts.filter((t) => ms >= t).length : 0;
@@ -323,22 +360,41 @@ export default {
     /** The sound of it. Each part starts with what is seen. */
     function tell() {
       if (!going) return;
-      const left = (T.open - ms) / pace(ms, was, way);
-      if (ms >= T.gather && ms < T.open - 60 && (!told.gather || left < told.gather * 0.7)) {
+      const left = (T.open - ms) / pace(ms, page.px, way);
+      // It hears about it again when the opening will come much sooner than it was told, but not right before it.
+      told.gather -= page.dt;
+      if (ms >= T.gather && left > 150 && left < told.gather * 0.7) {
         cue({ is: "gather", long: left / 1000 });
         told.gather = left;
       }
-      if (told.gather) told.gather = Math.min(told.gather, left);
       if (ms >= T.open && !told.open && ms < T.end) {
         told.open = true;
         cue({ is: "open" });
       }
-      const n = Math.min(10, Math.floor((ms - T.parts) / PART) + 1);
+      const n = Math.min(10, parts.length, Math.floor((ms - T.parts) / PART) + 1);
       if (ms >= T.parts && ms < T.end && n > told.parts) cue({ is: "part", n: (told.parts = n) - 1 });
     }
 
-    /** How far the page has gone up: with its own speed, and a little on as the chat falls apart. */
-    const rise = (p: number) => (ms ? way.from + speed * 260 * (1 - Math.exp(-ms / 260)) : (p / ENTER) * way.from);
+    /** How far the page has gone up: with its own speed, and a little on as the chat falls apart. Running backwards it comes down
+     *  again before the clock is at 0, so that the title is there when the chat is whole. */
+    const rise = () => {
+      if (still.matches) return page.px;
+      const own = Math.min(page.seen, way.from);
+      return own + (way.from - own) * smooth(0, 1500, ms) + speed * RUN_ON * (1 - Math.exp(-ms / RUN_ON));
+    };
+
+    /** Which answers leave, now that the phone has stopped on a column, or is about to be opened. */
+    function clears() {
+      leaves.clear();
+      const { quad } = outline(lens, -room.pad);
+      const [top, bottom] = [Math.max(quad[0][1], quad[1][1]) + 6, Math.min(quad[2][1], quad[3][1]) - 6];
+      slots.forEach((s, i) => {
+        const y = s.y - way.from;
+        const cut = soon && y + TALL > top - 6 && y < bottom + 6 && (y < top || y + TALL > bottom);
+        if (Math.abs(s.x + s.w / 2 - stops) > stride / 2 || cut) leaves.add(i);
+        says[i].classList.toggle("beside", leaves.has(i));
+      });
+    }
 
     return {
       size(r) {
@@ -394,8 +450,9 @@ export default {
         near = wide ? size : Math.max(size, 192 / pw);
         const col = column((pw - 2 * r.pad) * near, wide);
         // The title and what stands under it are gone under the bar before the chat falls apart.
-        way = { from: Math.max(...(stays ? [...lines, act] : lines).map(([, y, , h]) => y + h)) - r.nav + 12, to: r.lead };
-        floor = way.from + H + 260;
+        // In a very low window it begins before that: there is no more page to scroll.
+        way = { from: Math.min(r.lead - 100, Math.max(...(stays ? [...lines, act] : lines).map(([, y, , h]) => y + h)) - r.nav + 12), to: r.lead };
+        floor = way.from + H + FAST * RUN_ON + 20;
         for (const e of [...asks, ...says]) [e.style.width, e.style.fontSize] = ["", ""];
         // In a narrow column an answer has its small part under the big one. Where the widest is still too wide, the
         // letters are smaller; the icon and the room around it stay.
@@ -422,7 +479,8 @@ export default {
         twin.place(top, W / 2 + from, 2 * half - 2 * r.pad * size, wide);
         glass.size(pw - 2 * r.pad, ph - 2 * r.pad);
         pixels?.size(W, H);
-        [cells, loaded, stops] = [null, false, NaN];
+        [cells, loaded, stops, soon, resized] = [null, false, NaN, false, true];
+        leaves.clear();
         for (const e of says) e.classList.remove("beside");
         // Read while nothing else is going on, so the page doesn't stop for it when it starts.
         clearTimeout(reading);
@@ -442,20 +500,25 @@ export default {
       time(px, seen, dt) {
         // With Reduce Motion there is only before and after.
         if (still.matches) {
+          page = { px, seen: px, dt: 0 };
           ms = px >= way.to / 2 ? T.end : 0;
           return clamp(px / way.to);
         }
-        // Opened again in the middle of the page: it has already happened.
-        if (dt < 0) ms = px >= way.from ? T.end : 0;
+        const fresh = dt < 0;
         const before = ms;
-        if (!ms) speed = clamp((seen - was) / Math.max(8, dt), 0, 1.6);
-        was = px;
-        // It starts when the title is seen to be gone, not when the wheel has asked for it.
-        ms = dt < 0 ? ms : tick(ms, ms ? px : seen, way, dt);
+        // Opened again in the middle of the page: it has already happened. A new window size stops nothing.
+        if (fresh) ms = resized && ms > 0 && ms < T.end ? ms : px >= way.from ? T.end : 0;
+        else {
+          if (!ms) speed = clamp((seen - page.seen) / Math.max(8, dt), 0, FAST);
+          // It starts when the title is seen to be gone, not when the wheel has asked for it, and runs backwards once the
+          // story is seen to be back at it.
+          ms = tick(ms, ms ? Math.max(px, seen) : seen, way, dt);
+        }
+        page = { px, seen, dt: Math.max(0, dt) };
         const back = ms < before;
-        if (going && back) cue({ is: "back" });
+        if (going && back && !fresh) cue({ is: "back" });
         going = !back;
-        if (back || !ms) told = { gather: 0, open: false, parts: 0 };
+        if (back || !ms) told = nothing();
         return share(ms, seen, way);
       },
       pose(p, now) {
@@ -463,23 +526,22 @@ export default {
         const dt = Math.min(100, now - last);
         const first = !last;
         last = now;
-        const own = drift(now);
         const [x0, x1, y0, y1] = free;
-        const to = want ? held(want) : own;
         // With Reduce Motion nothing is drawn again until the page moves, so it is there at once.
-        const k = first || still.matches ? 1 : 1 - Math.exp(-dt / (want ? 170 : 520));
-        const x = at.x + (to.x - at.x) * k;
-        at = { x, y: at.y + (to.y - at.y) * k, vx: first || still.matches ? 0 : at.vx + ((x - at.x) / Math.max(8, dt) - at.vx) * 0.12 };
+        const once = first || resized || still.matches;
+        resized = false;
+        // While it opens it answers to nobody: the pixels know it where it was.
+        if (!ms || once) {
+          const to = want ? held(want) : drift(now);
+          const k = once ? 1 : 1 - Math.exp(-dt / (want ? 170 : 520));
+          const x = at.x + (to.x - at.x) * k;
+          at = { x, y: at.y + (to.y - at.y) * k, vx: once ? 0 : at.vx + ((x - at.x) / Math.max(8, dt) - at.vx) * 0.12 };
+        }
         // Once the page scrolls it stops where a whole column of the chat is behind the glass, so no answer is cut.
         const nearest = home + Math.round((at.x - home) / stride) * stride;
         const whole = !room.wide || nearest < x0 - 1 || nearest > x1 + 1 ? home : nearest;
         const gone = smooth(0.02, 0.14, p);
-        const stop = gone > 0.5 ? room.W / 2 + whole : NaN;
-        if (!Object.is(stop, stops)) {
-          stops = stop;
-          slots.forEach((_, i) => says[i].classList.toggle("beside", beside(i)));
-        }
-        const lens: Pose = {
+        lens = {
           x: at.x + (whole - at.x) * gone,
           y: at.y + ((near - size) * room.ph * gone) / 2,
           rx: 5 - ((at.y - (y0 + y1) / 2) / room.H) * 10,
@@ -488,6 +550,12 @@ export default {
           rz: clamp(2.5 - at.vx * 3, -6, 6),
           scale: size + (near - size) * gone,
         };
+        const stop = gone > 0.5 ? room.W / 2 + whole : NaN;
+        const next = p > ENTER * 0.8;
+        if (!Object.is(stop, stops) || next !== soon) {
+          [stops, soon] = [stop, next];
+          clears();
+        }
         if (!ms) return lens;
         const { nav, wide, ph, H, fold } = room;
         // It turns to the front and goes to the middle while everything circles it, and trembles a little.
@@ -503,9 +571,10 @@ export default {
       },
       draw(p, now, pose) {
         const { W, H, wide, pw, ph, pad } = room;
-        const up = rise(p);
+        const up = rise();
         open(up, pose);
         if (!ms) chat(p, now, up, pose);
+        else if (talk.style.visibility !== "hidden") [talk.style.opacity, talk.style.visibility] = ["0", "hidden"];
         wall.style.transform = `translateY(${-up.toFixed(1)}px)`;
         words.style.transform = `translateY(${-up.toFixed(1)}px)`;
         // They are gone before they would slide under the site's bar.
