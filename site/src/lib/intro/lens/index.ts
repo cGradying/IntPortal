@@ -91,6 +91,10 @@ export default {
     /** Which questions the phone is over, and which step aside for LAR. */
     const over = new Set<number>();
     const shy = new Set<number>();
+    /** The middle of the column behind the glass once the phone has stopped on one: the answers next to it leave, or they
+     *  would show as slivers at its sides. NaN while it still goes along with the mouse. */
+    let stops = NaN;
+    const beside = (i: number) => Math.abs(slots[i].x + slots[i].w / 2 - stops) > stride / 2;
     let types = 0;
     let began = 0;
     let last = 0;
@@ -278,7 +282,7 @@ export default {
       pixels.load(
         [
           { cells: cells![0], seen: (x, y, i) => !shy.has(i) && !inside(body, x, y) },
-          { cells: cells![1], seen: (x, y) => inside(glazed, x, y) },
+          { cells: cells![1], seen: (x, y, i) => !beside(i) && inside(glazed, x, y) },
         ],
         starts, up, H, phone.mid,
       );
@@ -418,7 +422,8 @@ export default {
         twin.place(top, W / 2 + from, 2 * half - 2 * r.pad * size, wide);
         glass.size(pw - 2 * r.pad, ph - 2 * r.pad);
         pixels?.size(W, H);
-        [cells, loaded] = [null, false];
+        [cells, loaded, stops] = [null, false, NaN];
+        for (const e of says) e.classList.remove("beside");
         // Read while nothing else is going on, so the page doesn't stop for it when it starts.
         clearTimeout(reading);
         if (pixels && !still.matches) reading = window.setTimeout(read, 900);
@@ -469,6 +474,11 @@ export default {
         const nearest = home + Math.round((at.x - home) / stride) * stride;
         const whole = !room.wide || nearest < x0 - 1 || nearest > x1 + 1 ? home : nearest;
         const gone = smooth(0.02, 0.14, p);
+        const stop = gone > 0.5 ? room.W / 2 + whole : NaN;
+        if (!Object.is(stop, stops)) {
+          stops = stop;
+          slots.forEach((_, i) => says[i].classList.toggle("beside", beside(i)));
+        }
         const lens: Pose = {
           x: at.x + (whole - at.x) * gone,
           y: at.y + ((near - size) * room.ph * gone) / 2,

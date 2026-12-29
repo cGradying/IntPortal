@@ -303,6 +303,13 @@
   max-width: none;
   image-rendering: pixelated;
 }
+/* Next to the column the phone has stopped on. */
+.lens .sheet .on {
+  transition: opacity 260ms;
+}
+.lens .sheet .on.beside {
+  opacity: 0;
+}
 /* It makes way for LAR and what he says. */
 .lens .wall .shy {
   opacity: 0;
