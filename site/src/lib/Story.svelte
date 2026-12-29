@@ -226,6 +226,8 @@
       const pw = Math.max(170, Math.round(wide ? Math.min(400, tall < 290 ? Math.min(320, 18 + (fold - NAV - 11) * 0.528) : tall, room * 0.66) : lies ? beside : Math.min(W * 0.76, 400, left * 1.28)));
       ph = (pw * 20) / 9;
       phone.style.width = `${pw}px`;
+      // Safari adds the frame to what `aspect-ratio` makes of the width.
+      phone.style.height = `${ph.toFixed(2)}px`;
       // A real phone is about a ninth as deep as it is wide.
       phone.style.setProperty("--deep", `${Math.round(pw * 0.11)}px`);
       pad = wide ? 9 : 7;

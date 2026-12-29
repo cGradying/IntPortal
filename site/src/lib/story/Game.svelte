@@ -25,7 +25,7 @@ float game(vec2 p, float s) {
   import { hang, hands, spring } from "../phone/hands";
   import { part } from "../phone/screens";
   import { answers, clamp, RUN, smooth } from "../story";
-  import { reveal, type Sight } from "./view";
+  import { off, reveal, type Sight } from "./view";
 
   const { say, draw, dress, set, lift, tidy } = hands("game");
   /** What a card has on its other side: the pile's own art. */
@@ -81,9 +81,11 @@ float game(vec2 p, float s) {
     const way = run - at;
     const last = at === ROUND - 1;
     // The first is turned over before it is answered, the last one after the run: its answer stays.
-    const turned = at ? smooth(0, 0.4, way) : smooth(0.31, 0.39, s);
+    const turned = at ? smooth(0.12, 0.46, way) : smooth(0.31, 0.39, s);
     const face = last ? smooth(0.825, 0.885, s) : turned;
-    const go = last ? 0 : smooth(0.45, 1, way);
+    const go = last ? 0 : smooth(0.5, 1, way);
+    // The next one stays on the pile until this one has left, and comes up from there.
+    const rises = at ? smooth(0, 0.22, way) : 1;
     const now = at % FRONTS.length;
     const then = (at + 1) % FRONTS.length;
     for (const [i, id] of [...FRONTS, ...BACKS].entries()) {
@@ -91,12 +93,20 @@ float game(vec2 p, float s) {
       const n = i % FRONTS.length;
       const mine = n === now;
       const shows = mine ? (front ? face < 0.5 : face >= 0.5) : front && n === then && go > 0.02;
-      lift(id, e, { grow: mine ? GROW + 0.002 : GROW, y, sight, gone: !shows });
+      lift(id, mine ? e * rises : 0, { grow: GROW, y, sight, gone: !shows });
       if (!shows) continue;
-      // A turn on its own middle, then the way round the phone, to the side the words are not on.
-      const flip = mine ? (front ? face * 180 : (face - 1) * 180) : 0;
-      set(id, "--turn", `${flip.toFixed(1)}deg`);
-      set(id, "--go", mine ? go.toFixed(4) : "0");
+      if (!mine) continue;
+      // A turn on its own middle, then the way round the phone, to its left, no further out than there is room.
+      const angle = (go * 178 * Math.PI) / 180;
+      const far = 40 + off(GROW, sight) * e + 4 * go * (1 - go) * Math.min(sight.left, 120);
+      const most = go > 0.05 ? (195 + 0.8 * Math.min(sight.left, 150) - 179 * Math.abs(Math.cos(angle))) / Math.sin(angle) : far;
+      // It turns over its long side, and comes up as far as it has to for that.
+      const turn = front ? face * 180 : (face - 1) * 180;
+      const clear = 104 * Math.abs(Math.sin((turn * Math.PI) / 180));
+      set(id, "--turn", `${turn.toFixed(1)}deg`);
+      set(id, "--round", `${(-go * 178).toFixed(1)}deg`);
+      set(id, "--far", `${(go ? Math.min(far, most) : 40 + off(GROW * e * rises, sight) + clear).toFixed(1)}px`);
+      set(id, "--fades", clamp((1 - go) * 12).toFixed(2));
     }
     // The ratings wake once the answer shows.
     const awake = face >= 0.5 && go < 0.3;
@@ -125,8 +135,8 @@ float game(vec2 p, float s) {
   }
   .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"])) {
     /* It swings out round the phone's own middle and ends behind it. */
-    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0) + 9 * var(--e, 0)) * 1px), 0) translateZ(-40px) rotateY(calc(var(--go, 0) * -178deg)) translateZ(calc(40px + var(--z, 0) * 1px + var(--go, 0) * (1 - var(--go, 0)) * 4 * var(--room, 60px))) rotateY(var(--turn, 0deg));
-    opacity: clamp(0, (1 - var(--go, 0)) * 12, 1);
+    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0) + 9 * var(--e, 0)) * 1px), 0) translateZ(-40px) rotateY(var(--round, 0deg)) translateZ(var(--far, 40px)) rotateX(var(--turn, 0deg));
+    opacity: var(--fades, 1);
   }
   .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"]) > i) {
     backface-visibility: hidden;
