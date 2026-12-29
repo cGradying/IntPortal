@@ -19,8 +19,8 @@ On the home page, the group chat falls apart into pixels, the pixels open a port
 
 ## Behaviour
 
-- **C1. The page scrolls like a page first.** The title goes up with it and the group chat comes from below, at the page's own speed. The phone answers what passes behind it, as before.
-- **C2. Then it plays by itself.** Once the title is gone, the opening runs on its own clock, about three and a half seconds, whatever the wheel does. Scrolling on makes it faster, never slower, and never skips to a half-open app. Scrolling back to the title plays it backwards, quickly.
+- **C1. The page scrolls like a page first.** The title goes up with it and the group chat comes from below, at the page's own speed. The phone answers what passes behind it, as before. Now that the page moves, it stops on one whole column of the chat, and the answers next to that column leave, so none is a sliver at its side. At rest nothing changes: there the cut at its edge is the effect (077 C19).
+- **C2. Then it plays by itself.** Once the title is gone, the opening runs on its own clock, 3.7 seconds, whatever the wheel does. Scrolling on makes it faster, down to about one second, never slower, and never skips to a half-open app. A page opened again further down starts with the app already open. Scrolling back to the title plays it backwards, quickly.
 - **C3. The text falls apart.** Every bubble and answer turns into its own pixels where it stands, and they come loose, nearest the phone first. They circle the phone, some in front of it and some behind, heat up through the portal's colours, and go into the glass.
 - **C4. The portal opens.** The glass fills with the portal's fire. When the last pixels are in, there is one held moment, then it opens from the middle outwards. A ring of light runs over the page's dots, and the phone answers with one push.
 - **C5. The app opens in it.** Its own parts come in one after the other, and the phone goes to its place for the first chapter.
@@ -45,10 +45,10 @@ With Reduce Motion nothing falls apart: the first screen fades to the first chap
 
 | Criterion | Check |
 |---|---|
-| C1, C2, C5 | the built site with a wheel, a finger, a fast scroll, the rail, and back to the top |
+| C1, C2, C5 | `site/src/lib/intro/lens/clock.test.ts`, and the built site with a wheel, a finger, a fast scroll, the rail, and back to the top |
 | C6, C8, C10 | pictures through the opening and every chapter at 16 window sizes, and a script that looks for text cut by the phone or the window |
 | C7 | the recorded screens against the app itself, pixel by pixel |
-| C11, C12 | the cues rendered to a file: length, loudness, key, and when each starts |
+| C11, C12 | `site/src/lib/sound/*.test.ts`, and the cues rendered to a file: length, loudness, key, and when each starts |
 
 ## Open questions
 
