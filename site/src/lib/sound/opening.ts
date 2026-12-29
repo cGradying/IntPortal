@@ -196,11 +196,11 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     const b: Breath = {
       start, hush: 0, way: way(start, 0, 0), mouth, round, sources, note: notes ? 0 : RISE.length, last: -1, seen: start,
       moves: [
-        [blow.gain, (u) => 0.55 * 10 ** (1.2 * (u - 1))],
-        [sing.gain, (u) => 1.6 * 10 ** (1.5 * (u - 1))],
+        [blow.gain, (u) => 0.5 * 10 ** (u - 1)],
+        [sing.gain, (u) => 1.2 * 10 ** (1.2 * (u - 1))],
         [open.frequency, (u) => 300 * 10 ** u],
         [round.pan, (u) => 0.65 * Math.sin(3 * Math.PI * u)],
-        [under.gain, (u) => 0.14 * 10 ** (1.7 * (u - 1))],
+        [under.gain, (u) => 0.13 * 10 ** (1.2 * (u - 1))],
         [veil.frequency, (u) => 200 * 6 ** u],
       ],
     };
@@ -237,15 +237,15 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     breath = null;
     const all = (ring = gain(1, portal));
     // The hit. Its octaves carry it where a speaker is too small for the F under them.
-    tone("sine", hz(41), all, 0.5, t, 0.008, 0.9, hz(29));
-    tone("triangle", hz(41), all, 0.26, t, 0.01, 0.8);
-    tone("triangle", hz(53), all, 0.2, t, 0.01, 0.8);
+    tone("sine", hz(41), all, 0.42, t, 0.008, 0.9, hz(29));
+    tone("triangle", hz(41), all, 0.22, t, 0.01, 0.8);
+    tone("triangle", hz(53), all, 0.17, t, 0.01, 0.7);
     // The portal blooms: the same chord, soft, a little behind it.
     const warm = filter("lowpass", 1500, 0.3, all);
-    for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.055, t, 0.22, 2.8);
+    for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.042, t, 0.22, 2.6);
     const sides = CHORD.map(([note, x], i) => {
       const side = pan(x, all);
-      glass(note, side, 0.1, t + i * 0.012, 3.4);
+      glass(note, side, 0.08, t + i * 0.012, 3.4);
       return side;
     });
     // Air that goes out to both sides and falls.
@@ -255,7 +255,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
       side.pan.linearRampToValueAtTime(x * 0.9, t + 0.5);
       const loud = gain(0, side);
       loud.gain.setValueAtTime(0, t);
-      loud.gain.linearRampToValueAtTime(0.6, t + 0.05);
+      loud.gain.linearRampToValueAtTime(0.42, t + 0.05);
       loud.gain.setTargetAtTime(0, t + 0.05, 0.4);
       const low = filter("lowpass", 6000, 0.3, loud);
       low.frequency.setValueAtTime(6000, t);
@@ -277,7 +277,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     const t = Math.max(at + LEAD, landed + 0.05);
     if (t > at + 0.4) return;
     landed = t;
-    glass(PARTS[clamp(Math.round(n), 0, PARTS.length - 1)], portal, 0.05, t, 0.6);
+    glass(PARTS[clamp(Math.round(n), 0, PARTS.length - 1)], portal, 0.045, t, 0.6);
   }
 
   function back(at: number) {
@@ -301,7 +301,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
         if (b.note >= RISE.length || u < when(b.note) || b.seen - b.last < 0.05) continue;
         // In a hurry it leaves some out and still climbs.
         while (b.note < RISE.length - 1 && u >= when(b.note + 1)) b.note++;
-        glass(RISE[b.note], b.round, 0.03 + 0.04 * u, b.seen, 0.9);
+        glass(RISE[b.note], b.round, 0.055 + 0.045 * u, b.seen, 0.9);
         b.last = b.seen;
         b.note++;
       }

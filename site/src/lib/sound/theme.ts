@@ -31,7 +31,8 @@ export type Player = "pad" | "tune" | "run" | "bass" | "drums" | "keys";
 /** Who plays where on the page, 0 to 1. */
 export const PLACES: Record<string, Partial<Record<Player, number>>> = {
   chat: { pad: 0.7, keys: 0.5 },
-  answered: { pad: 0.9, run: 0.7, bass: 0.4 },
+  /** The phone opens: the band holds its breath, the opening has its own sound. */
+  opening: { pad: 0.9, run: 0.15 },
   today: { pad: 1, tune: 0.8, bass: 0.3 },
   free: { pad: 1, run: 0.8 },
   paste: { pad: 0.8, tune: 0.3, bass: 0.8, keys: 1 },
@@ -181,7 +182,7 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
   const phone = opening(ctx, { gain, filter, tone, glass, hz, hiss, dry: top, wet });
   /** Until when the band makes way for the opening, 0 for not at all. */
   let away = 0;
-  const levels = (at: number, slow: number) => NAMES.forEach((n) => players[n].gain.setTargetAtTime(mix[n] * (!away ? 1 : n === "pad" ? 0.3 : 0.05), at, slow));
+  const levels = (at: number, slow: number) => NAMES.forEach((n) => players[n].gain.setTargetAtTime(mix[n] * (!away ? 1 : n === "pad" ? 0.4 : 0.05), at, slow));
   function makeWay(until: number, at: number, slow: number) {
     away = until;
     levels(at, slow);
@@ -241,7 +242,7 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
       next = at + step * STEP;
     } else if (cue.is === "back") {
       phone.back(at);
-      makeWay(at + 0.3, at, 0.18);
+      makeWay(at + 0.15, at, 0.15);
     } else return false;
     return true;
   }
@@ -284,7 +285,7 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
       if (next < now) next = now + 0.05;
       phone.play(now + ahead);
       while (next < now + ahead) {
-        if (away && next >= away && step % 4 === 0) makeWay(0, next, 0.6);
+        if (away && next >= away && step % 4 === 0) makeWay(0, next, 0.45);
         beat(step, next);
         const due = waits;
         waits = [];

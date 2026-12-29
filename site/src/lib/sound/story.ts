@@ -7,8 +7,14 @@ import type { Spot } from "./sound.svelte";
 /** By here the slider of the last chapter has reached its target. */
 const REACHED = 0.86;
 
-/** On the first screen: `p` of the way to the first chapter. The chat is far away; as it gets answered it opens. */
-export const intro = (p: number): Spot => (p < 0.5 ? { from: "chat", to: "answered", k: smooth(0.02, 0.42, p), open: smooth(0, 0.5, p) * 0.7 } : { from: "answered", to: "today", k: smooth(0.5, 1, p), open: 0.7 - 0.3 * smooth(0.5, 1, p) });
+/** On the first screen: `p` of the way to the first chapter. The chat is far away and comes nearer. It falls apart
+    from about OPENS on, and from PORTAL on the app is there and the first chapter's players come in. */
+const OPENS = 0.35;
+const PORTAL = 0.75;
+export const intro = (p: number): Spot =>
+  p < PORTAL
+    ? { from: "chat", to: "opening", k: smooth(OPENS - 0.05, OPENS + 0.15, p), open: 0.45 * smooth(0, OPENS, p) - 0.15 * smooth(OPENS, PORTAL, p) }
+    : { from: "opening", to: "today", k: smooth(PORTAL, 1, p), open: 0.3 + 0.1 * smooth(PORTAL, 1, p) };
 
 /** In the story: `t` of the way from chapter `from` to the next, and how much of the game is played. */
 export function chapter(from: number, t: number, game: number): Spot {
