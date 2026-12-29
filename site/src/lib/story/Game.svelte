@@ -82,7 +82,7 @@ float game(vec2 p, float s) {
     const last = at === ROUND - 1;
     // The first is turned over before it is answered, the last one after the run: its answer stays.
     const turned = at ? smooth(0, 0.4, way) : smooth(0.31, 0.39, s);
-    const face = last ? smooth(0.86, 0.95, s) : turned;
+    const face = last ? smooth(0.825, 0.885, s) : turned;
     const go = last ? 0 : smooth(0.45, 1, way);
     const now = at % FRONTS.length;
     const then = (at + 1) % FRONTS.length;
@@ -153,7 +153,7 @@ float game(vec2 p, float s) {
     transform: translateZ(24px);
   }
   .burst i {
-    --k: clamp(0, (var(--s) - 0.8) / 0.18, 1);
+    --k: clamp(0, (var(--s) - 0.79) / 0.105, 1);
     position: absolute;
     width: 11px;
     height: 11px;

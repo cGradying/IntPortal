@@ -339,6 +339,8 @@
       const over = still.matches ? Math.round(e) : e;
       const side = wide ? -Math.sign(a.x) + (Math.sign(a.x) - Math.sign(b.x)) * over : -1;
       lar.style.setProperty("--side", side.toFixed(3));
+      // On his way he goes behind the phone, so he never stands on what its screen says.
+      lar.style.setProperty("--back", `${(-clamp((1 - Math.abs(side)) * 14) * (ph * 0.05 + 24)).toFixed(1)}px`);
       lar.style.setProperty("--rise", `${(-below * smooth(0.5, 1, p)).toFixed(1)}px`);
       // One LAR at a time (C15): while the study game is up, he is the one on its screen.
       const away = clamp(played(q, GAME) * 4) * (1 - clamp((q - GAME - 0.86) * 8));
@@ -351,7 +353,7 @@
         el.style.setProperty("--v", still.matches ? "1" : o.toFixed(3));
         el.style.transform = rides ? `translateY(${rides(p).toFixed(1)}px)` : still.matches || i !== from ? "" : `translateY(${(-(1 - o) * 26).toFixed(1)}px)`;
         const gone = i === from ? t : i < from ? 1 : 0;
-        const goes = play(i) > 0 && gone < 1 && !(still.matches && !inside);
+        const goes = play(i) > 0 && gone < 1 && !(still.matches && (!inside || i !== shown));
         arts[i].classList.toggle("shown", goes);
         // Once more as it leaves, so that everything is back in its place.
         if (!goes && !on[i]) return;
@@ -648,7 +650,7 @@
     /* Beside the phone, one hand in front of it, so he hides none of its screen's words. */
     left: calc(50% + var(--side, -1) * (50% + 72px));
     bottom: 3%;
-    transform: translate(-50%, var(--rise, 0));
+    transform: translate3d(-50%, var(--rise, 0), var(--back, 0));
   }
 
   article {
