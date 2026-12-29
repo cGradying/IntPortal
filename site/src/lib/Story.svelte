@@ -822,6 +822,29 @@
     outline-offset: -4px;
   }
 
+  /* A low, wide window sees only the top of the stage: the words stand in the middle of that, and LAR has no room beside them. */
+  @media (min-width: 900px) and (min-aspect-ratio: 1/1) and (max-height: 600px) {
+    article,
+    article.right {
+      bottom: calc(max(640px, 100lvh) - 100svh);
+    }
+    article h2 {
+      font-size: min(clamp(2.5rem, 4.4vw, 4rem), 11svh);
+    }
+    article p {
+      margin-top: 14px;
+      font-size: clamp(1rem, 4svh, 1.2rem);
+    }
+    article .bubble {
+      margin-top: 14px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+    }
+    .arrived .self {
+      opacity: 0;
+      transition: opacity 200ms;
+    }
+  }
   @media (max-width: 899px), (max-aspect-ratio: 1/1) {
     .stage {
       perspective: 900px;
