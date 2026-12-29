@@ -27,13 +27,27 @@ float game(vec2 p, float s) {
   import { answers, clamp, RUN, smooth } from "../story";
   import { off, reveal, type Sight } from "./view";
 
-  const { say, draw, dress, set, lift, tidy } = hands("game");
+  const { say, draw, dress, set, lift, tidy, write } = hands("game");
   /** What a card has on its other side: the pile's own art. */
   const SWIRL = part("game", "pile").html.match(/src='([^']+)'/)![1];
   const FRONTS = ["card", "card1", "card2", "card3", "card4"];
   const BACKS = ["back0", "back1", "back2", "back3", "back4"];
   /** The round is as long as the run, and one more. */
   const ROUND = RUN.length;
+  /** What the round asks. The app's sample deck has the first five; the other six are on the same cards. */
+  const ASKS = [
+    ["DATA STRUCTURES", "Big-O of merge sort", "O(n log n)"],
+    ["DATA STRUCTURES", "Stack", "Last in, first out"],
+    ["DATA STRUCTURES", "Queue", "First in, first out"],
+    ["DATA STRUCTURES", "Graph", "Vertices joined by edges"],
+    ["LOGIC AND SETS", "Tautology", "True under every assignment"],
+    ["DATA STRUCTURES", "Linked list", "Nodes joined by pointers"],
+    ["LOGIC AND SETS", "Contrapositive", "If not q, then not p"],
+    ["DATA STRUCTURES", "Hash table", "Keys mapped to slots"],
+    ["LOGIC AND SETS", "Power set", "The set of all subsets"],
+    ["DATA STRUCTURES", "Binary tree", "Two children at most"],
+    ["DATA STRUCTURES", "Big-O of binary search", "O(log n)"],
+  ];
   const SAID = ["Tara, simulan natin!", "Tama!", "Galing!", "Tatlo na!", "Sige pa!", "Ayos!", "Anim na!", "Tama!", "Bilis mo!", "Galing!", "Sampu na!"];
   const GROW = 0.062;
   const GOLD = "#f5b227";
@@ -55,7 +69,7 @@ float game(vec2 p, float s) {
     if (now - last > 400 || Math.abs(to - cards) > 2) cards = to;
     else cards += (to - cards) * (1 - Math.exp((last - now) / 90));
     last = now;
-    return Math.abs(to - cards) < 0.002 ? (cards = to) : cards;
+    return Math.abs(to - cards) < 0.02 ? (cards = to) : cards;
   }
 
   export function play(s: number, sight: Sight, out: number) {
@@ -114,6 +128,8 @@ float game(vec2 p, float s) {
       const shows = mine ? (front ? face < 0.5 : face >= 0.5) : front && n === then && go > 0.02;
       lift(id, mine ? e * rises : 0, { grow: GROW, y, sight, gone: !shows });
       if (!shows) continue;
+      const [deck, asks, means] = ASKS[mine ? at : at + 1];
+      write(id, [deck, asks, front ? "Tap to show the meaning" : means]);
       if (!mine) continue;
       // A turn on its own middle, then the way round the phone, to its left, no further out than there is room.
       const angle = (go * 178 * Math.PI) / 180;

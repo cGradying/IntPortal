@@ -1,5 +1,5 @@
 // What the group chat asks, and what the app says. The answers are the app's own sample data on Monday,
-// November 16 at 11:42 AM, the same as in the phone's pictures (static/media).
+// November 16 at 11:42 AM, the same as on the phone's screens (phone/screens.gen.json).
 import type { SpriteName } from "$app_lib/PixelIcon.svelte";
 
 export type Ask = {

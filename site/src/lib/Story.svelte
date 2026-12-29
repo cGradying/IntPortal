@@ -135,6 +135,8 @@
     let wide = true;
     let last = 0;
     let drawn = 0;
+    /** How far the page scrolls through the story, in px. */
+    let ran = 0;
     /** Where the page was a frame earlier, in screens. */
     let goal = 0;
     let unmounted = false;
@@ -152,6 +154,8 @@
     /** Which chapters are on, and when the screen last changed: what lifts off it waits until it is there. */
     const on: boolean[] = [];
     let turned = -1e9;
+    /** It changed to an earlier chapter. */
+    let returns = false;
     let stirred = -1e9;
     /** How much of the stage is in the window: a short one shows its upper part. */
     let fold = 0;
@@ -226,6 +230,8 @@
       look = undefined;
     };
     function layout() {
+      // Where the visitor is in the story: in a window of another height that is somewhere else on the page.
+      const place = arrived && cur < RUN + lead ? cur / (RUN + lead) : NaN;
       W = stage.clientWidth;
       H = stage.clientHeight;
       wide = !stacked.matches;
@@ -255,6 +261,9 @@
       phone.style.setProperty("--zoom", zoom.toFixed(5));
       phone.style.setProperty("--half", `${((ph / 2 - pad) / zoom).toFixed(2)}px`);
       const head = section.getBoundingClientRect().top + scrollY;
+      const travel = section.offsetHeight - H;
+      if (place && Math.abs(travel - ran) > 1) scrollTo({ top: head + place * travel, behavior: "instant" });
+      ran = travel;
       section.style.setProperty("--head", `${head}px`);
       // Where they are before an intro moves them.
       front = [hero.offsetLeft, hero.offsetTop, hero.offsetWidth, hero.offsetHeight];
@@ -312,6 +321,8 @@
       // Out of view, or in a tab behind another one, there are no frames.
       const paused = now - last > 300;
       last = now;
+      // Before anything is worked out from where the page is: a phone that is turned keeps its place in the story.
+      if (Math.abs(section.offsetHeight - stage.clientHeight - ran) > 1) layout();
       const r = section.getBoundingClientRect();
       const travel = r.height - H;
       const units = RUN + lead;
@@ -348,12 +359,13 @@
       const q = (cur - lead) / SPAN;
       const { from, t } = at(q);
       const show = t > 0.5 ? from + 1 : from;
-      if (show !== shown) [shown, turned] = [show, now];
-      // A screen that is still sliding in keeps what is on it. Once it is there, its scene catches up with the page.
+      if (show !== shown) [returns, shown, turned] = [show < shown, show, now];
+      // A screen that is still sliding in keeps what is on it. Once it is there, its scene catches up with the page: on
+      // from its start, or, coming back to it, as it was left, with its parts coming off it again.
       const there = still.matches ? 1 : smooth(PUSH, PUSH + 360, now - turned);
       const play = (i: number) => {
         const s = played(q, i);
-        return i === shown ? Math.min(s, 0.15) + Math.max(0, s - 0.15) * there : s;
+        return i === shown && !returns ? Math.min(s, 0.15) + Math.max(0, s - 0.15) * there : s;
       };
       // The colour and the phone turn over the whole move; the words leave first and arrive last.
       const e = smooth(0, 1, t);
@@ -399,7 +411,7 @@
         on[i] = goes;
         [sights[i].lean, sights[i].tip, sights[i].aside] = [posed.ry, posed.rx, posed.x / zoom];
         // With Reduce Motion nothing goes back into the phone, it fades with it.
-        const y = scenes[i].play(still.matches && goes ? 1 : play(i), sights[i], !goes ? 1 : still.matches ? 0 : smooth(0, 0.42, gone));
+        const y = scenes[i].play(still.matches && goes ? 1 : play(i), sights[i], !goes ? 1 : still.matches ? 0 : Math.max(smooth(0, 0.42, gone), i === shown && returns ? 1 - there : 0));
         for (const el of [arts[i], layers[i]]) el.style.setProperty("--y", y.toFixed(2));
       });
       // The free hours as they are seen: their light goes on over the page from there.
@@ -478,7 +490,7 @@
       {/each}
       <div class="screen">
         {#each CHAPTERS as c, i (c.id)}
-          <div class="layer" class:on={i === shown} class:under={i < shown} style:z-index={i} data-screen={c.screen} bind:this={layers[i]}><Screen id={c.screen} alt={c.alt} eager={!i} /></div>
+          <div class="layer" class:on={i === shown} class:under={i < shown} style:z-index={i} aria-hidden={i !== shown} data-screen={c.screen} bind:this={layers[i]}><Screen id={c.screen} alt={c.alt} eager={!i} /></div>
         {/each}
         {#if intro.Glass}<div class="glass" class:over={arrived} aria-hidden="true"><intro.Glass /></div>{/if}
       </div>
@@ -486,7 +498,7 @@
       <div class="lar" bind:this={lar} aria-hidden="true"><div class="self" class:away={CHAPTERS[shown].id === "game"}><Lar size={4} gesture={arrived ? CHAPTERS[shown].gesture : talking.says ? "reach" : "wave"} mood={talking.wow ? "wow" : !arrived && talking.says ? "happy" : undefined} cube={arrived || !talking.form} shadow={false} label="" /></div></div>
     </div>
     {#each CHAPTERS as c, i (c.id)}
-      <article class:right={i % 2 === 1} class:ink={c.colour} bind:this={texts[i]}>
+      <article class:right={i % 2 === 1} class:ink={c.colour} class:game={c.id === "game"} bind:this={texts[i]}>
         <h2>{#each c.title.split(" ") as word, n (n)}<span class="word"><span style:--n={n}>{word}</span></span>{" "}{/each}</h2>
         <p>{c.body}</p>
         {#if c.id === "paste"}
@@ -763,6 +775,11 @@
   article.ink > p {
     color: #1d0f21;
   }
+  /* The waves invert it, and it has to be as easy to read then. */
+  article.game,
+  article.game > p {
+    color: #0b040d;
+  }
   article .bubble {
     align-self: flex-start;
     max-width: 25em;
@@ -904,6 +921,27 @@
       padding: 10px 14px;
       font-size: 0.95rem;
       line-height: 1.35;
+    }
+  }
+  /* The smallest phones, with the browser's bars out. */
+  @media (max-width: 899px) and (max-aspect-ratio: 4/3) and (max-height: 530px) {
+    article,
+    article.right {
+      padding-top: 78px;
+    }
+    article h2 {
+      font-size: 1.6rem;
+    }
+    article p {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+    article .bubble {
+      margin-top: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      line-height: 1.25;
     }
   }
   @media (max-width: 899px) and (min-aspect-ratio: 4/3) {

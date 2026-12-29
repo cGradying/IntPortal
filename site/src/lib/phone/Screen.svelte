@@ -17,11 +17,14 @@
 {/snippet}
 
 <div class="rec screenful" role="img" aria-label={alt}>
+  <!-- Its description says it all; the words in it are part of the picture. -->
+  <div class="inside" aria-hidden="true">
   {#if eager || here}
     {@render one(fixed("ground"))}
     <div class="view"><div class="roll">{#each parts as p (p.id)}{#if !p.fixed}{@render one(p)}{/if}{/each}</div></div>
     {#each ["tabs", "fade", "now", "status", "home"] as name (name)}{@render one(fixed(name))}{/each}
   {/if}
+  </div>
 </div>
 
 <style>
@@ -44,6 +47,18 @@
     /* A chapter makes room on the page. */
     transform: translateY(calc(1px * var(--dy, 0)));
     opacity: var(--seen, 1);
+    transition: --seen 160ms;
+  }
+  @property --seen {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+  .inside {
+    display: contents;
+  }
+  .screenful :global(b) {
+    transition: opacity 160ms;
   }
   .spare {
     visibility: hidden;

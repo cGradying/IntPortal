@@ -87,8 +87,9 @@ float paste(vec2 p, float s) {
     const [one, two] = [SENT[0], SENT[2]].map((at) => smooth(at + WAY - 0.1, at + WAY, s));
     const short = row * (2 - one - two);
     set("due", "--h", (card.h - short).toFixed(2));
-    set("due2", "opacity", one.toFixed(3));
-    set("due3", "opacity", two.toFixed(3));
+    // It shows once the card is long enough to be under it.
+    set("due2", "opacity", smooth(0.78, 1, one).toFixed(3));
+    set("due3", "opacity", smooth(0.78, 1, two).toFixed(3));
     LANDS.forEach((k, i) => dress(k, "opacity", s >= FLY[i].at + WAY ? "1" : "0"));
     const e = spring((s - 0.18) / 0.13) * (1 - out);
     // What is under it comes after it, and makes way.

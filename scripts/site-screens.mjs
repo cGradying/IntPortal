@@ -537,7 +537,11 @@ if (!CHECK) {
   console.log(`wrote ${Object.keys(screens).join(", ")}: ${size(json)} KB and ${size(css)} KB of styles, compressed; ${size(json + css)} KB in all`);
 } else {
   const kept = [readFileSync(`${OUT}.json`, "utf8"), readFileSync(`${OUT}.css`, "utf8")];
-  if (kept[0] !== json || kept[1] !== css) console.warn("The app has changed since this was recorded (or its art has moved on).");
+  // The pixel art moves by itself, so it is never twice the same. Everything else has to be: words, places and styles, also of what isn't on show.
+  if (JSON.stringify(JSON.parse(kept[0]).screens) !== JSON.stringify(screens) || kept[1] !== css) {
+    console.error("The app has changed since this was recorded: record it again. (On a busy computer it can also be a screen caught a moment too early: try once more.)");
+    process.exitCode = 1;
+  }
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, colorScheme: "dark" });
   await page.goto(`${at}/app/`);
   const faces = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSFontFaceRule).map((r) => r.cssText.replaceAll("url(\"./", `url("${r.parentStyleSheet.href.replace(/[^/]+$/, "")}`)).join("\n"));

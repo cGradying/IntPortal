@@ -5,11 +5,13 @@ import { off, type Sight } from "../story/view";
 import { clamp } from "../story";
 import { CEILING, SCREENS, type ScreenId } from "./screens";
 
+type Line = { el: HTMLElement; top: number; tall: number; /** The number it is the label of: it goes with that. */ under?: Line };
+
 export function hands(screen: ScreenId) {
   const parts = SCREENS[screen];
   /** What is small enough to be there or not; a card may be half in sight. */
   const [rows, cards] = [(h: number) => h < 140, (h: number) => h >= 140].map((small) => parts.filter((p) => !p.fixed && small(p.h)));
-  const lines = new Map<string, { el: HTMLElement; top: number; tall: number }[]>();
+  const lines = new Map<string, Line[]>();
   /** Every line of text of a card on the screen, and how far down the card it is. */
   const words = (id: string) => {
     let found = lines.get(id);
@@ -19,6 +21,11 @@ export function hands(screen: ScreenId) {
         for (let e: HTMLElement | null = el; e && !e.dataset.part; e = e.parentElement) top += parseFloat(e.style.top) || 0;
         return { el, top, tall: parseFloat(getComputedStyle(el).lineHeight) || 16 };
       });
+      const beside = (a: Line, b: Line) => {
+        const [p, q] = [a.el.getBoundingClientRect(), b.el.getBoundingClientRect()];
+        return p.left < q.right && q.left < p.right;
+      };
+      for (const l of found) l.under = found.find((n) => n.tall > l.tall * 1.6 && Math.abs(n.top + n.tall - l.top) < 12 && beside(n, l));
       lines.set(id, found);
     }
     return found;
@@ -41,6 +48,8 @@ export function hands(screen: ScreenId) {
   return {
     /** The words of a piece that changes (`data-k` in the recording). */
     say,
+    /** All the words of a part, line by line. */
+    write: (part: string, words: string[]) => once(`:is([data-part=${part}], [data-lift=${part}])`, `${part} words`, words.join("|"), (el) => el.querySelectorAll("b").forEach((b, i) => (b.textContent = words[i]))),
     /** The same for what is not only words. */
     draw: (key: string, value: string, how: (el: HTMLElement) => void) => once(`[data-k=${key}]`, key, value, how),
     /** A style of a piece that changes. */
@@ -63,15 +72,17 @@ export function hands(screen: ScreenId) {
     /** The bars never cut through a word: a row comes in once its last one clears the bar at the bottom, and goes as
      *  its first one reaches the top. `down`: how much lower it is than in the recording. */
     tidy(y: number, sight: Sight, down: (id: string) => number = () => 0) {
-      const seen = (top: number, low: number, high: number) => clamp((sight.floor - top - low) / 4 + 0.25) * clamp((top + high - CEILING) / 16);
+      // All of it or nothing; it fades in its own time (Screen.svelte), so that it is never half there where the page stops.
+      const seen = (top: number, low: number, high: number) => +(top + low < sight.floor && top + high > CEILING + 8);
       for (const p of rows) {
-        const s = seen(p.y + down(p.id) - y, p.ink ?? p.h, Math.min(p.h, 24)).toFixed(2);
+        const s = seen(p.y + down(p.id) - y, p.ink ?? p.h, Math.min(p.h, 24)).toString();
         once(`[data-part=${p.id}]`, `${p.id} seen`, s, (el) => el.style.setProperty("--seen", s));
       }
       // A card may be half in sight, its words may not.
       for (const p of cards)
-        for (const { el, top, tall } of words(p.id)) {
-          const s = seen(p.y + down(p.id) + top - y, tall, 8).toFixed(2);
+        for (const { el, top, tall, under } of words(p.id)) {
+          const shows = (l: { top: number; tall: number }) => seen(p.y + down(p.id) + l.top - y, l.tall, 8);
+          const s = (under ? Math.min(shows(under), shows({ top, tall })) : shows({ top, tall })).toString();
           if (el.style.opacity !== s) el.style.opacity = s;
         }
     },
