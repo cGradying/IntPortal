@@ -54,35 +54,35 @@
   const UNDER = 26;
 
   /** The phone's metal frame: straight sides and rounded corners, each a strip standing on its edge. */
-  const R = 40;
+  const R = "var(--round)";
   const BEND = 6;
   const FRAME = [0, 1, 2, 3].flatMap((side) => {
     const turn = side * 90;
     // The corner this side runs into, from the middle of its circle.
-    const cx = side === 0 || side === 1 ? `calc(100% - ${R}px)` : `${R}px`;
-    const cy = side === 1 || side === 2 ? `calc(100% - ${R}px)` : `${R}px`;
+    const cx = side === 0 || side === 1 ? `100% - ${R}` : R;
+    const cy = side === 1 || side === 2 ? `100% - ${R}` : R;
     const rad = (d: number) => (d * Math.PI) / 180;
-    const strip = (deg: number, left: string, top: string, width: string) => ({
+    const strip = (deg: number, left: string, top: string, width: string, on = -1) => ({
       // Lit from the top left, like LAR and the portal.
       light: 0.5 - 0.5 * Math.cos(rad(deg - 90 + 125 - 180)),
-      style: `left:${left};top:${top};width:${width};transform:translateZ(calc(-1 * var(--deep))) rotateZ(${deg}deg) rotateX(90deg) translateX(-0.8px)`,
-      side: width.startsWith("calc") ? side : -1,
+      style: `left:calc(${left});top:calc(${top});width:calc(${width});transform:translateZ(calc(-1 * var(--deep))) rotateZ(${deg}deg) rotateX(90deg) translateX(-0.8px)`,
+      side: on,
     });
     const from = [
-      [`${R}px`, "0px"],
-      ["100%", `${R}px`],
-      [`calc(100% - ${R}px)`, "100%"],
-      ["0px", `calc(100% - ${R}px)`],
+      [R, "0px"],
+      ["100%", R],
+      [`100% - ${R}`, "100%"],
+      ["0px", `100% - ${R}`],
     ][side];
-    const long = side % 2 ? `calc(100% * 20 / 9 - ${2 * R}px)` : `calc(100% - ${2 * R}px)`;
+    const long = side % 2 ? `100% * 20 / 9 - 2 * ${R}` : `100% - 2 * ${R}`;
     const step = 90 / BEND;
-    const chord = 2 * R * Math.sin(rad(step / 2));
-    const at = (c: string, v: number) => c.replace(/^calc\((.*)\)$/, "$1").replace(/^(.*)$/, `calc($1 + ${v.toFixed(2)}px)`);
+    const chord = 2 * Math.sin(rad(step / 2));
+    const at = (c: string, v: number) => `${c} + ${v.toFixed(5)} * ${R}`;
     return [
-      strip(turn, from[0], from[1], long),
+      strip(turn, from[0], from[1], long, side),
       ...Array.from({ length: BEND }, (_, i) => {
         const a = rad(turn - 90 + i * step);
-        return strip(turn + (i + 0.5) * step, at(cx, R * Math.cos(a)), at(cy, R * Math.sin(a)), `${(chord + 1.6).toFixed(2)}px`);
+        return strip(turn + (i + 0.5) * step, at(cx, Math.cos(a)), at(cy, Math.sin(a)), `${chord.toFixed(5)} * ${R} + 1.6px`);
       }),
     ];
   });
@@ -234,6 +234,8 @@
       pad = wide ? 9 : 7;
       zoom = (pw - 2 * pad) / WIDE;
       phone.style.setProperty("--pad", `${pad}px`);
+      // A small phone's corners are smaller too: they would cut its clock.
+      phone.style.setProperty("--round", `${Math.min(wide ? 40 : 36, pw * 0.122).toFixed(1)}px`);
       phone.style.setProperty("--zoom", zoom.toFixed(5));
       phone.style.setProperty("--half", `${((ph / 2 - pad) / zoom).toFixed(2)}px`);
       const head = section.getBoundingClientRect().top + scrollY;
@@ -553,7 +555,9 @@
     width: 300px;
     aspect-ratio: 9 / 20;
     padding: 9px;
-    border-radius: 40px;
+    --round: 40px;
+    --pad: 9px;
+    border-radius: var(--round);
     background: #050307;
     box-shadow: inset 0 0 0 1.5px #7d7389;
     transform: translate(-50%, -50%);
@@ -617,7 +621,7 @@
     height: 100%;
     overflow: hidden;
     isolation: isolate;
-    border-radius: 31px;
+    border-radius: calc(var(--round) - var(--pad));
     background: var(--void-2);
     container-type: inline-size;
   }
@@ -792,11 +796,9 @@
       perspective: 900px;
     }
     .phone {
+      --round: 36px;
+      --pad: 7px;
       padding: 7px;
-      border-radius: 36px;
-    }
-    .screen {
-      border-radius: 29px;
     }
     /* Only on the first screen: later the phone hangs off the window's edge and leaves him no room. */
     .lar {
