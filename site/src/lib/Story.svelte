@@ -345,6 +345,8 @@
       // LAR keeps to the side the words are on, and walks across when it changes.
       const over = still.matches ? Math.round(e) : e;
       const side = wide ? -Math.sign(a.x) + (Math.sign(a.x) - Math.sign(b.x)) * over : -1;
+      // The last phone leans his way: a step back keeps his hand off its tabs.
+      if (wide) lar.style.setProperty("--out", `${(16 * clamp(q - GAME)).toFixed(1)}px`);
       lar.style.setProperty("--side", side.toFixed(3));
       // On his way he goes behind the phone, so he never stands on what its screen says.
       lar.style.setProperty("--back", `${(-clamp((1 - Math.abs(side)) * 14) * (ph * 0.05 + 24)).toFixed(1)}px`);
@@ -657,7 +659,7 @@
     position: absolute;
     z-index: 3;
     /* Beside the phone, one hand in front of it, so he hides none of its screen's words. */
-    left: calc(50% + var(--side, -1) * (50% + 72px));
+    left: calc(50% + var(--side, -1) * (50% + 72px + var(--out, 0px)));
     bottom: 3%;
     transform: translate3d(-50%, var(--rise, 0), var(--back, 0));
   }
