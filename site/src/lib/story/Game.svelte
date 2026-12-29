@@ -113,7 +113,7 @@ float game(vec2 p, float s) {
 
 <div class="scene" bind:this={scene}>
   {#each [...FRONTS, ...BACKS] as id (id)}<Lift screen="game" {id}><img class="rear" src={SWIRL} alt="" /></Lift>{/each}
-  {#each ["hud", "segs", "lar"] as id (id)}<Lift screen="game" {id} />{/each}
+  {#each ["hud", "segs", "lar"] as id (id)}<Lift screen="game" {id} style="--up:2.4" />{/each}
   <div class="burst">{#each BITS as b (b.turn)}<i style="--turn:{b.turn}deg;--far:{b.far};background:{b.c}"></i>{/each}</div>
 </div>
 
@@ -125,7 +125,7 @@ float game(vec2 p, float s) {
   }
   .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"])) {
     /* It swings out round the phone's own middle and ends behind it. */
-    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0)) * 1px), 0) translateZ(-40px) rotateY(calc(var(--go, 0) * -178deg)) translateZ(calc(40px + var(--z, 0) * 1px + var(--go, 0) * (1 - var(--go, 0)) * 4 * var(--room, 60px))) rotateY(var(--turn, 0deg));
+    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0) + 9 * var(--e, 0)) * 1px), 0) translateZ(-40px) rotateY(calc(var(--go, 0) * -178deg)) translateZ(calc(40px + var(--z, 0) * 1px + var(--go, 0) * (1 - var(--go, 0)) * 4 * var(--room, 60px))) rotateY(var(--turn, 0deg));
     opacity: clamp(0, (1 - var(--go, 0)) * 12, 1);
   }
   .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"]) > i) {

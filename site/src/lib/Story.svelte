@@ -253,13 +253,17 @@
         sights[i] = {
           top: Math.max(CEILING, (NAV - top) / zoom) + 6,
           bottom: Math.min(FLOOR, (fold - top) / zoom) - 8,
+          floor: Math.min(FLOOR, (fold - top) / zoom - 12),
           left: Math.max(0, (wide && !(i % 2)) || lies ? left - x - w - 24 : left - 12) / zoom,
           right: Math.max(0, wide && i % 2 ? x - (W - right) - 24 : right - RAIL + (wide ? 0 : 8)) / zoom,
           mid: (H / 2 - top) / zoom,
           deep: eye() / zoom,
           lean: 0,
+          tip: 0,
           aside: 0,
         };
+        // Before its own chapter a screen is as the app has it, with nothing half in sight.
+        if (!up) scenes[i].play(0, sights[i], 1);
         // The message's own words fly into the list, so its scene has to know where they are.
         const el = texts[i];
         const marks = [...el.querySelectorAll<HTMLElement>("mark")];
@@ -352,7 +356,7 @@
         // Once more as it leaves, so that everything is back in its place.
         if (!goes && !on[i]) return;
         on[i] = goes;
-        [sights[i].lean, sights[i].aside] = [posed.ry, posed.x / zoom];
+        [sights[i].lean, sights[i].tip, sights[i].aside] = [posed.ry, posed.rx, posed.x / zoom];
         // With Reduce Motion nothing goes back into the phone, it fades with it.
         const y = scenes[i].play(still.matches && goes ? 1 : play(i), sights[i], !goes ? 1 : still.matches ? 0 : smooth(0, 0.42, gone));
         for (const el of [arts[i], layers[i]]) el.style.setProperty("--y", y.toFixed(2));

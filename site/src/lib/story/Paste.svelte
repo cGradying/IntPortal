@@ -82,7 +82,7 @@ float paste(vec2 p, float s) {
   const AFTER = ["day", "day1", "day2", "day3", "day4", "day5", "day6", "day7"];
 
   export function play(s: number, sight: Sight, out: number) {
-    const y = reveal(GROW, [[card.y, card.y + card.h]], sight);
+    const y = reveal(GROW, [[card.y, card.y + card.h + 14]], sight);
     // A row opens just before its name lands on it.
     const [one, two] = [SENT[0], SENT[2]].map((at) => smooth(at + WAY - 0.1, at + WAY, s));
     const short = row * (2 - one - two);

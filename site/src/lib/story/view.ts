@@ -3,7 +3,7 @@
 /** What can be seen of the phone's screen, in the app's px: from `top` to `bottom`, and how much room there is on
  *  either side of it for what comes out. `mid` is where the eye is, and `deep` how far it is from the glass: what
  *  lifts gets larger from there. */
-export type Sight = { top: number; bottom: number; left: number; right: number; mid: number; deep: number; /** Which way it is turned now, in degrees. */ lean: number; /** How far the phone is to the right of the eye, in the app's px. */ aside: number };
+export type Sight = { top: number; bottom: number; /** Where a bar or the window's edge cuts the screen off. */ floor: number; left: number; right: number; mid: number; deep: number; /** Which way it is turned now, and how far it leans back, in degrees. */ lean: number; tip: number; /** How far the phone is to the right of the eye, in the app's px. */ aside: number };
 
 /** How far off the glass something has to be to look `grow` times as large again. */
 export const off = (grow: number, { deep }: Pick<Sight, "deep">) => deep * (1 - 1 / (1 + grow));
