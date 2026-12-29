@@ -232,9 +232,9 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
     else if (cue.is === "gather") {
       phone.gather(cue.long, at);
       // It comes back by itself, should nothing open after all.
-      makeWay(at + cue.long + 0.5, at, 0.18);
+      makeWay(at + cue.long + 0.5, at, 0.05 + 0.2 * Math.min(1.5, cue.long));
     } else if (cue.is === "open") {
-      phone.open(at);
+      if (!phone.open(at)) return true;
       makeWay(at + 0.5, at, 0.05);
       // The hit is the first beat of the tune: the band comes back in on it, in F.
       step = Math.max(0, Math.ceil((next - at) / STEP));
