@@ -267,7 +267,7 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
     /** Who plays, and how open the sound is, 0 (far away) to 1. */
     set(to: Mix, open: number, at: number) {
       mix = to;
-      levels(at, away ? 0.18 : 0.7);
+      if (!away) levels(at, 0.7);
       veil.frequency.setTargetAtTime(520 + 1100 * open, at, 0.9);
     },
     /** Plays on the next beat, but for the phone's opening. Many notes at once are one. */

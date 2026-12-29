@@ -9,8 +9,8 @@ export const SING = [72, 79, 84, 88];
 export const RISE = [60, 64, 67, 69, 72, 76, 79, 81, 84];
 /** F with its 7th and 9th, wide open: the note, and where it stands, -1 left to 1 right. */
 export const CHORD: [number, number][] = [[53, 0], [60, -0.35], [64, 0.35], [67, -0.6], [69, 0.6], [76, -0.85], [79, 0.85], [84, 0]];
-/** The app's parts climb the same chord. */
-export const PARTS = [65, 67, 69, 72, 76, 79, 81, 84, 88, 91];
+/** The app's parts climb on from the middle of the same chord. */
+export const PARTS = [69, 72, 76, 79, 81, 84, 88, 91, 93, 96];
 /** What a grain rings on, far above everything else. */
 export const TILES = [96, 100, 101, 103, 105, 108];
 /** So many bubbles are heard at once. The rest fall silently. */
@@ -18,11 +18,11 @@ export const CROWD = 9;
 /** The held moment before the portal opens, in seconds. */
 export const HUSH = 0.09;
 
-/** What is heard in it, in the page's time: a moment is drawn first, so it all starts this much late. */
+/** All of it starts this much late, so none of it is in the past by the time the browser plays it. */
 const LEAD = 0.012;
 /** The breath is written down in steps this long. It can turn at any of them. */
 const KNOT = 0.025;
-const ATTACK = 0.06;
+const ATTACK = 0.09;
 
 type Tools = {
   gain(v: number, next: AudioNode): GainNode;
@@ -108,21 +108,21 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     n.start(at, Math.random() * hiss.duration);
     return n;
   };
-  const bus = (send: number) => {
-    const b = gain(1, dry);
+  const bus = (loud: number, send: number) => {
+    const b = gain(loud, dry);
     b.connect(gain(send, wet));
     return b;
   };
 
-  const dust = bus(0.1);
+  const dust = bus(1, 0.1);
   const crumbs = Array.from({ length: 12 }, () => crumb(ctx, hz));
   let crumbled = 0;
   let falling: number[] = [];
 
-  const breathing = bus(0.4);
+  const breathing = bus(0.72, 0.4);
   let breath: Breath | null = null;
 
-  const portal = bus(0.75);
+  const portal = bus(0.68, 0.75);
   /** The last hit: it is damped when the phone closes again. */
   let ring: GainNode | null = null;
   let opened = -1;
@@ -145,29 +145,33 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
   }
 
   /** Writes the breath down from a time on. */
-  function write(b: Breath, from: number, end: number) {
+  function write(b: Breath, from: number, end: number, fade: number) {
     for (const [param, value] of b.moves) {
       param.cancelScheduledValues(from + 0.001);
       for (let t = from + KNOT; t < end; t += KNOT) param.linearRampToValueAtTime(value(b.way(t)), t);
       param.linearRampToValueAtTime(value(b.way(end)), end);
     }
     const inside = Math.max(from, b.start + ATTACK);
-    b.hush = Math.max(inside, end - HUSH);
+    b.hush = Math.max(inside, end - 2 * fade);
     b.mouth.gain.cancelScheduledValues(inside + 0.001);
     b.mouth.gain.setValueAtTime(1, b.hush);
-    b.mouth.gain.linearRampToValueAtTime(0, b.hush + 0.045);
-    b.sources.forEach((s) => s.stop(b.hush + 0.06));
+    b.mouth.gain.linearRampToValueAtTime(0, b.hush + fade);
+    b.sources.forEach((s) => s.stop(b.hush + fade + 0.02));
   }
 
   /** Breathes: a new one, or the one there is goes another way from here. */
-  function breathe(end: number, at: number, way: (from: number, u: number, v: number) => Way, notes: boolean) {
+  function breathe(end: number, at: number, way: (from: number, u: number, v: number) => Way, forward: boolean) {
+    // Forwards it is cut short for the hit. Backwards it runs out.
+    const fade = forward ? HUSH / 2 : 0.2;
     const old = breath && at + LEAD < breath.hush ? breath : null;
     if (old) {
       const from = old.start + Math.ceil((at + LEAD - old.start) / KNOT) * KNOT;
       const u = old.way(from);
       old.way = way(from, u, (old.way(from + 0.01) - u) / 0.01);
-      if (!notes) old.note = RISE.length;
-      return write(old, from, Math.max(end, from + KNOT));
+      if (!forward) old.note = RISE.length;
+      // Turned forwards again, it takes up the climb where it is.
+      else if (old.note === RISE.length) old.note = RISE.filter((_, i) => when(i) < u).length;
+      return write(old, from, Math.max(end, from + KNOT), fade);
     }
     const start = at + LEAD;
     const mouth = gain(0, breathing);
@@ -194,19 +198,19 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     });
     free(sources[0], [mouth, round, blow, open, sing, ...strings, under, veil]);
     const b: Breath = {
-      start, hush: 0, way: way(start, 0, 0), mouth, round, sources, note: notes ? 0 : RISE.length, last: -1, seen: start,
+      start, hush: 0, way: way(start, 0, 0), mouth, round, sources, note: forward ? 0 : RISE.length, last: -1, seen: start,
       moves: [
-        [blow.gain, (u) => 0.5 * 10 ** (u - 1)],
-        [sing.gain, (u) => 1.2 * 10 ** (1.2 * (u - 1))],
+        [blow.gain, (u) => 0.62 * 10 ** (1.25 * (u - 1))],
+        [sing.gain, (u) => 1.6 * 10 ** (1.5 * (u - 1))],
         [open.frequency, (u) => 300 * 10 ** u],
         [round.pan, (u) => 0.65 * Math.sin(3 * Math.PI * u)],
-        [under.gain, (u) => 0.13 * 10 ** (1.2 * (u - 1))],
+        [under.gain, (u) => 0.16 * 10 ** (1.5 * (u - 1))],
         [veil.frequency, (u) => 200 * 6 ** u],
       ],
     };
     for (const [param, value] of b.moves) param.setValueAtTime(value(b.way(start)), start);
     breath = b;
-    write(b, start, Math.max(end, start + ATTACK + KNOT));
+    write(b, start, Math.max(end, start + ATTACK + KNOT), fade);
   }
 
   /** Whatever is in the air makes way. */
@@ -236,16 +240,19 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     }
     breath = null;
     const all = (ring = gain(1, portal));
-    // The hit. Its octaves carry it where a speaker is too small for the F under them.
-    tone("sine", hz(41), all, 0.42, t, 0.008, 0.9, hz(29));
-    tone("triangle", hz(41), all, 0.22, t, 0.01, 0.8);
-    tone("triangle", hz(53), all, 0.17, t, 0.01, 0.7);
+    // The hit: a low F, and one an octave up that closes like a mouth. What rings over that one carries the hit where
+    // a speaker is too small for the F itself.
+    tone("sine", hz(41), all, 0.17, t, 0.01, 0.9, hz(29));
+    const shut = filter("lowpass", 3600, 0.5, all);
+    shut.frequency.setValueAtTime(3600, t);
+    shut.frequency.exponentialRampToValueAtTime(180, t + 0.4);
+    tone("sawtooth", hz(41), shut, 0.42, t, 0.01, 0.8);
     // The portal blooms: the same chord, soft, a little behind it.
     const warm = filter("lowpass", 1500, 0.3, all);
-    for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.042, t, 0.22, 2.6);
+    for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.038, t, 0.22, 2.6);
     const sides = CHORD.map(([note, x], i) => {
       const side = pan(x, all);
-      glass(note, side, 0.08, t + i * 0.012, 3.4);
+      glass(note, side, 0.1, t + i * 0.006, 3.4);
       return side;
     });
     // Air that goes out to both sides and falls.
@@ -255,7 +262,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
       side.pan.linearRampToValueAtTime(x * 0.9, t + 0.5);
       const loud = gain(0, side);
       loud.gain.setValueAtTime(0, t);
-      loud.gain.linearRampToValueAtTime(0.42, t + 0.05);
+      loud.gain.linearRampToValueAtTime(0.46, t + 0.05);
       loud.gain.setTargetAtTime(0, t + 0.05, 0.4);
       const low = filter("lowpass", 6000, 0.3, loud);
       low.frequency.setValueAtTime(6000, t);
@@ -268,7 +275,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     const end = ctx.createConstantSource();
     end.start(t);
     end.stop(t + 6);
-    free(end, [all, warm, ...sides]);
+    free(end, [all, shut, warm, ...sides]);
     return true;
   }
 
@@ -277,7 +284,8 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     const t = Math.max(at + LEAD, landed + 0.05);
     if (t > at + 0.4) return;
     landed = t;
-    glass(PARTS[clamp(Math.round(n), 0, PARTS.length - 1)], portal, 0.045, t, 0.6);
+    const i = clamp(Math.round(n), 0, PARTS.length - 1);
+    glass(PARTS[i], portal, 0.052 - 0.002 * i, t, 0.6);
   }
 
   function back(at: number) {
