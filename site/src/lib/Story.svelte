@@ -148,6 +148,7 @@
     /** Which chapters are on, and when the screen last changed: what lifts off it waits until it is there. */
     const on: boolean[] = [];
     let turned = -1e9;
+    let stirred = -1e9;
     /** How much of the stage is in the window: a short one shows its upper part. */
     let fold = 0;
     /** How much of the phone is under the window's lower edge in a low window: LAR stands that much higher. */
@@ -301,7 +302,9 @@
       else cur += (to - cur) * (1 - Math.exp(-dt / 80));
       const p = clamp(cur / lead);
       // At rest only the ground moves, slowly: twenty times a second is enough. The first screen keeps moving.
-      const quiet = cur === was && look && (still.matches || (p === 1 && now - turned > PUSH + 400));
+      // What is still on its way when the page stops gets a moment to arrive.
+      if (cur !== was) stirred = now;
+      const quiet = cur === was && look && (still.matches || (p === 1 && now - Math.max(stirred, turned + PUSH) > 900));
       if (quiet && (still.matches || now - drawn < 48)) return;
       drawn = now;
       if (quiet) {

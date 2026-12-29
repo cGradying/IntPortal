@@ -64,27 +64,27 @@ float free(vec2 p, float s) {
   export function play(s: number, sight: Sight, out: number) {
     const e = spring((s - 0.22) / 0.14) * (1 - out);
     // As large as the screen lets the hours be, and never less than they are in the app.
-    const room = (sight.bottom - sight.top) / (1 + GROW) - (END - START) - 40;
+    const room = (sight.bottom - sight.top) / (1 + GROW) - (END - START) - 42;
     const hour = clamp(room / 4, 12, 56);
     const open = HOURS.map((h, i) => h * hour * smooth(0.34 + i * 0.12, 0.5 + i * 0.12, s) * (1 - out));
     const grown = open.reduce((a, b) => a + b, 0);
     const all = HOURS.reduce((a, b) => a + b, 0) * hour;
     // It hangs from its first class, and the page goes up as it gets longer. What is too long for that shows its
     // first class before and its last one after.
-    const up = (tall: number) => Math.max(0, START + tall * (1 + GROW) + 13 - sight.bottom);
+    const up = (tall: number) => Math.max(0, START + tall * (1 + GROW) + 15 - sight.bottom);
     const start = Math.min(START - sight.top - 6, up(END - START));
     const end = up(END - START + all);
     const y = start + (Math.max(start, end) - start) * smooth(0.3, 0.68, s);
     let down = 0;
     light = { bands: [], sides: [0, 390], z: off(GROW * e, sight) };
     // The day grows downwards: its first class keeps clear of what is over it.
-    const hold = hang(Math.max(START - y, sight.top), GROW * e, sight) + 13 * e;
+    const hold = hang(Math.max(START - y, sight.top), GROW * e, sight) + 15 * e;
     rows.forEach((r, i) => {
       const hours = (i - 1) / 2;
       const more = i % 2 ? open[hours] : 0;
       const top = r.y + down + hold - y;
       // What reaches an edge of the screen lies down on it first.
-      const off = e * smooth(sight.top - 26, sight.top + 4, top) * (1 - smooth(sight.bottom - 4, sight.bottom + 26, top + r.h + more));
+      const off = e * smooth(sight.top - 6, sight.top + 20, top) * (1 - smooth(sight.bottom - 4, sight.bottom + 26, top + r.h + more));
       set(r.id, "--dy", (down + hold).toFixed(2));
       if (i % 2) {
         const lit = more / (HOURS[hours] * hour);

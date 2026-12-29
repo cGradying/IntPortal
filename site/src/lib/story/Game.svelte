@@ -40,6 +40,24 @@ float game(vec2 p, float s) {
   const BITS = Array.from({ length: 18 }, (_, i) => ({ turn: (i / 18) * 360 + (i % 3) * 9, far: 0.6 + ((i * 37) % 40) / 100, c: [GOLD, "#fff6dc", "#7a1128"][i % 3] }));
   let scene: HTMLElement;
 
+  /** The cards go with the page. Once it stops, the one that is on its way gets there: up, turned over, or gone. */
+  let cards = 0;
+  let was = 0;
+  let moved = 0;
+  let last = 0;
+  function follow(run: number) {
+    const now = performance.now();
+    if (run !== was) [was, moved] = [run, now];
+    const at = Math.floor(run);
+    const rest = at + [0.17, 0.48, 1.17][run - at < 0.3 ? 0 : run - at < 0.72 ? 1 : 2];
+    const to = now - moved < 90 || run === 0 || run === 10 ? run : Math.min(10, rest);
+    // Come back to after a while, or somewhere else on the page: it is there at once.
+    if (now - last > 400 || Math.abs(to - cards) > 2) cards = to;
+    else cards += (to - cards) * (1 - Math.exp((last - now) / 90));
+    last = now;
+    return Math.abs(to - cards) < 0.002 ? (cards = to) : cards;
+  }
+
   export function play(s: number, sight: Sight, out: number) {
     const run = answers(s);
     const right = Math.round(run);
@@ -77,15 +95,16 @@ float game(vec2 p, float s) {
     lift("segs", 90 - y > sight.top - 8 ? e : 0, { grow: GROW, y, sight, hold });
     tidy(y, sight);
     // The card in front, and the one that is on its way.
-    const at = Math.min(ROUND - 1, Math.floor(run));
-    const way = run - at;
+    const on = follow(run);
+    const at = Math.min(ROUND - 1, Math.floor(on));
+    const way = on - at;
     const last = at === ROUND - 1;
     // The first is turned over before it is answered, the last one after the run: its answer stays.
-    const turned = at ? smooth(0.12, 0.46, way) : smooth(0.31, 0.39, s);
+    const turned = at ? smooth(0.18, 0.46, way) : smooth(0.31, 0.39, s);
     const face = last ? smooth(0.825, 0.885, s) : turned;
     const go = last ? 0 : smooth(0.5, 1, way);
     // The next one stays on the pile until this one has left, and comes up from there.
-    const rises = at ? smooth(0, 0.22, way) : 1;
+    const rises = at ? smooth(0, 0.16, way) : 1;
     const now = at % FRONTS.length;
     const then = (at + 1) % FRONTS.length;
     for (const [i, id] of [...FRONTS, ...BACKS].entries()) {
