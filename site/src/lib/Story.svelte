@@ -571,6 +571,8 @@
     height: 100%;
     overflow: hidden;
     isolation: isolate;
+    /* A hair above the phone's body: while the phone faces the visitor squarely, Safari would draw only the body. */
+    transform: translateZ(0.2px);
     border-radius: 31px;
     background: var(--void-2);
     container-type: inline-size;
