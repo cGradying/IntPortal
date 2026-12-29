@@ -22,12 +22,11 @@
   visibility: hidden;
   transform-style: preserve-3d;
   /* --hold keeps it where it is as it gets nearer. */
-  transform: translate3d(calc(var(--x, 0) * var(--e, 0) * var(--u)), calc(var(--up, 0) * var(--e, 0) * var(--u) + (var(--dy, 0) + var(--hold, 0) - var(--y, 0)) * 1px), calc(var(--z, 0) * var(--e, 0) * var(--u)));
+  transform: translate3d(calc(var(--x, 0) * var(--e, 0) * var(--u)), calc(var(--up, 0) * var(--e, 0) * var(--u) + (var(--dy, 0) + var(--hold, 0) - var(--y, 0)) * 1px), calc(var(--z, 0) * 1px));
 }
 /* What lies on a part, a little higher still. */
 .story .art .on {
   position: absolute;
-  transform: translate3d(0, calc(1px * var(--dy, 0)), calc(var(--rise, 0) * var(--u)));
 }
 /* The shadow it casts on what is under it. */
 .story .art .shade {

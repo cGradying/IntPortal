@@ -63,9 +63,10 @@ const tab = async (page, name) => (await page.getByRole("button", { name, exact:
 
 /** What every screen has: the ground, the bar of the class that is on, the tabs. They stay where they are as it scrolls. */
 const FIXED = { fade: ".topfade", now: ".glance", tabs: "nav.bar" };
+const HEAD = (header) => Object.fromEntries([1, 2, 3].map((n) => [`head${n}`, `${header} > :nth-child(${n})`]));
 const DUE = { due: ".due", due1: ".due li:nth-child(1)", due2: ".due li:nth-child(2)", due3: ".due li:nth-child(3)" };
 const ROWS = Object.fromEntries([2, 3].flatMap((n) => [[`.due li:nth-child(${n}) strong`, `name${n}`], [`.due li:nth-child(${n}) small`, `when${n}`]]));
-const TODAY = { head: ".screen > header", hero: ".hero", ...DUE, day: ".day .head", ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`day${n}`, `.day li:nth-child(${n})`])) };
+const TODAY = { ...HEAD(".screen > header"), hero: ".hero", ...DUE, day: ".day .head", ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`day${n}`, `.day li:nth-child(${n})`])) };
 const LEFT = { ".count .plain": "left", ".hero > .bar > span": "bar" };
 
 /** Every screen: how to get to it, its parts by their place in the app, and the pieces that change (`data-k`). */
@@ -73,7 +74,7 @@ const SCREENS = {
   today: { parts: TODAY, keys: LEFT, walk: async () => open() },
   schedule: {
     parts: {
-      head: ".screen > header", seg: ".seg", chips: ".days", hide: ".toggle",
+      ...HEAD(".screen > header"), seg: ".seg", chips: ".days", hide: ".toggle",
       ...Object.fromEntries([1, 2, 3, 4].map((n) => [`class${n}`, `.swipe li:nth-child(${2 * n - 1})`])),
       ...Object.fromEntries([1, 2, 3].map((n) => [`free${n}`, `.swipe li:nth-child(${2 * n})`])),
     },
@@ -107,7 +108,7 @@ const SCREENS = {
     },
   },
   game: {
-    parts: { head: ".session > header", segs: ".segs", hud: ".panel", lar: ".comp", pile: ".pile", card: ".slot", rates: ".rates" },
+    parts: { ...HEAD(".session > header"), segs: ".segs", hud: ".panel", lar: ".comp", pile: ".pile", card: ".slot", rates: ".rates" },
     keys: { ".hud .stamp": "mult", ".hud .track i": "meter", ".hud .track": "track", ".hud .clock": "ring", ".hud .to": "next", ".hud .score": "score", ".hud .heat": "heat", ".segs": "segs", ".comp .bub": "line", ".session > header .label": "count" },
     walk: async () => {
       const page = await open();
@@ -132,7 +133,7 @@ const SCREENS = {
     },
   },
   grades: {
-    parts: { head: ".screen > header", terms: ".terms", gpa: ".gpa", note: ".screen > .note", goals: ".goals", ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`row${n}`, `ol .row:nth-child(${n})`])) },
+    parts: { ...HEAD(".screen > header"), terms: ".terms", gpa: ".gpa", note: ".screen > .note", goals: ".goals", ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`row${n}`, `ol .row:nth-child(${n})`])) },
     keys: { ".reach": "need", ".inputs label:first-child input": "target" },
     walk: async () => {
       const page = await open();
@@ -179,7 +180,13 @@ function flatten({ parts, keys, W, H, LAR, only }) {
     return k ? ` data-k=${k[1]}` : "";
   };
   const out = [];
-  const part = (id, r, html) => out.push({ id, x: near(r.x), y: near(r.y), w: near(r.w), h: near(r.h), html });
+  /** How far down the words of a part go. */
+  const ink = (el, r) => Math.max(0, ...[...el.querySelectorAll("*"), el].filter((e) => [...e.childNodes].some((k) => k.nodeType === 3 && k.data.trim())).map((e) => {
+    const range = document.createRange();
+    range.selectNodeContents(e);
+    return range.getBoundingClientRect().bottom - r.y;
+  }));
+  const part = (id, el, r, html) => out.push({ id, x: near(r.x), y: near(r.y), w: near(r.w), h: near(r.h), ink: near(ink(el, r)), html });
 
   /** A box as it is before its own turn: the turn is recorded beside it. */
   const TURNS = ["transform", "translate", "rotate", "scale"];
@@ -403,7 +410,7 @@ function flatten({ parts, keys, W, H, LAR, only }) {
         const slot = out.push(null) - 1;
         const html = draw(el, cs, box, turn, box);
         const at = out.push(null) - 1;
-        part(own[0], box, html);
+        part(own[0], el, box, html);
         out[slot] = out.pop();
         out.splice(at, 1);
         return "";
@@ -419,7 +426,8 @@ function flatten({ parts, keys, W, H, LAR, only }) {
     const kids = [...el.childNodes];
     const clips = cs.overflowX !== "visible" && cs.textOverflow !== "ellipsis" && el.querySelector("*") && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 || cs.borderRadius !== "0px");
     if (clips) css.overflow = "hidden";
-    const alone = paints || clips || css.opacity || css["clip-path"] || css.filter || Object.keys(turn).length || (key(el) && !kids.some((k) => k.nodeType === 3));
+    const text = kids.some((k) => k.nodeType === 3 && k.data.trim());
+    const alone = paints || clips || css.opacity || css["clip-path"] || css.filter || Object.keys(turn).length || (key(el) && !text);
     const [bl, bt] = ["left", "top"].map((s) => (css.border || css[`border-${s}`] ? parseFloat(cs[`border-${s}-width`]) : 0));
     const inner = alone ? { x: box.x + bl, y: box.y + bt } : o;
     /** What is in it, from the back to the front. */
@@ -447,7 +455,6 @@ function flatten({ parts, keys, W, H, LAR, only }) {
     const html = stack.sort((a, b) => a[0] - b[0]).map((s) => s[1]).join("");
     if (!alone) return html;
     if (!paints && !html && !key(el)) return "";
-    const text = kids.some((k) => k.nodeType === 3 && k.data.trim());
     return `<i class='${cls({ ...css, ...turn })}' style='${place(box, o)}'${text || el.tagName === "INPUT" ? "" : key(el)}>${html}</i>`;
   }
 
@@ -488,7 +495,7 @@ for (const [id, s] of Object.entries(SCREENS)) {
     return share(await page.evaluate(flatten, { parts, keys: s.keys, W, H, LAR, only }));
   };
   const got = await take();
-  for (const n of Object.keys(parts)) if (!got.some((p) => p.id === n)) throw new Error(`${id}: the app has no ${n} (${parts[n]}) any more`);
+  for (const n of Object.keys(parts)) if (!got.some((p) => p.id === n) && n !== "head3") throw new Error(`${id}: the app has no ${n} (${parts[n]}) any more`);
   for (const p of got) if (p.id in FIXED || p.id === "ground") p.fixed = true;
   shots[id] = await page.screenshot();
   screens[id] = [...got, STATUS];

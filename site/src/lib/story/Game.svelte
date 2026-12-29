@@ -22,16 +22,20 @@ float game(vec2 p, float s) {
   import { mult, toNext } from "$app_lib/study/game";
   import { pixels } from "$app_lib/pixelNum";
   import Lift from "../phone/Lift.svelte";
-  import { hands, spring } from "../phone/hands";
+  import { hang, hands, spring } from "../phone/hands";
+  import { part } from "../phone/screens";
   import { answers, clamp, RUN, smooth } from "../story";
   import { reveal, type Sight } from "./view";
 
   const { say, draw, dress, set, lift, tidy } = hands("game");
+  /** What a card has on its other side: the pile's own art. */
+  const SWIRL = part("game", "pile").html.match(/src='([^']+)'/)![1];
   const FRONTS = ["card", "card1", "card2", "card3", "card4"];
   const BACKS = ["back0", "back1", "back2", "back3", "back4"];
   /** The round is as long as the run, and one more. */
   const ROUND = RUN.length;
   const SAID = ["Tara, simulan natin!", "Tama!", "Galing!", "Tatlo na!", "Sige pa!", "Ayos!", "Anim na!", "Tama!", "Bilis mo!", "Galing!", "Sampu na!"];
+  const GROW = 0.062;
   const GOLD = "#f5b227";
   const BITS = Array.from({ length: 18 }, (_, i) => ({ turn: (i / 18) * 360 + (i % 3) * 9, far: 0.6 + ((i * 37) % 40) / 100, c: [GOLD, "#fff6dc", "#7a1128"][i % 3] }));
   let scene: HTMLElement;
@@ -64,10 +68,12 @@ float game(vec2 p, float s) {
       el.innerHTML = Array.from({ length: ROUND }, (_, i) => `<i style="left:${(i * (w + 3)).toFixed(2)}px;top:0;width:${w.toFixed(2)}px;height:12px;${i < right ? "background:#e8b04a" : `background:#120914;box-shadow:inset 0 0 0 ${i === right ? "2px #e8b04a" : "1px rgba(244,236,216,.16)"}`}"></i>`).join("");
     });
 
-    const y = reveal(130, [[36, 560], [84, 560], [106, 470], [254, 470]], sight);
+    const y = reveal(GROW, [[36, 550], [84, 550], [106, 466], [254, 466]], sight);
     const e = spring((s - 0.24) / 0.12) * (1 - out);
-    lift("hud", e, { z: 26, y, sight });
-    tidy(y);
+    // The panel and LAR come off it as one piece.
+    const hold = hang(170 - y, GROW * e, sight);
+    for (const id of ["segs", "hud", "lar"]) lift(id, e, { grow: GROW, y, sight, hold });
+    tidy(y, sight);
     // The card in front, and the one that is on its way.
     const at = Math.min(ROUND - 1, Math.floor(run));
     const way = run - at;
@@ -81,16 +87,19 @@ float game(vec2 p, float s) {
     for (const [i, id] of [...FRONTS, ...BACKS].entries()) {
       const front = i < FRONTS.length;
       const n = i % FRONTS.length;
-      const shows = n === now ? (front ? face < 0.5 : face >= 0.5) : front && n === then && go > 0.02;
-      lift(id, n === now ? e : e * 0.9, { z: 22, y, sight, gone: !shows });
-      if (!shows) continue;
       const mine = n === now;
+      const shows = mine ? (front ? face < 0.5 : face >= 0.5) : front && n === then && go > 0.02;
+      lift(id, e, { grow: mine ? GROW + 0.002 : GROW, y, sight, gone: !shows });
+      if (!shows) continue;
       // A turn on its own middle, then the way round the phone, to the side the words are not on.
       const flip = mine ? (front ? face * 180 : (face - 1) * 180) : 0;
       set(id, "--turn", `${flip.toFixed(1)}deg`);
       set(id, "--go", mine ? go.toFixed(4) : "0");
     }
-    set("rated", "opacity", face >= 0.5 && go < 0.3 ? "1" : "0");
+    // The ratings wake once the answer shows.
+    const awake = face >= 0.5 && go < 0.3;
+    set("rated", "visibility", awake ? "visible" : "hidden");
+    set("rates", "visibility", awake ? "hidden" : "visible");
     scene.style.setProperty("--run", clamp(run / 10).toFixed(4));
     scene.style.setProperty("--s", s.toFixed(4));
     scene.style.setProperty("--o", out.toFixed(4));
@@ -101,8 +110,8 @@ float game(vec2 p, float s) {
 </script>
 
 <div class="scene" bind:this={scene}>
-  {#each FRONTS as id, i (id)}<Lift screen="game" {id} /><Lift screen="game" id={BACKS[i]} />{/each}
-  <Lift screen="game" id="hud" />
+  {#each [...FRONTS, ...BACKS] as id (id)}<Lift screen="game" {id}><img class="rear" src={SWIRL} alt="" /></Lift>{/each}
+  {#each ["hud", "segs", "lar"] as id (id)}<Lift screen="game" {id} />{/each}
   <div class="burst">{#each BITS as b (b.turn)}<i style="--turn:{b.turn}deg;--far:{b.far};background:{b.c}"></i>{/each}</div>
 </div>
 
@@ -114,8 +123,25 @@ float game(vec2 p, float s) {
   }
   .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"])) {
     /* It swings out round the phone's own middle and ends behind it. */
-    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0)) * 1px), 0) translateZ(-40px) rotateY(calc(var(--go, 0) * -178deg)) translateZ(calc(40px + var(--z) * var(--e, 0) * var(--u) + var(--go, 0) * (1 - var(--go, 0)) * 4 * var(--room, 60px))) rotateY(var(--turn, 0deg));
+    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0)) * 1px), 0) translateZ(-40px) rotateY(calc(var(--go, 0) * -178deg)) translateZ(calc(40px + var(--z, 0) * 1px + var(--go, 0) * (1 - var(--go, 0)) * 4 * var(--room, 60px))) rotateY(var(--turn, 0deg));
     opacity: clamp(0, (1 - var(--go, 0)) * 12, 1);
+  }
+  .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"]) > i) {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  /* The app deals a card with this side up. */
+  .rear {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+  }
+  .scene :global(:is([data-lift="segs"], [data-lift="lar"]) .shade) {
+    display: none;
   }
   .burst {
     position: absolute;

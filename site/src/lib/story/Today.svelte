@@ -43,8 +43,9 @@ float today(vec2 p, float s) {
   import { smooth } from "../story";
   import { reveal, type Sight } from "./view";
 
-  const { say, dress, lift, tidy } = hands("today");
+  const { say, dress, set, lift, tidy } = hands("today");
   const ROWS = ["due1", "due2", "due3"];
+  const AFTER = ["day", "day1", "day2", "day3", "day4", "day5", "day6", "day7"];
 
   export function play(s: number, sight: Sight, out: number) {
     // The clock winds back to when the class had 74 minutes to go, and runs to now.
@@ -54,16 +55,19 @@ float today(vec2 p, float s) {
     dress("bar", "translate", `${(-left / 0.9).toFixed(2)}%`);
 
     // The class first, then what is due: together when there is room for both.
-    const both = reveal(132, [[132, 692], [256, 692], [450, 692]], sight);
-    const y = reveal(132, [[132, 432], [256, 434]], sight) * smooth(0.3, 0.4, s) * (1 - smooth(0.56, 0.68, s)) + both * smooth(0.56, 0.68, s);
+    const both = reveal(0.09, [[132, 692], [256, 692], [450, 692]], sight);
+    const y = reveal(0.07, [[132, 432], [256, 434]], sight) * smooth(0.3, 0.4, s) * (1 - smooth(0.48, 0.62, s)) + both * smooth(0.48, 0.62, s);
     // It goes back in before it would leave the screen's top.
     const under = smooth(0, 26, 131 - y - sight.top + 14);
-    lift("hero", spring((s - 0.3) / 0.16) * under * (1 - out), { z: 28, y, sight });
-    lift("due", spring((s - 0.58) / 0.18) * (1 - out), { z: 38, y, sight, on: ROWS });
-    tidy(y);
+    lift("hero", spring((s - 0.3) / 0.16) * under * (1 - out), { grow: 0.07, y, sight });
+    const due = spring((s - 0.58) / 0.18) * (1 - out);
+    lift("due", due, { grow: 0.1, y, sight, on: ROWS });
+    // What is under it makes way.
+    for (const id of AFTER) set(id, "--dy", (16 * due).toFixed(2));
+    tidy(y, sight, (id) => (AFTER.includes(id) ? 16 * due : 0));
     return y;
   }
 </script>
 
-<Lift screen="today" id="hero" style="--up:-1.6" />
-<Lift screen="today" id="due" on={ROWS} style="--up:1.4" />
+<Lift screen="today" id="hero" style="--up:0.4" />
+<Lift screen="today" id="due" on={ROWS} style="--up:1.6" />

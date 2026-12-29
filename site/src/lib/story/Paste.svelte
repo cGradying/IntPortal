@@ -60,15 +60,15 @@ float paste(vec2 p, float s) {
   // Spec 077 C14, 080 C8: the Due card comes off the phone, the message's words drop into the water, and leap out
   // onto it: it grows by a row for each deadline, as it does in the app.
   import Lift from "../phone/Lift.svelte";
-  import { hands, spring, U } from "../phone/hands";
+  import { hang, hands, spring } from "../phone/hands";
   import { part, TALL, WIDE } from "../phone/screens";
   import { smooth } from "../story";
-  import { near, reveal, type Sight } from "./view";
+  import { off, reveal, type Sight } from "./view";
 
   type Spot = { x: number; y: number };
   const { set, dress, lift, tidy } = hands("paste");
   const ROWS = ["due1", "due2", "due3"];
-  const Z = 36;
+  const GROW = 0.095;
   const card = part("paste", "due");
   const row = part("paste", "due3").y - part("paste", "due2").y;
   /** Where a word lands: its row, and its place on it. */
@@ -82,24 +82,27 @@ float paste(vec2 p, float s) {
   const AFTER = ["day", "day1", "day2", "day3", "day4", "day5", "day6", "day7"];
 
   export function play(s: number, sight: Sight, out: number) {
-    const y = reveal(Z * U, [[card.y - 6, card.y + card.h + 6]], sight);
+    const y = reveal(GROW, [[card.y, card.y + card.h]], sight);
     // A row opens just before its name lands on it.
     const [one, two] = [SENT[0], SENT[2]].map((at) => smooth(at + WAY - 0.1, at + WAY, s));
     const short = row * (2 - one - two);
     set("due", "--h", (card.h - short).toFixed(2));
-    for (const id of AFTER) set(id, "--dy", (-short).toFixed(2));
-    tidy(y, (id) => (AFTER.includes(id) ? -short : 0));
     set("due2", "opacity", one.toFixed(3));
     set("due3", "opacity", two.toFixed(3));
     LANDS.forEach((k, i) => dress(k, "opacity", s >= FLY[i].at + WAY ? "1" : "0"));
     const e = spring((s - 0.18) / 0.13) * (1 - out);
+    // What is under it comes after it, and makes way.
+    const way = 22 * e - short;
+    for (const id of AFTER) set(id, "--dy", way.toFixed(2));
+    tidy(y, sight, (id) => (AFTER.includes(id) ? way : 0));
     // It hangs from its top as it grows.
-    hold = (sight.mid - (card.y + 40 - y)) * (1 - 1 / near(Z * U * e, sight));
-    lift("due", e, { z: Z, y, sight, on: ROWS, hold });
+    hold = hang(card.y + 30 - y, GROW * e, sight);
+    lift("due", e, { grow: GROW, y, sight, on: ROWS, hold });
     list = card.y + card.h * 0.62 - y - TALL / 2;
     scene.style.setProperty("--s", s.toFixed(4));
     scene.style.setProperty("--o", out.toFixed(4));
-    scene.style.setProperty("--y", (y - hold).toFixed(2));
+    scene.style.setProperty("--high", `${off(GROW, sight).toFixed(2)}px`);
+    scene.style.setProperty("--over", (y - hold).toFixed(2));
     // The words of the message lie on the page, so what marks them there undoes the turn of the phone.
     const m = new DOMMatrix(scene.closest<HTMLElement>(".phone")!.style.transform.replace(/^translate\(.*?\) /, ""));
     m.m41 = m.m42 = m.m43 = 0;
@@ -138,7 +141,7 @@ float paste(vec2 p, float s) {
   </div>
   {#each fly as f, i (i)}
     {#each [3, 2, 1, 0] as lag (lag)}
-      <span class="fly" class:drop={lag > 0} class:date={i % 2 === 1} class:over={f.fy < -300} style="--a:{FLY[i].at + SWIM + lag * 0.008};--d:{LEAP};--fx:{f.fx}px;--fy:{f.fy}px;--tx:{f.tx}px;--ty:{f.ty}px;--z:{Z}">{lag ? "" : FLY[i].text}</span>
+      <span class="fly" class:drop={lag > 0} class:date={i % 2 === 1} class:over={f.fy < -300} style="--a:{FLY[i].at + SWIM + lag * 0.008};--d:{LEAP};--fx:{f.fx}px;--fy:{f.fy}px;--tx:{f.tx}px;--ty:{f.ty}px">{lag ? "" : FLY[i].text}</span>
     {/each}
   {/each}
 </div>
@@ -210,7 +213,7 @@ float paste(vec2 p, float s) {
     --k: clamp(0, (var(--s) - var(--a)) / var(--d), 1);
     --e: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
     --down: calc(1 - (1 - var(--k)) * (1 - var(--k)) * (1 - var(--k)) * (1 - var(--k)));
-    --high: calc(4 * var(--k) * (1 - var(--k)));
+    --arc: calc(4 * var(--k) * (1 - var(--k)));
     position: absolute;
     left: 50%;
     top: 50%;
@@ -226,8 +229,8 @@ float paste(vec2 p, float s) {
     transform: translate(calc(-50% * (1 - var(--e))), -50%)
       translate3d(
         calc(var(--fx) * (1 - var(--e)) + var(--tx) * var(--e)),
-        calc(var(--fy) * (1 - var(--down)) + (var(--ty) - 1px * var(--y)) * var(--down)),
-        calc((var(--z) + 1 + 10 * var(--high) - var(--behind, 0)) * var(--u))
+        calc(var(--fy) * (1 - var(--down)) + (var(--ty) - 1px * var(--over, 0)) * var(--down)),
+        calc(var(--high) + 4px + 40px * var(--arc) - var(--behind, 0px))
       )
       rotateZ(calc((1 - var(--e)) * -8deg)) scale(min(1, 0.2 + 3 * var(--k)));
   }
@@ -236,7 +239,7 @@ float paste(vec2 p, float s) {
     line-height: 17px;
   }
   .drop {
-    --behind: 2;
+    --behind: 8px;
     /* They fall behind, and don't reach the list. */
     opacity: calc(min(var(--k) * 30, (0.75 - var(--k)) * 8) * (1 - var(--o)));
     width: 11px;

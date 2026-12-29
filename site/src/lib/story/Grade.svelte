@@ -48,7 +48,8 @@ float grade(vec2 p, float s) {
   import { smooth } from "../story";
   import { reveal, type Sight } from "./view";
 
-  const { say, draw, lift, tidy } = hands("grades");
+  const { say, draw, set, lift, tidy } = hands("grades");
+  const ROWS = ["row1", "row2", "row3", "row4", "row5", "row6"];
   const [gpa, goals] = ["gpa", "goals"].map((id) => part("grades", id));
 
   export function play(s: number, sight: Sight, out: number) {
@@ -61,14 +62,17 @@ float grade(vec2 p, float s) {
       el.firstChild!.textContent = `For ${target.toFixed(2)} this term:`;
       more.textContent = ` Average ${needed(target).toFixed(2)} or better on the`;
     });
-    const y = reveal(150, [[gpa.y, goals.y + goals.h], [goals.y, goals.y + goals.h]], sight);
+    const y = reveal(0.09, [[gpa.y, goals.y + goals.h + 9], [goals.y, goals.y + goals.h + 9]], sight);
     const under = smooth(0, 26, gpa.y - y - sight.top + 14);
-    lift("gpa", spring((s - 0.24) / 0.2) * under * (1 - out), { z: 14, y, sight });
-    lift("goals", spring((s - 0.34) / 0.18) * (1 - out), { z: 34, y, sight });
-    tidy(y);
+    lift("gpa", spring((s - 0.24) / 0.2) * under * (1 - out), { grow: 0.035, y, sight });
+    const e = spring((s - 0.34) / 0.18) * (1 - out);
+    lift("goals", e, { grow: 0.09, y, sight });
+    // The subjects under it make way.
+    for (const id of ROWS) set(id, "--dy", (20 * e).toFixed(2));
+    tidy(y, sight, (id) => (ROWS.includes(id) ? 20 * e : 0));
     return y;
   }
 </script>
 
 <Lift screen="grades" id="gpa" style="--up:-1" />
-<Lift screen="grades" id="goals" />
+<Lift screen="grades" id="goals" style="--up:2.2" />

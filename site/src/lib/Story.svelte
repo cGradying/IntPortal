@@ -42,6 +42,8 @@
   const [FREE, PASTE, GAME] = ["free", "paste", "game"].map((id) => CHAPTERS.findIndex((c) => c.id === id));
   /** Taller than wide, or narrow: the words go above or below the phone. The same as in the styles. */
   const STACKED = "(max-width: 899px), (max-aspect-ratio: 1/1)";
+  /** A small window on its side: the words and the phone stand next to each other, the same way round in every chapter. The same as in the styles. */
+  const SIDEWAYS = "(max-width: 899px) and (min-aspect-ratio: 4/3)";
   /** How long a new screen takes to push in, in ms. The same as in the styles. */
   const PUSH = 560;
 
@@ -119,6 +121,7 @@
   onMount(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const stacked = matchMedia(STACKED);
+    const sideways = matchMedia(SIDEWAYS);
     let painter = ground(wipe, CHAPTERS.map((c, i) => ({ id: c.id, tones: c.tones, ground: SCENES[i].ground })), () => ((painter = null), (flat = true)));
     flat = !painter;
     const motes = air(behind, before);
@@ -158,7 +161,13 @@
       // On a wide screen it changes sides, and stands in the middle of the room the words leave. On a small one it
       // is always under the words, and runs off the window's lower edge.
       if (wide) return { x: (i % 2 ? x / 2 : (x + w + W - RAIL) / 2) - W / 2, y: 30 };
-      return { x: 0, y: Math.max(y + h + UNDER, fold + 28 - ph) + ph / 2 - H / 2 };
+      if (sideways.matches) return { x: W / 2 - RAIL - 34 - ph * 0.225, y: NAV + 10 + ph / 2 - H / 2 };
+      let top = Math.max(y + h + UNDER, fold + 28 - ph);
+      // Its edge doesn't cut through the bars at the bottom of the screen: it is a little lower then.
+      const shows = (fold - top - pad) / zoom;
+      const clear = [806, 739].find((v) => shows > v);
+      if (clear && shows < 862) top += (shows - clear) * zoom;
+      return { x: 0, y: top + ph / 2 - H / 2 };
     }
 
     /** The box round a chapter's words themselves; their column is wider. */
@@ -201,11 +210,15 @@
       H = stage.clientHeight;
       wide = !stacked.matches;
       fold = Math.min(H, innerHeight);
+      const lies = sideways.matches;
+      const beside = Math.min(W * 0.4, (fold - NAV - 10) * 0.98, 400);
+      stage.style.setProperty("--fold", `${fold}px`);
+      stage.style.setProperty("--words", `${Math.round(W - RAIL - 34 - beside - 26)}px`);
       words = texts.map(around);
       const room = Math.min(...words.map(([x, , w], i) => (i % 2 ? x : W - RAIL - x - w)));
       // Under the longest words, enough of its screen has to be in the window to hold what they are about.
       const left = fold - Math.max(...words.map(([, y, , h]) => y + h)) - UNDER;
-      const pw = Math.max(170, Math.round(wide ? Math.min(400, (H - 84) * 0.45, room * 0.66) : Math.min(W * 0.76, 400, left * 1.15)));
+      const pw = Math.max(170, Math.round(wide ? Math.min(400, (H - 84) * 0.45, room * 0.66) : lies ? beside : Math.min(W * 0.76, 400, left * 1.28)));
       ph = (pw * 20) / 9;
       phone.style.width = `${pw}px`;
       // A real phone is about a ninth as deep as it is wide.
@@ -233,11 +246,12 @@
         sights[i] = {
           top: Math.max(CEILING, (NAV - top) / zoom) + 6,
           bottom: Math.min(FLOOR, (fold - top) / zoom) - 8,
-          left: Math.max(0, wide && !(i % 2) ? left - x - w - 24 : left - 12) / zoom,
+          left: Math.max(0, (wide && !(i % 2)) || lies ? left - x - w - 24 : left - 12) / zoom,
           right: Math.max(0, wide && i % 2 ? x - (W - right) - 24 : right - RAIL + (wide ? 0 : 8)) / zoom,
           mid: (H / 2 - top) / zoom,
           deep: eye() / zoom,
           lean: 0,
+          aside: 0,
         };
         // The message's own words fly into the list, so its scene has to know where they are.
         const el = texts[i];
@@ -330,7 +344,7 @@
         // Once more as it leaves, so that everything is back in its place.
         if (!goes && !on[i]) return;
         on[i] = goes;
-        sights[i].lean = posed.ry;
+        [sights[i].lean, sights[i].aside] = [posed.ry, posed.x / zoom];
         // With Reduce Motion nothing goes back into the phone, it fades with it.
         const y = scenes[i].play(still.matches && goes ? 1 : play(i), sights[i], !goes ? 1 : still.matches ? 0 : smooth(0, 0.42, gone));
         for (const el of [arts[i], layers[i]]) el.style.setProperty("--y", y.toFixed(2));
@@ -773,9 +787,9 @@
     .arrived .lar {
       display: none;
     }
-    /* The dots stay clear of the words above. */
+    /* The dots stay clear of the words above, and in the window. */
     .rail {
-      top: calc(50% + 28px);
+      top: calc(var(--fold, 100%) / 2 + 28px);
     }
     article,
     article.right {
@@ -794,10 +808,33 @@
       font-size: 1.08rem;
     }
     article .bubble {
+      /* Clear of the dots. */
+      max-width: calc(100% - 26px);
       margin-top: 14px;
       padding: 10px 14px;
       font-size: 0.95rem;
       line-height: 1.35;
+    }
+  }
+  @media (max-width: 899px) and (min-aspect-ratio: 4/3) {
+    article,
+    article.right {
+      right: auto;
+      width: calc(var(--words) - var(--site-gutter));
+      padding-top: 84px;
+    }
+    article h2 {
+      font-size: clamp(1.5rem, 8.2vh, 2.4rem);
+    }
+    article p {
+      margin-top: 8px;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    article .bubble {
+      max-width: none;
+      margin-top: 10px;
+      font-size: 0.9rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

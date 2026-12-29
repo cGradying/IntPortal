@@ -44,13 +44,13 @@ float free(vec2 p, float s) {
 <script lang="ts">
   // Spec 077 C14, 080 C8: the day comes off the phone and opens at its free hours.
   import Lift from "../phone/Lift.svelte";
-  import { hands, spring, U } from "../phone/hands";
+  import { hang, hands, spring } from "../phone/hands";
   import { part } from "../phone/screens";
   import { clamp, smooth } from "../story";
-  import { near, reveal, type Sight } from "./view";
+  import { off, type Sight } from "./view";
 
   const { set, lift, tidy } = hands("schedule");
-  const Z = 20;
+  const GROW = 0.055;
   /** The day from its first class to its last, in the order it has. */
   const DAY = ["class1", "free1", "class2", "free2", "class3", "free3", "class4"];
   const HOURS = [1.5, 1, 1.5];
@@ -62,28 +62,29 @@ float free(vec2 p, float s) {
   export const bands = () => light;
 
   export function play(s: number, sight: Sight, out: number) {
-    const z = Z * U;
     const e = spring((s - 0.22) / 0.14) * (1 - out);
     // As large as the screen lets the hours be, and never less than they are in the app.
-    const room = (sight.bottom - sight.top) / near(z, sight) - (END - START) - 34;
+    const room = (sight.bottom - sight.top) / (1 + GROW) - (END - START) - 34;
     const hour = clamp(room / 4, 12, 56);
     const open = HOURS.map((h, i) => h * hour * smooth(0.34 + i * 0.12, 0.5 + i * 0.12, s) * (1 - out));
     const grown = open.reduce((a, b) => a + b, 0);
     const all = HOURS.reduce((a, b) => a + b, 0) * hour;
-    const start = reveal(0, [[START, END + 4], [START, END - 200]], sight);
-    // The page goes up as the day gets longer. When even that is too long for it, it ends at the last hours.
-    const end = Math.max(0, END + all + 12 - sight.mid - (sight.bottom - sight.mid) / near(z, sight));
+    // It hangs from its first class, and the page goes up as it gets longer. What is too long for that shows its
+    // first class before and its last one after.
+    const up = (tall: number) => Math.max(0, START + tall * (1 + GROW) + 5 - sight.bottom);
+    const start = Math.min(START - sight.top - 6, up(END - START));
+    const end = up(END - START + all);
     const y = start + (Math.max(start, end) - start) * smooth(0.3, 0.68, s);
     let down = 0;
-    light = { bands: [], sides: [0, 390], z: e * z };
+    light = { bands: [], sides: [0, 390], z: off(GROW * e, sight) };
     // The day grows downwards: its first class keeps clear of what is over it.
-    const hold = (sight.mid - (START - y)) * (1 - 1 / near(e * z, sight)) + 5 * e;
+    const hold = hang(START - y, GROW * e, sight) + 5 * e;
     rows.forEach((r, i) => {
       const hours = (i - 1) / 2;
       const more = i % 2 ? open[hours] : 0;
       const top = r.y + down + hold - y;
       // What reaches an edge of the screen lies down on it first.
-      const up = e * smooth(sight.top - 26, sight.top + 4, top) * (1 - smooth(sight.bottom - 4, sight.bottom + 26, top + r.h + more));
+      const off = e * smooth(sight.top - 26, sight.top + 4, top) * (1 - smooth(sight.bottom - 4, sight.bottom + 26, top + r.h + more));
       set(r.id, "--dy", (down + hold).toFixed(2));
       if (i % 2) {
         const lit = more / (HOURS[hours] * hour);
@@ -91,15 +92,15 @@ float free(vec2 p, float s) {
         set(r.id, "--lit", lit.toFixed(3));
         light.bands.push([top, top + r.h + more]);
       }
-      lift(r.id, up, { z: Z, y, sight, hold: 0 });
+      lift(r.id, off, { grow: GROW, y, sight, hold: 0 });
       dys.set(r.id, down + hold);
       down += more;
     });
-    tidy(y, (id) => dys.get(id) ?? 0);
+    tidy(y, sight, (id) => dys.get(id) ?? 0);
     // Out over both edges of the phone, as they are seen: turned to one side, it has further to go on the other.
-    const turn = Math.tan((sight.lean * Math.PI) / 180) * z;
+    const turn = Math.tan((sight.lean * Math.PI) / 180) * light.z;
     const wide = clamp(grown / (0.3 * all)) * e;
-    const side = [Math.min(0.4 * sight.left, 40) + turn, Math.min(0.4 * sight.right, 40) - turn].map((w) => Math.max(0, w + 26) * wide);
+    const side = [sight.left, sight.right].map((free, i) => Math.max(0, (195 + Math.min(0.75 * free, 40) + (i ? -1 : 1) * GROW * sight.aside) / (1 + GROW) - 179 + (i ? -turn : turn)) * wide);
     light.sides = [16 - side[0], 374 + side[1]];
     scene?.style.setProperty("--west", `${side[0].toFixed(1)}px`);
     scene?.style.setProperty("--east", `${side[1].toFixed(1)}px`);
