@@ -242,17 +242,17 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     const all = (ring = gain(1, portal));
     // The hit: a low F, and one an octave up that closes like a mouth. What rings over that one carries the hit where
     // a speaker is too small for the F itself.
-    tone("sine", hz(41), all, 0.17, t, 0.01, 0.9, hz(29));
-    const shut = filter("lowpass", 3600, 0.5, all);
-    shut.frequency.setValueAtTime(3600, t);
+    tone("sine", hz(41), all, 0.18, t, 0.01, 0.9, hz(29));
+    const shut = filter("lowpass", 1000, 0.5, all);
+    shut.frequency.setValueAtTime(1000, t);
     shut.frequency.exponentialRampToValueAtTime(180, t + 0.4);
-    tone("sawtooth", hz(41), shut, 0.42, t, 0.01, 0.8);
+    tone("sawtooth", hz(41), shut, 0.55, t, 0.01, 0.8);
     // The portal blooms: the same chord, soft, a little behind it.
     const warm = filter("lowpass", 1500, 0.3, all);
     for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.038, t, 0.22, 2.6);
     const sides = CHORD.map(([note, x], i) => {
       const side = pan(x, all);
-      glass(note, side, 0.1, t + i * 0.006, 3.4);
+      glass(note, side, 0.105, t + i * 0.006, 3.4);
       return side;
     });
     // Air that goes out to both sides and falls.
