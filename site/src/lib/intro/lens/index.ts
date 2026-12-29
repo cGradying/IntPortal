@@ -31,8 +31,6 @@ const LAR = { h: 92, half: 74, beside: 72, near: 64, small: 0.78 };
 const SAYS = 190;
 /** How long after one part of the app the next one comes in, in ms. */
 const PART = 84;
-// The theme's own cues for it (spec 080 C11).
-const sfx = cue as (c: { is: string; at?: number; long?: number; n?: number }) => void;
 
 export default {
   name: "lens",
@@ -297,7 +295,7 @@ export default {
         slots.forEach((s, i) => {
           const off = !!ms && ms >= starts[i];
           if (off === asks[i].classList.contains("gone")) return;
-          if (off && going && starts[i] < 1e4) sfx({ is: "apart", at: clamp((s.x + s.w / 2) / W) });
+          if (off && going && starts[i] < 1e4) cue({ is: "apart", at: clamp((s.x + s.w / 2) / W) });
           for (const e of [asks[i], says[i]]) e.classList.toggle("gone", off);
         });
         apart = gone;
@@ -323,16 +321,16 @@ export default {
       if (!going) return;
       const left = (T.open - ms) / pace(ms, was, way);
       if (ms >= T.gather && ms < T.open - 60 && (!told.gather || left < told.gather * 0.7)) {
-        sfx({ is: "gather", long: left / 1000 });
+        cue({ is: "gather", long: left / 1000 });
         told.gather = left;
       }
       if (told.gather) told.gather = Math.min(told.gather, left);
       if (ms >= T.open && !told.open && ms < T.end) {
         told.open = true;
-        sfx({ is: "open" });
+        cue({ is: "open" });
       }
       const n = Math.min(10, Math.floor((ms - T.parts) / PART) + 1);
-      if (ms >= T.parts && ms < T.end && n > told.parts) sfx({ is: "part", n: (told.parts = n) - 1 });
+      if (ms >= T.parts && ms < T.end && n > told.parts) cue({ is: "part", n: (told.parts = n) - 1 });
     }
 
     /** How far the page has gone up: with its own speed, and a little on as the chat falls apart. */
@@ -450,7 +448,7 @@ export default {
         // It starts when the title is seen to be gone, not when the wheel has asked for it.
         ms = dt < 0 ? ms : tick(ms, ms ? px : seen, way, dt);
         const back = ms < before;
-        if (going && back) sfx({ is: "back" });
+        if (going && back) cue({ is: "back" });
         going = !back;
         if (back || !ms) told = { gather: 0, open: false, parts: 0 };
         return share(ms, seen, way);
