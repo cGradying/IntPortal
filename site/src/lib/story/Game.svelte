@@ -142,7 +142,7 @@ float game(vec2 p, float s) {
 
 <div class="scene" bind:this={scene}>
   {#each [...FRONTS, ...BACKS] as id (id)}<Lift screen="game" {id}><img class="rear" src={SWIRL} alt="" /></Lift>{/each}
-  {#each ["hud", "segs", "lar"] as id (id)}<Lift screen="game" {id} style="--up:2.4" />{/each}
+  {#each ["hud", "segs", "lar"] as id (id)}<Lift screen="game" {id} style="--up:3.3" />{/each}
   <div class="burst">{#each BITS as b (b.turn)}<i style="--turn:{b.turn}deg;--far:{b.far};background:{b.c}"></i>{/each}</div>
 </div>
 
