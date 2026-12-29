@@ -20,7 +20,7 @@
   {#if eager || here}
     {@render one(fixed("ground"))}
     <div class="view"><div class="roll">{#each parts as p (p.id)}{#if !p.fixed}{@render one(p)}{/if}{/each}</div></div>
-    {#each ["tabs", "fade", "now", "status"] as name (name)}{@render one(fixed(name))}{/each}
+    {#each ["tabs", "fade", "now", "status", "home"] as name (name)}{@render one(fixed(name))}{/each}
   {/if}
 </div>
 
@@ -30,7 +30,7 @@
     left: 0;
     top: 0;
     width: 390px;
-    height: 867px;
+    height: 892px;
     overflow: hidden;
     zoom: var(--zoom, 1);
     background: #0b0710;
@@ -51,7 +51,7 @@
   /* The page ends behind the bar of the class that is on, so no slice of a row shows under it. */
   .view {
     position: absolute;
-    inset: 0 0 100px;
+    inset: 0 0 125px;
     overflow: hidden;
   }
   .roll {

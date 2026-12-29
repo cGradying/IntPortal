@@ -7,9 +7,11 @@
   left: calc(var(--pad) / var(--zoom));
   top: calc(var(--pad) / var(--zoom));
   width: 390px;
-  height: 867px;
+  height: 892px;
   zoom: var(--zoom);
   transform-style: preserve-3d;
+  /* A hair above the screen, so a part that has just left it is never behind it. */
+  transform: translateZ(0.5px);
   visibility: hidden;
   pointer-events: none;
   color: var(--parch);

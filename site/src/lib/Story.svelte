@@ -23,7 +23,7 @@
   import { placed, type Intro, type Pose } from "./intro/types";
   import { answers, at, CHAPTERS, clamp, disc, lamp, played, smooth, SPAN, waves } from "./story";
   import Screen from "./phone/Screen.svelte";
-  import { CEILING, FLOOR, TALL, WIDE } from "./phone/screens";
+  import { CEILING, FLOOR, WIDE } from "./phone/screens";
   import { cast, type Sight } from "./story/view";
 
   let { intro, children }: { intro: Intro; children: Snippet } = $props();
@@ -150,6 +150,8 @@
     let turned = -1e9;
     /** How much of the stage is in the window: a short one shows its upper part. */
     let fold = 0;
+    /** How much of the phone is under the window's lower edge in a low window: LAR stands that much higher. */
+    let below = 0;
     let look: Parameters<NonNullable<typeof painter>["draw"]>[0] | undefined;
 
     /** How far the eye is from the stage, in px. The same as in the styles. */
@@ -158,16 +160,17 @@
     /** Where the phone rests in a chapter, from the middle of the stage. */
     function rest(i: number) {
       const [x, y, w, h] = words[i];
+      /** The bars at the bottom of the screen are in the window or out of it, never cut through: then it is a little lower. */
+      const clear = (top: number) => {
+        const shows = (fold - top - pad) / zoom;
+        const whole = [806, 739].find((v) => shows > v);
+        return whole && shows < 887 ? top + (shows - whole) * zoom : top;
+      };
       // On a wide screen it changes sides, and stands in the middle of the room the words leave. On a small one it
       // is always under the words, and runs off the window's lower edge.
-      if (wide) return { x: (i % 2 ? x / 2 : (x + w + W - RAIL) / 2) - W / 2, y: 30 };
+      if (wide) return { x: (i % 2 ? x / 2 : (x + w + W - RAIL) / 2) - W / 2, y: Math.max(30, clear(NAV + 2) + ph / 2 - H / 2) };
       if (sideways.matches) return { x: W / 2 - RAIL - 34 - ph * 0.225, y: NAV + 10 + ph / 2 - H / 2 };
-      let top = Math.max(y + h + UNDER, fold + 28 - ph);
-      // Its edge doesn't cut through the bars at the bottom of the screen: it is a little lower then.
-      const shows = (fold - top - pad) / zoom;
-      const clear = [806, 739].find((v) => shows > v);
-      if (clear && shows < 862) top += (shows - clear) * zoom;
-      return { x: 0, y: top + ph / 2 - H / 2 };
+      return { x: 0, y: clear(Math.max(y + h + UNDER, fold + 28 - ph)) + ph / 2 - H / 2 };
     }
 
     /** The box round a chapter's words themselves; their column is wider. */
@@ -218,7 +221,9 @@
       const room = Math.min(...words.map(([x, , w], i) => (i % 2 ? x : W - RAIL - x - w)));
       // Under the longest words, enough of its screen has to be in the window to hold what they are about.
       const left = fold - Math.max(...words.map(([, y, , h]) => y + h)) - UNDER;
-      const pw = Math.max(170, Math.round(wide ? Math.min(400, (H - 84) * 0.45, room * 0.66) : lies ? beside : Math.min(W * 0.76, 400, left * 1.28)));
+      // In a low window a whole phone would be too small to read: a larger one runs off the lower edge.
+      const tall = (H - 84) * 0.45;
+      const pw = Math.max(170, Math.round(wide ? Math.min(400, tall < 290 ? Math.min(320, 18 + (fold - NAV - 11) * 0.528) : tall, room * 0.66) : lies ? beside : Math.min(W * 0.76, 400, left * 1.28)));
       ph = (pw * 20) / 9;
       phone.style.width = `${pw}px`;
       // A real phone is about a ninth as deep as it is wide.
@@ -227,6 +232,7 @@
       zoom = (pw - 2 * pad) / WIDE;
       phone.style.setProperty("--pad", `${pad}px`);
       phone.style.setProperty("--zoom", zoom.toFixed(5));
+      phone.style.setProperty("--half", `${((ph / 2 - pad) / zoom).toFixed(2)}px`);
       const head = section.getBoundingClientRect().top + scrollY;
       section.style.setProperty("--head", `${head}px`);
       // Where they are before an intro moves them.
@@ -235,6 +241,7 @@
       painter?.size(W, H, [pw / 2, ph / 2]);
       motes?.size(W, H);
       cur = NaN;
+      below = wide ? Math.max(0, H / 2 + rest(0).y + ph / 2 - fold - 6) : 0;
       CHAPTERS.forEach((_, i) => {
         const p = rest(i);
         const [x, , w] = words[i];
@@ -328,6 +335,7 @@
       const over = still.matches ? Math.round(e) : e;
       const side = wide ? -Math.sign(a.x) + (Math.sign(a.x) - Math.sign(b.x)) * over : -1;
       lar.style.setProperty("--side", side.toFixed(3));
+      lar.style.setProperty("--rise", `${(-below * smooth(0.5, 1, p)).toFixed(1)}px`);
       // One LAR at a time (C15): while the study game is up, he is the one on its screen.
       const away = clamp(played(q, GAME) * 4) * (1 - clamp((q - GAME - 0.86) * 8));
       lar.style.opacity = ((still.matches ? alpha : wide ? 1 : 1 - smooth(0.2, 0.34, p)) * (1 - away)).toFixed(3);
@@ -351,7 +359,7 @@
       });
       // The free hours as they are seen: their light goes on over the page from there.
       const day = scenes[FREE].bands?.();
-      const ends = day && day.sides.map((x) => day.bands.map((b) => b.map((y) => cast(posed, eye(), (x - WIDE / 2) * zoom, (y - TALL / 2) * zoom, day.z * zoom))));
+      const ends = day && day.sides.map((x) => day.bands.map((b) => b.map((y) => cast(posed, eye(), (x - WIDE / 2) * zoom, y * zoom + pad - ph / 2, day.z * zoom))));
       const cx = W / 2 + x;
       const cy = H / 2 + y;
       const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
@@ -606,6 +614,7 @@
   .layer {
     position: absolute;
     inset: 0;
+    background: #0b0710;
     transform: translateX(100%);
     transition:
       transform 560ms var(--push),
@@ -635,7 +644,7 @@
     /* Beside the phone, one hand in front of it, so he hides none of its screen's words. */
     left: calc(50% + var(--side, -1) * (50% + 72px));
     bottom: 3%;
-    transform: translateX(-50%);
+    transform: translate(-50%, var(--rise, 0));
   }
 
   article {

@@ -162,7 +162,7 @@ float paste(vec2 p, float s) {
   .page {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: var(--half);
     /* The page's own px. */
     --px: calc(1px / var(--zoom));
   }

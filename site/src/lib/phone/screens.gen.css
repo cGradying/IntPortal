@@ -8,7 +8,7 @@
 .rec .end{text-align:right}
 .rec .cut{overflow:hidden;text-overflow:ellipsis}
 .rec .clock{left:30px;top:3px;font:600 13px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:#f4ecd8;font-variant-numeric:tabular-nums}
-.rec .r0{background-image:radial-gradient(32% 24% at 32% 30%, rgba(181, 65, 42, 0.5), rgba(0, 0, 0, 0) 72%), radial-gradient(30% 22% at 70% 68%, rgba(224, 138, 53, 0.2), rgba(0, 0, 0, 0) 72%);background-size:auto, auto;background-position:0% 0%, 0% 0%;transform:matrix(0.999375, -0.0353546, 0.0353546, 0.999375, -19.9641, -27.8367);transform-origin:370.5px 823.641px}
+.rec .r0{background-image:radial-gradient(32% 24% at 32% 30%, rgba(181, 65, 42, 0.5), rgba(0, 0, 0, 0) 72%), radial-gradient(30% 22% at 70% 68%, rgba(224, 138, 53, 0.2), rgba(0, 0, 0, 0) 72%);background-size:auto, auto;background-position:0% 0%, 0% 0%;transform:matrix(0.999375, -0.0353546, 0.0353546, 0.999375, -19.9641, -28.6394);transform-origin:370.5px 847.391px}
 .rec .r1{background-image:linear-gradient(rgb(11, 7, 16) 55%, rgba(0, 0, 0, 0))}
 .rec .r2{font:600 14.008px/17px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(241, 241, 243)}
 .rec .r3{background-color:rgb(245, 178, 39)}
@@ -59,7 +59,7 @@
 .rec .r1c{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(232, 176, 74)}
 .rec .r1d{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(143, 130, 150)}
 .rec .r1e{background-color:color(srgb 0.0431373 0.027451 0.0627451 / 0.86);box-shadow:rgba(244, 236, 216, 0.09) 0px -1px 0px 0px}
-.rec .r1f{background-image:radial-gradient(26% 24% at 66% 28%, rgba(232, 176, 74, 0.11), rgba(0, 0, 0, 0) 72%), radial-gradient(30% 20% at 26% 72%, rgba(224, 138, 53, 0.2), rgba(0, 0, 0, 0) 72%);background-size:auto, auto;background-position:0% 0%, 0% 0%;transform:matrix(0.994736, 0.102468, -0.102468, 0.994736, 45.2131, 63.9361);transform-origin:370.5px 823.641px}
+.rec .r1f{background-image:radial-gradient(26% 24% at 66% 28%, rgba(232, 176, 74, 0.11), rgba(0, 0, 0, 0) 72%), radial-gradient(30% 20% at 26% 72%, rgba(224, 138, 53, 0.2), rgba(0, 0, 0, 0) 72%);background-size:auto, auto;background-position:0% 0%, 0% 0%;transform:matrix(0.994736, 0.102468, -0.102468, 0.994736, 45.2131, 65.7797);transform-origin:370.5px 847.391px}
 .rec .r1g{background-color:rgb(11, 7, 16);background-image:radial-gradient(rgba(232, 176, 74, 0.13) 1px, rgba(0, 0, 0, 0) 1.2px);background-size:14px 14px}
 .rec .r1h{font:400 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
 .rec .r1i{font:800 27.999px/33px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);letter-spacing:-0.98px}

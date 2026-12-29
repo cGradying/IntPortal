@@ -72,7 +72,9 @@ float game(vec2 p, float s) {
     const e = spring((s - 0.24) / 0.12) * (1 - out);
     // The panel and LAR come off it as one piece.
     const hold = hang(170 - y, GROW * e, sight);
-    for (const id of ["segs", "hud", "lar"]) lift(id, e, { grow: GROW, y, sight, hold });
+    for (const id of ["hud", "lar"]) lift(id, e, { grow: GROW, y, sight, hold });
+    // The row over the panel stays under the status bar when the page is scrolled as far as that.
+    lift("segs", 90 - y > sight.top - 8 ? e : 0, { grow: GROW, y, sight, hold });
     tidy(y, sight);
     // The card in front, and the one that is on its way.
     const at = Math.min(ROUND - 1, Math.floor(run));

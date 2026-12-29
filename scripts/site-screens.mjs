@@ -17,9 +17,11 @@ const CHECK = process.argv.includes("--check");
 const PICTURES = CHECK && process.argv[process.argv.indexOf("--check") + 1];
 const ROOT = "site/static";
 const OUT = "site/src/lib/phone/screens.gen";
-const [W, H] = [390, 867];
-/** Android's status bar. The app leaves room for it, as on a phone. */
-const TOP = 24;
+/** Android's bars, over the app's top and bottom: the app leaves room for them, as on a phone. */
+const [TOP, BOTTOM] = [24, 25];
+const [W, H] = [390, 867 + BOTTOM];
+/** The page ends behind the bar of the class that is on, so no slice of a row shows under it (phone/Screen.svelte). */
+const END = 767;
 /** How many of his own pixels LAR's canvas is wide (src/lib/lar/sprite.ts). */
 const LAR = 106;
 /** The largest share of pixels a recording may differ in, apart from the art that moves. */
@@ -49,7 +51,7 @@ async function open() {
       return get.call(this, kind, /webgl/.test(kind) ? { ...options, preserveDrawingBuffer: true } : options);
     };
   });
-  await (await context.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: TOP, topMax: TOP } });
+  await (await context.newCDPSession(page)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: TOP, topMax: TOP, bottom: BOTTOM, bottomMax: BOTTOM } });
   await page.clock.install({ time: new Date("2026-11-16T11:42:00+08:00") });
   await page.goto(`${at}/app/`);
   await page.locator("nav.bar").waitFor({ timeout: 15000 }).catch(() => {});
@@ -470,7 +472,8 @@ function flatten({ parts, keys, W, H, LAR, only }) {
   return { parts: found, styles };
 }
 
-/** Android's status bar, drawn: the time, Wi-Fi, signal and battery. */
+/** Android's own two bars, drawn: the time, Wi-Fi, signal and battery, and the line to swipe up from. */
+const HOME = { id: "home", x: 0, y: H - BOTTOM, w: W, h: BOTTOM, fixed: true, html: "<i style='left:141px;top:12px;width:108px;height:4px;border-radius:2px;background:#f4ecd8'></i>" };
 const STATUS = {
   id: "status", x: 0, y: 0, w: W, h: TOP, fixed: true,
   html: "<b class='clock' data-k=clock>11:42</b><svg style='left:314px;top:5px;width:48px;height:14px' viewBox='0 0 48 14'><path fill='#f4ecd8' d='M8 12.6.4 4.2a11.4 11.4 0 0 1 15.2 0zM19 12.4V1.6L30 12.4zM36.6 2.2h2V1h3v1.2h2a.8.8 0 0 1 .8.8v9a.8.8 0 0 1-.8.8h-7a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8z' transform='rotate(0)'/></svg>",
@@ -498,7 +501,7 @@ for (const [id, s] of Object.entries(SCREENS)) {
   for (const n of Object.keys(parts)) if (!got.some((p) => p.id === n) && n !== "head3") throw new Error(`${id}: the app has no ${n} (${parts[n]}) any more`);
   for (const p of got) if (p.id in FIXED || p.id === "ground") p.fixed = true;
   shots[id] = await page.screenshot();
-  screens[id] = [...got, STATUS];
+  screens[id] = [...got, STATUS, HOME];
   await s.more?.(page, async (name, from) => {
     const [p] = await take([from]);
     screens[id].push({ ...p, id: name, spare: true });
@@ -538,12 +541,12 @@ if (!CHECK) {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, colorScheme: "dark" });
   await page.goto(`${at}/app/`);
   const faces = await page.evaluate(() => [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r instanceof CSSFontFaceRule).map((r) => r.cssText.replaceAll("url(\"./", `url("${r.parentStyleSheet.href.replace(/[^/]+$/, "")}`)).join("\n"));
-  await page.setContent(`<style>${faces}\nbody{margin:0;background:#000;-webkit-font-smoothing:antialiased}.rec,.page{position:absolute;inset:0;overflow:hidden}.page{bottom:${H - 767}px}${kept[1]}</style><div class="rec"></div>`);
+  await page.setContent(`<style>${faces}\nbody{margin:0;background:#000;-webkit-font-smoothing:antialiased}.rec,.page{position:absolute;inset:0;overflow:hidden}.page{bottom:${H - END}px}${kept[1]}</style><div class="rec"></div>`);
   const from = JSON.parse(kept[0]);
   let worst = 0;
   for (const [id, parts] of Object.entries(from.screens)) {
     const draw = (p) => `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">${p.html.replace(/src='(\d+)'/g, (_, i) => `src='${from.art[i]}'`)}</div>`;
-    const seen = parts.filter((p) => !p.spare && p.id !== "status");
+    const seen = parts.filter((p) => !p.spare && !["status", "home"].includes(p.id));
     const one = (n) => draw(seen.find((p) => p.id === n));
     const html = `${one("ground")}<div class="page">${seen.filter((p) => !p.fixed).map(draw).join("")}</div>${["tabs", "fade", "now"].map(one).join("")}`;
     await page.evaluate((html) => (document.querySelector(".rec").innerHTML = html), html);
