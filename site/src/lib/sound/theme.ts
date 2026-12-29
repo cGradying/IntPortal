@@ -3,6 +3,8 @@
 // same tune, on its next beat and in its chord. All of it is made in the browser. It plays into any audio context,
 // so it can be rendered to a file and measured. `sound.svelte.ts` turns it on and off.
 
+import { opening } from "./opening";
+
 export const BPM = 78;
 /** A sixteenth, in seconds. */
 export const STEP = 60 / BPM / 4;
@@ -58,7 +60,18 @@ export type Cue =
   /** LAR says something: a few quick notes, more for a longer line. */
   | { is: "lar"; long: number }
   /** Blocks fly together. */
-  | { is: "build" };
+  | { is: "build" }
+  // The phone opens (spec 080). These start at once, with what is seen, and the band makes way for them.
+  /** One bubble comes apart, `at` 0 (left) to 1 (right). */
+  | { is: "apart"; at: number }
+  /** All of it is drawn in: `long` seconds until the portal opens. Sent again, it hurries to the new end. */
+  | { is: "gather"; long: number }
+  /** The portal opens. */
+  | { is: "open" }
+  /** The `n`th part of the app lands, from 0. */
+  | { is: "part"; n: number }
+  /** It runs backwards. */
+  | { is: "back" };
 
 const hz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
@@ -165,23 +178,35 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
   let next = 0;
   let waits: Cue[] = [];
   let lastNote = -1;
+  const phone = opening(ctx, { gain, filter, tone, glass, hz, hiss, dry: top, wet });
+  /** Until when the band makes way for the opening, 0 for not at all. */
+  let away = 0;
+  const levels = (at: number, slow: number) => NAMES.forEach((n) => players[n].gain.setTargetAtTime(mix[n] * (!away ? 1 : n === "pad" ? 0.3 : 0.05), at, slow));
+  function makeWay(until: number, at: number, slow: number) {
+    away = until;
+    levels(at, slow);
+  }
+  /** The chord that sounds now, and which of the two voices has it. */
+  let sounding = -1;
+  let which = 1;
   /** Which chord sounds at a step. */
   const chord = (n: number) => CHORDS[Math.floor(n / HALF) % CHORDS.length];
 
   /** Everything the band plays on one sixteenth. */
   function beat(n: number, at: number) {
     const now = chord(n);
+    const turn = Math.floor(n / HALF) % CHORDS.length;
     const k = n % HALF;
     const bar = n % 16;
     // A little late on every other one: it leans back.
     const lazy = at + (n % 2 ? STEP * 0.12 : 0);
-    if (!k) {
-      const which = Math.floor(n / HALF) % 2;
+    if (turn !== sounding) {
+      [sounding, which] = [turn, 1 - which];
       now.pad.forEach((note, i) => voices[which].notes[i].forEach((o) => o.frequency.setValueAtTime(hz(note), at)));
       voices[which].fade.gain.setTargetAtTime(1, at, 0.5);
       voices[1 - which].fade.gain.setTargetAtTime(0, at, 0.6);
     }
-    if (mix.tune > 0.02) for (const [s, note] of TUNE[Math.floor(n / HALF) % 4]) if (s === k) glass(note, players.tune, 0.1, lazy, 2);
+    if (mix.tune > 0.02) for (const [s, note] of TUNE[turn]) if (s === k) glass(note, players.tune, 0.1, lazy, 2);
     if (mix.run > 0.02 && n % 2 === 0) glass(now.pluck[[0, 2, 4, 1, 3, 5, 2, 4, 0, 3, 1, 4, 2, 5, 3, 1][(n / 2) % 16]], players.run, bar % 8 ? 0.035 : 0.05, lazy, 0.9);
     if (mix.bass > 0.02 && [0, 6, 10].includes(bar)) {
       const f = hz(now.bass - (now.bass > 44 ? 12 : 0) + (bar === 10 ? 7 : 0));
@@ -198,6 +223,27 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
       noise(click, 0.09 + 0.05 * Math.random(), lazy, 0.03);
       tone("sine", hz(now.pluck[n % 3] - 12), players.keys, 0.02, lazy, 0.003, 0.08);
     }
+  }
+
+  /** The phone's opening. False for a cue that isn't part of it. */
+  function opens(cue: Cue, at: number) {
+    if (cue.is === "apart") phone.apart(cue.at, at);
+    else if (cue.is === "part") phone.part(cue.n, at);
+    else if (cue.is === "gather") {
+      phone.gather(cue.long, at);
+      // It comes back by itself, should nothing open after all.
+      makeWay(at + cue.long + 0.5, at, 0.18);
+    } else if (cue.is === "open") {
+      phone.open(at);
+      makeWay(at + 0.5, at, 0.05);
+      // The hit is the first beat of the tune: the band comes back in on it, in F.
+      step = Math.max(0, Math.ceil((next - at) / STEP));
+      next = at + step * STEP;
+    } else if (cue.is === "back") {
+      phone.back(at);
+      makeWay(at + 0.3, at, 0.18);
+    } else return false;
+    return true;
   }
 
   function perform(cue: Cue, at: number) {
@@ -220,11 +266,12 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
     /** Who plays, and how open the sound is, 0 (far away) to 1. */
     set(to: Mix, open: number, at: number) {
       mix = to;
-      for (const n of NAMES) players[n].gain.setTargetAtTime(to[n], at, 0.7);
+      levels(at, away ? 0.18 : 0.7);
       veil.frequency.setTargetAtTime(520 + 1100 * open, at, 0.9);
     },
-    /** Plays on the next beat. Many notes at once are one. */
+    /** Plays on the next beat, but for the phone's opening. Many notes at once are one. */
     cue(cue: Cue, at: number) {
+      if (opens(cue, at)) return;
       if (cue.is === "note") {
         if (at - lastNote < STEP * 0.9) return;
         lastNote = at;
@@ -235,7 +282,9 @@ export function theme(ctx: BaseAudioContext, out: AudioNode) {
     play(now: number, ahead = 0.16) {
       // Back after a rest: the band goes on from there, it doesn't catch up.
       if (next < now) next = now + 0.05;
+      phone.play(now + ahead);
       while (next < now + ahead) {
+        if (away && next >= away && step % 4 === 0) makeWay(0, next, 0.6);
         beat(step, next);
         const due = waits;
         waits = [];
