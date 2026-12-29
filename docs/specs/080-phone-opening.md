@@ -1,0 +1,55 @@
+# 080 The phone opens
+
+**Status:** building (the owner asked for it, 2026-12-30, with a picture of answers cut in half under the glass)
+
+## What changes for the student
+
+On the home page, the group chat falls apart into pixels, the pixels open a portal in the phone, and the app is there. The app on that phone is the app's own interface, sharp at every size, not a picture of it. Nothing on it is cut in half.
+
+## Direction and references
+
+- The owner, 2026-12-30: "furnish the phone animation in the website, it looks like a lot of clipping, redo the whole UI and make sure it looks good in multiple viewports. It should be a functionable 1 to 1, but not the function, just the front". "Integrate where those texts fade into pixels or particles that would open a cinematic portal and open the app, instead of a manual transition. Also let's work on the sfx on this transition."
+- It replaces the way the chat goes into the phone in [077](077-website-v5.md) C19, and the pictures and pieces of its C10 and C14.
+
+## Keep
+
+- The first screen as it is before it scrolls: the table, the phone as a window that follows the mouse, LAR and what he says, the button.
+- The five chapters, their words, colours and grounds, the rail, the one theme and its button, off until asked for.
+- No figure and no flight through a portal: it opens on the phone, and the visitor stays where they are.
+
+## Behaviour
+
+- **C1. The page scrolls like a page first.** The title goes up with it and the group chat comes from below, at the page's own speed. The phone answers what passes behind it, as before.
+- **C2. Then it plays by itself.** Once the title is gone, the opening runs on its own clock, about three and a half seconds, whatever the wheel does. Scrolling on makes it faster, never slower, and never skips to a half-open app. Scrolling back to the title plays it backwards, quickly.
+- **C3. The text falls apart.** Every bubble and answer turns into its own pixels where it stands, and they come loose, nearest the phone first. They circle the phone, some in front of it and some behind, heat up through the portal's colours, and go into the glass.
+- **C4. The portal opens.** The glass fills with the portal's fire. When the last pixels are in, there is one held moment, then it opens from the middle outwards. A ring of light runs over the page's dots, and the phone answers with one push.
+- **C5. The app opens in it.** Its own parts come in one after the other, and the phone goes to its place for the first chapter.
+- **C6. Nothing is cut.** From the moment it falls apart until the chapter has settled, no text is cut by the phone's edge, by the window or by another text. No bubble is ever on top of the app.
+- **C7. The app's own interface.** Every screen on the phone is recorded from the app itself: its text is text, its icons are drawings, at any size and pixel density. A script records it again when the app changes.
+- **C8. What lifts off the phone is the interface itself,** never a copy over a hole. It stays readable, whole, and clear of the words.
+- **C9. One layout on small screens.** The words are on top and the phone under them in every chapter, and its screen is scrolled to the part the words are about.
+- **C10. Every window from 320 to 2560 px,** upright and sideways, short and tall.
+
+## Sound
+
+Only while the page's sound is on. All of it is made in the browser, in the theme's key.
+
+- **C11.** The text falls apart in fine grains, panned to where it stands. The gathering is one rising breath with a low note under it. The opening is a soft deep hit, a chord of the theme's glass, and air. The app's parts land on quiet notes of the same chord. The theme ducks for it and comes back.
+- **C12.** Each part of the sound starts with what is seen, so it stays in time when the opening runs faster. Backwards it is one short breath.
+
+## Motion and Reduce Motion
+
+With Reduce Motion nothing falls apart: the first screen fades to the first chapter, as in 077. Without WebGL the bubbles fade, and the portal opens in the glass all the same.
+
+## Test map
+
+| Criterion | Check |
+|---|---|
+| C1, C2, C5 | the built site with a wheel, a finger, a fast scroll, the rail, and back to the top |
+| C6, C8, C10 | pictures through the opening and every chapter at 16 window sizes, and a script that looks for text cut by the phone or the window |
+| C7 | the recorded screens against the app itself, pixel by pixel |
+| C11, C12 | the cues rendered to a file: length, loudness, key, and when each starts |
+
+## Open questions
+
+None.
