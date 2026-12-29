@@ -1,100 +1,39 @@
-/* Spec 077 C14: what every chapter's pieces share. Story.svelte lays .art over the phone's screen, in
-   the phone's own 3D space, and turns two numbers with the scroll: --s, how far the chapter has played,
-   and --o, how far it has left. A piece names its part of that with --a (when) and --d (how long). */
-/* This file reaches the whole page, so every rule starts at .story.
-   Laid over the phone's screen, in the phone's own 3D space. --u is 1% of the screen's width. */
+/* Spec 080 C8: what every chapter's parts share. Story.svelte lays .art over the phone's screen, in the phone's own
+   3D space and in the app's px (390 wide). --u is 1% of the screen's width.
+   This file reaches the whole page, so every rule starts at .story. */
 .story .art {
+  --u: 3.9px;
   position: absolute;
-  inset: var(--pad);
+  left: calc(var(--pad) / var(--zoom));
+  top: calc(var(--pad) / var(--zoom));
+  width: 390px;
+  height: 867px;
+  zoom: var(--zoom);
   transform-style: preserve-3d;
   visibility: hidden;
   pointer-events: none;
   color: var(--parch);
-  font-size: calc(4.3 * var(--u));
-  line-height: 1.35;
-  --s: 0;
-  --o: 0;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
 }
-.story .art.shown {
-  visibility: visible;
-}
-:where(.story .art) .m {
-  /* How far this piece's own move is, with a small overshoot, and back again as the chapter leaves. */
-  --k: calc(clamp(0, (var(--s) - var(--a)) / var(--d), 1) - 1);
-  --e: calc((1 + 2.1 * var(--k) * var(--k) * var(--k) + 1.1 * var(--k) * var(--k)) * (1 - var(--o)));
+/* A part of the screen, off it: at --e 0 it lies where the app has it. */
+.story .art .m {
   position: absolute;
-  left: 4.2%;
-  right: 4.2%;
-  opacity: calc(min((var(--s) - var(--a)) * 80, (1 - var(--o)) * 14));
-  transform: translate3d(calc(var(--x, 0) * var(--e) * var(--u)), calc(var(--y, 0) * var(--e) * var(--u)), calc(var(--z) * 1.4 * var(--e) * var(--u)));
+  visibility: hidden;
+  transform-style: preserve-3d;
+  /* --hold keeps it where it is as it gets nearer. */
+  transform: translate3d(calc(var(--x, 0) * var(--e, 0) * var(--u)), calc(var(--up, 0) * var(--e, 0) * var(--u) + (var(--dy, 0) + var(--hold, 0) - var(--y, 0)) * 1px), calc(var(--z, 0) * var(--e, 0) * var(--u)));
 }
-:where(.story .art) .hole {
+/* What lies on a part, a little higher still. */
+.story .art .on {
   position: absolute;
-  left: 4.2%;
-  right: 4.2%;
-  border-radius: calc(2.6 * var(--u));
-  background: #100a12;
-  outline: 1px dashed rgba(244, 236, 216, 0.28);
-  outline-offset: -1px;
-  opacity: calc(min((var(--s) - var(--a)) * 80, (1 - var(--o)) * 14));
+  transform: translate3d(0, calc(1px * var(--dy, 0)), calc(var(--rise, 0) * var(--u)));
 }
-:where(.story .art) p {
-  margin: 0;
-}
-:where(.story .art) small,
-:where(.story .art) em {
-  font-size: 0.8em;
-  font-style: normal;
-}
-:where(.story .art) .pixel {
-  font-size: 0.72em;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(244, 236, 216, 0.66);
-}
-:where(.story .art) .slab,
-:where(.story .art) .crop {
-  border-radius: calc(2.6 * var(--u));
-  box-shadow:
-    0 0 0 1px rgba(244, 236, 216, 0.14),
-    0 calc(9 * var(--u)) calc(14 * var(--u)) calc(-5 * var(--u)) rgba(11, 7, 16, 0.75);
-}
-:where(.story .art) .slab {
-  background: #1d1020;
-}
-:where(.story .art) .crop {
-  overflow: hidden;
-}
-:where(.story .art) .crop img {
+/* The shadow it casts on what is under it. */
+.story .art .shade {
   position: absolute;
-  left: 50%;
-  max-width: none;
-  translate: -50% 0;
-}
-:where(.story .art) .bar {
-  display: block;
-  height: calc(1.4 * var(--u));
-  margin-top: calc(3.4 * var(--u));
-  background: rgba(244, 236, 216, 0.14);
-}
-:where(.story .art) .bar i {
-  display: block;
-  height: 100%;
-  background: repeating-linear-gradient(90deg, #f5b227 0 calc(2 * var(--u)), #e09a1a calc(2 * var(--u)) calc(2.4 * var(--u)));
-}
-:where(.story .art) .box {
-  flex: none;
-  width: calc(5 * var(--u));
-  height: calc(5 * var(--u));
-  border: calc(0.5 * var(--u)) solid rgba(244, 236, 216, 0.55);
-}
-:where(.story .art) em {
-  font-weight: 600;
-  color: #e8b04a;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story .art {
-    --s: 1 !important;
-  }
+  inset: 6px;
+  border-radius: 10px;
+  box-shadow: 0 34px 44px -10px rgba(4, 2, 6, 0.75);
+  opacity: clamp(0, var(--e, 0), 1);
 }

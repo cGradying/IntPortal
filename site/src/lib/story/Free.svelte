@@ -2,32 +2,28 @@
   /** How light the stage is at `p`, px from the phone's middle: -2 to 2 around the chapter's colour, 3 and up is a spark. */
   export const ground = /* glsl */ `
 float free(vec2 p, float s) {
-  // The day is a shutter as tall as the one on the phone, in 1% of its screen's width: four classes of
-  // 18 and the three gaps between them, 11.6 for an hour. Each gap that opens lets daylight out both ways.
-  float u = (uHalf.x - 9.) / 50.;
-  vec3 gap = 11.6 * vec3(1.5, 1., 1.5) * smoothstep(vec3(0.34, 0.48, 0.62), vec3(0.5, 0.64, 0.78), vec3(s));
-  float day = 72. + gap.x + gap.y + gap.z;
-  // The pieces are nearer than the ground, so they come out larger, from the window's middle.
+  // The day on the phone goes on over the page: every free hour that opens there lets daylight out both ways,
+  // from the very edges it has on the screen (uBand), and the classes between them are slats.
+  bool west = p.x < (uEdge.x + uEdge.y) / 2.;
+  vec2 b[3] = vec2[](west ? uBand[0].xy : uBand[0].zw, west ? uBand[1].xy : uBand[1].zw, west ? uBand[2].xy : uBand[2].zw);
+  float away = max(west ? uEdge.x - p.x : p.x - uEdge.y, 0.);
+  // It fans out: to the window's edge on a phone, on and on when there is room.
   bool tall = uRes.x <= uRes.y || uRes.x * ART < 900.;
-  vec2 mid = uRes * ART / 2. - uPhone;
-  p = (p - mid) * (1. - 15.4 * u / (tall ? 900. : 1400.)) + mid;
-  // It fans out from where the free hours end (.gap): to the window's edge on a phone, on and on when there is room.
-  float side = 50. * u + max(106. - 46. * u, 0.) + min(0.3 * (uPhone.x - 50. * u - 12.), 14. * u);
-  float away = max(abs(p.x) - side, 0.);
-  float fan = 1. + away * (tall ? 1.1 / max(uPhone.x - side, 40.) : 0.42 / uHalf.x);
-  float t = (p.y / u - 26.7) / fan + day / 2.;
+  float fan = 1. + away * (tall ? 1.1 / max(west ? uEdge.x + uPhone.x : uRes.x * ART - uPhone.x - uEdge.y, 40.) : 0.42 / uHalf.x);
+  float mid = (b[0].x + b[2].y) / 2.;
+  float t = mid + (p.y - mid) / fan;
+  float slat = 0.42 * uHalf.x;
   float shut = smoothstep(0.1, 0.32, s);
   // The classes: a slat each, a little darker to its lower edge.
   float v = 0.;
-  float from = 0.;
+  float from = b[0].x - slat;
   for (int i = 0; i < 4; i++) {
-    float to = from + 18.;
-    if (t > from && t < to) v = (-0.35 - 0.9 * (t - from) / 18.) * shut;
+    float to = i < 3 ? b[i].x : b[2].y + slat;
+    if (t > from && t < to) v = (-0.35 - 0.9 * (t - from) / (to - from)) * shut;
     if (i < 3) {
-      float next = to + gap[i];
-      if (t > to && t < next) {
-        float px = min(t - to, next - t) * u * fan;
-        float shaft = noise(vec2((t - to) * 0.9 + float(i) * 31., uTime * 0.25));
+      if (t > b[i].x && t < b[i].y) {
+        float px = min(t - b[i].x, b[i].y - t) * fan;
+        float shaft = noise(vec2((t - b[i].x) * 0.24 + float(i) * 31., uTime * 0.25));
         v = 1.2 + 0.8 * shaft + 0.8 * exp(-away / 500.);
         // Brightest where it leaves the phone, and along its edges.
         float d = bayer(floor((p + uPhone) / ART));
@@ -35,7 +31,7 @@ float free(vec2 p, float s) {
         // Dust in the light.
         if (chance(floor(vec2(abs(p.x) - uTime * 14., p.y) / 6.)) > 0.996) v = 3.6;
       }
-      from = next;
+      from = b[i].y;
     }
   }
   // Clouds go by over it, slowly.
@@ -46,131 +42,108 @@ float free(vec2 p, float s) {
 </script>
 
 <script lang="ts">
-  // Spec 077 C14: the day opens at its gaps, and the free hours add up.
-  import { smooth } from "../story";
+  // Spec 077 C14, 080 C8: the day comes off the phone and opens at its free hours.
+  import Lift from "../phone/Lift.svelte";
+  import { hands, spring, U } from "../phone/hands";
+  import { part } from "../phone/screens";
+  import { clamp, smooth } from "../story";
+  import { near, reveal, type Sight } from "./view";
 
-  const FREE = [1.5, 1, 1.5];
-  /** How much of each gap is open, in hours. */
-  let open = $state([0, 0, 0]);
-  export const play = (s: number) => void (open = FREE.map((h, i) => h * smooth(0.34 + i * 0.14, 0.5 + i * 0.14, s)));
-  const sum = (n = 3) => open.slice(0, n).reduce((a, b) => a + b, 0);
-  const hours = (h: number) => [Math.floor(h) && `${Math.floor(h)}h`, h % 1 && `${Math.round((h % 1) * 60)}m`].filter(Boolean).join(" ") || "0h";
-  /** The classes, and where they are on the screen in %. */
-  const CLASSES = [
-    ["7:30AM", "9AM", "COMP 20073", "Data Structures and Algorithms", 40],
-    ["10:30AM", "12PM", "GEED 10053", "Purposive Communication", 52.7],
-    ["1PM", "2:30PM", "MATH 20013", "Discrete Structures", 65.5],
-    ["4PM", "7PM", "COMP 20083", "Object-Oriented Programming", 78.3],
-  ];
-  // What it lifts out of its screen: when, and the top and height of the gap it leaves in %.
-  const HOLES = [[0.16, 35.4, 52.2]];
+  const { set, lift, tidy } = hands("schedule");
+  const Z = 20;
+  /** The day from its first class to its last, in the order it has. */
+  const DAY = ["class1", "free1", "class2", "free2", "class3", "free3", "class4"];
+  const HOURS = [1.5, 1, 1.5];
+  const rows = DAY.map((id) => part("schedule", id));
+  const [START, END] = [rows[0].y, rows[6].y + rows[6].h];
+
+  /** Where the light leaves the screen: every free hour's top and bottom, and the two sides, in the app's px from its top left; and how far off it. */
+  let light: { bands: [number, number][]; sides: [number, number]; z: number };
+  export const bands = () => light;
+
+  export function play(s: number, sight: Sight, out: number) {
+    const z = Z * U;
+    const e = spring((s - 0.22) / 0.14) * (1 - out);
+    // As large as the screen lets the hours be, and never less than they are in the app.
+    const room = (sight.bottom - sight.top) / near(z, sight) - (END - START) - 34;
+    const hour = clamp(room / 4, 12, 56);
+    const open = HOURS.map((h, i) => h * hour * smooth(0.34 + i * 0.12, 0.5 + i * 0.12, s) * (1 - out));
+    const grown = open.reduce((a, b) => a + b, 0);
+    const all = HOURS.reduce((a, b) => a + b, 0) * hour;
+    const start = reveal(0, [[START, END + 4], [START, END - 200]], sight);
+    // The page goes up as the day gets longer. When even that is too long for it, it ends at the last hours.
+    const end = Math.max(0, END + all + 12 - sight.mid - (sight.bottom - sight.mid) / near(z, sight));
+    const y = start + (Math.max(start, end) - start) * smooth(0.3, 0.68, s);
+    let down = 0;
+    light = { bands: [], sides: [0, 390], z: e * z };
+    // The day grows downwards: its first class keeps clear of what is over it.
+    const hold = (sight.mid - (START - y)) * (1 - 1 / near(e * z, sight)) + 5 * e;
+    rows.forEach((r, i) => {
+      const hours = (i - 1) / 2;
+      const more = i % 2 ? open[hours] : 0;
+      const top = r.y + down + hold - y;
+      // What reaches an edge of the screen lies down on it first.
+      const up = e * smooth(sight.top - 26, sight.top + 4, top) * (1 - smooth(sight.bottom - 4, sight.bottom + 26, top + r.h + more));
+      set(r.id, "--dy", (down + hold).toFixed(2));
+      if (i % 2) {
+        const lit = more / (HOURS[hours] * hour);
+        set(r.id, "--h", (r.h + more).toFixed(2));
+        set(r.id, "--lit", lit.toFixed(3));
+        light.bands.push([top, top + r.h + more]);
+      }
+      lift(r.id, up, { z: Z, y, sight, hold: 0 });
+      dys.set(r.id, down + hold);
+      down += more;
+    });
+    tidy(y, (id) => dys.get(id) ?? 0);
+    // Out over both edges of the phone, as they are seen: turned to one side, it has further to go on the other.
+    const turn = Math.tan((sight.lean * Math.PI) / 180) * z;
+    const wide = clamp(grown / (0.3 * all)) * e;
+    const side = [Math.min(0.4 * sight.left, 40) + turn, Math.min(0.4 * sight.right, 40) - turn].map((w) => Math.max(0, w + 26) * wide);
+    light.sides = [16 - side[0], 374 + side[1]];
+    scene?.style.setProperty("--west", `${side[0].toFixed(1)}px`);
+    scene?.style.setProperty("--east", `${side[1].toFixed(1)}px`);
+    return y;
+  }
+  let scene: HTMLElement;
+  const dys = new Map<string, number>();
 </script>
 
-{#each HOLES as [a, top, h] (top)}<i class="hole" style="--a:{a};top:{top}%;height:{h}%"></i>{/each}
-<div class="day" style:--sum={sum().toFixed(3)}>
-  {#each FREE as h, i (i)}
-    <div class="m gap" style="--a:{0.34 + i * 0.14};--d:.16;--z:11;--n:{i + 1};--before:{sum(i).toFixed(3)};--open:{open[i].toFixed(3)};--h:{h}"><span><b>{hours(h)}</b> free</span></div>
-  {/each}
-  {#each CLASSES as [from, to, code, name, top], i (code)}
-    <div class="m slab class" style="--a:.16;--d:.18;--z:12;--n:{i};--before:{sum(i).toFixed(3)};--top:{top}%"><p><b>{from}</b><small>{to}</small></p><p><b>{code}</b><small>{name}</small></p></div>
-  {/each}
+<div class="day" bind:this={scene}>
+  {#each DAY as id (id)}<Lift screen="schedule" {id} />{/each}
 </div>
-<div class="m sum" style="--a:.34;--d:.2;--z:var(--up)"><strong>{hours(Math.round(sum() * 6) / 6)}</strong><span class="pixel">free today</span></div>
 
 <style>
   .day {
-    --text: max(4.4 * var(--u), 10px);
-    /* The same shutter as the ground's: its middle, and the height of an hour. It ends between the days
-       of the week and the tabs, so it hides neither. */
-    --mid: calc(50% + 26.7 * var(--u));
-    --hour: calc(11.6 * var(--u) * (1 - var(--o)));
-    /* The smallest phones have a tiny one on screen, so the words need more than its width. */
-    --more: min(0.6 * var(--l), 0.6 * var(--r), max(0px, 10.6 * var(--text) - 46 * var(--u)));
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
   }
-  .day .m {
-    --at: calc(var(--mid) + (var(--n) * 18 - 36) * var(--u) + (var(--before) - var(--sum) / 2) * var(--hour));
-    top: var(--at);
-    white-space: nowrap;
+  /* A free hour, on the screen or off it: the app's own row, as long as the time it is, filling with light. */
+  :global(.story [data-screen="schedule"] :is([data-part^="free"], [data-lift^="free"])) {
+    height: calc(1px * var(--h, 26)) !important;
   }
-  .day .class {
-    top: calc(var(--top) * (1 - var(--e)) + var(--at) * var(--e));
-    left: calc(4.2 * var(--u) - var(--more));
-    right: calc(4.2 * var(--u) - var(--more));
-    height: calc(18 * var(--u));
-    display: grid;
-    grid-template-columns: 4.6em 1fr;
-    align-items: center;
-    padding: 0 calc(3 * var(--u));
-    border-radius: calc(1.6 * var(--u));
-    box-shadow: inset 0 0 0 1px rgba(244, 236, 216, 0.14);
-    font-size: var(--text);
-    line-height: 1.2;
+  :global(.story [data-screen="schedule"] :is([data-part^="free"], [data-lift^="free"]) > i:not(.shade)) {
+    height: 100% !important;
+    border-color: color-mix(in srgb, #fff6dc calc(var(--lit, 0) * 100%), rgba(244, 236, 216, 0.16));
   }
-  .class b,
-  .class small {
-    display: block;
+  :global(.story [data-screen="schedule"] :is([data-part^="free"], [data-lift^="free"]) > i > b) {
+    top: calc(50% - 9.4px) !important;
+    left: 0 !important;
+    width: 100%;
+    text-align: center;
+    color: color-mix(in srgb, #10203c calc(var(--lit, 0) * 100%), #bfb3c4);
+    transform: scale(calc(1 + 0.62 * var(--lit, 0)));
   }
-  .class small {
-    font-size: 0.9em;
-    color: rgba(244, 236, 216, 0.72);
+  .day :global([data-lift^="free"] .shade) {
+    display: none;
   }
-  .class p + p b {
-    font-size: 1.12em;
-  }
-  .day .gap {
-    left: calc(-1 * var(--more) - min(0.3 * var(--l), 14 * var(--u)));
-    right: calc(-1 * var(--more) - min(0.3 * var(--r), 14 * var(--u)));
-    height: calc(var(--open) * var(--hour));
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    font-size: max(5.4 * var(--u), 11px);
-    font-weight: 600;
-    color: #10203c;
+  /* The light itself, out over both edges of the phone. */
+  :global(.story [data-screen="schedule"] :is([data-part^="free"], [data-lift^="free"]))::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-1 * var(--east, 0px)) 0 calc(-1 * var(--west, 0px));
     background: #fff6dc;
-  }
-  .gap span {
-    opacity: calc((var(--open) / var(--h) - 0.6) * 5 - var(--o) * 9);
-  }
-  .gap b {
-    font: 800 1.3em / 1 var(--site-display);
-    letter-spacing: -0.03em;
-  }
-  .sum {
-    --up: 18;
-    left: auto;
-    right: calc(-1 * min(0.8 * var(--r), 48 * var(--u)));
-    top: 7.2%;
-    display: grid;
-    justify-items: end;
-    padding: calc(4 * var(--u)) calc(5.4 * var(--u));
-    border-radius: calc(3.4 * var(--u));
-    background: #10203c;
-    box-shadow: 0 calc(9 * var(--u)) calc(14 * var(--u)) calc(-5 * var(--u)) rgba(11, 20, 46, 0.8);
-  }
-  .sum strong {
-    font: 800 3.3em / 1 var(--site-display);
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-    .sum {
-      --up: 14;
-      top: 7.4%;
-      gap: 0.2em;
-      padding: 0.8em 1.1em;
-      font-size: max(3.4 * var(--u), 8px);
-    }
-    .sum strong {
-      font-size: 2.5em;
-    }
-    .sum .pixel {
-      font-size: 1em;
-    }
+    opacity: clamp(0, var(--lit, 0) * 2.4, 1);
   }
 </style>

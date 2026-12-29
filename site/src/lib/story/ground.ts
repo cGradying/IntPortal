@@ -26,8 +26,12 @@ export type Look = {
   waves: number[];
   /** Right answers so far in the study game's run, 0 to 10. */
   run: number;
-  /** Where the marked words of the pasted message are, in px from the phone's middle. */
+  /** Where the marked words of the pasted message are, in px from the phone's middle, and how far under it the list is. */
   spots: number[];
+  list: number;
+  /** The free hours on the phone, in px from its middle: each one's top and bottom at its left end, then at its right; and where those ends are. */
+  bands: number[];
+  edges: [number, number];
   still: boolean;
 };
 
@@ -36,12 +40,12 @@ const rgb = (h: string) => `vec3(${[1, 3, 5].map((i) => (parseInt(h.slice(i, i +
 /** `scenes`: every chapter's id, tones (see `Chapter`) and pattern. */
 export const shader = (scenes: { id: string; tones: string[]; ground: string }[]) => `#version 300 es
 precision highp float;
-uniform vec2 uRes, uPhone, uHalf, uFace, uSpot[4];
+uniform vec2 uRes, uPhone, uHalf, uFace, uEdge, uSpot[4];
 uniform vec3 uLamp;
-uniform vec4 uWords[2];
+uniform vec4 uWords[2], uBand[3];
 uniform vec4 uWaves;
 uniform vec2 uPlayed;
-uniform float uTime, uT, uFar, uRun, uStill;
+uniform float uTime, uT, uFar, uRun, uStill, uList;
 uniform int uFrom;
 out vec4 o;
 const float PI = 3.14159265;
@@ -144,7 +148,7 @@ export function ground(canvas: HTMLCanvasElement, scenes: Parameters<typeof shad
   gl.useProgram(program);
   canvas.addEventListener("webglcontextlost", lost, { once: true });
   const u = (name: string) => gl.getUniformLocation(program, name);
-  const at = Object.fromEntries(["uRes", "uPhone", "uHalf", "uFace", "uLamp", "uSpot", "uWords", "uWaves", "uPlayed", "uTime", "uT", "uFar", "uRun", "uStill", "uFrom"].map((n) => [n, u(n)]));
+  const at = Object.fromEntries(["uRes", "uPhone", "uHalf", "uFace", "uLamp", "uSpot", "uList", "uBand", "uEdge", "uWords", "uWaves", "uPlayed", "uTime", "uT", "uFar", "uRun", "uStill", "uFrom"].map((n) => [n, u(n)]));
 
   return {
     /** The stage's size and half the phone's, in px. */
@@ -169,6 +173,9 @@ export function ground(canvas: HTMLCanvasElement, scenes: Parameters<typeof shad
       gl.uniform4f(at.uWaves, l.waves[0] ?? 0, l.waves[1] ?? 0, l.waves[2] ?? 0, l.waves[3] ?? 0);
       gl.uniform1f(at.uRun, l.run);
       gl.uniform2fv(at.uSpot, l.spots.length === 8 ? l.spots : new Float32Array(8));
+      gl.uniform1f(at.uList, l.list);
+      gl.uniform4fv(at.uBand, l.bands.length === 12 ? l.bands : new Float32Array(12));
+      gl.uniform2f(at.uEdge, ...l.edges);
       gl.uniform1f(at.uTime, l.still ? 0 : seconds);
       gl.uniform1f(at.uStill, +l.still);
       gl.clearColor(0, 0, 0, 0);

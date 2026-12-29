@@ -1,0 +1,140 @@
+/* Made by scripts/site-screens.mjs from the app itself. Don't edit it. */
+.rec i,.rec b,.rec svg,.rec img{position:absolute;display:block;box-sizing:border-box;margin:0;font-style:normal}
+.rec b{white-space:pre}
+.rec u{text-decoration:none}
+.rec svg{overflow:visible}
+.rec img{max-width:none;image-rendering:pixelated}
+.rec .mid{text-align:center}
+.rec .end{text-align:right}
+.rec .cut{overflow:hidden;text-overflow:ellipsis}
+.rec .clock{left:30px;top:3px;font:600 13px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:#f4ecd8;font-variant-numeric:tabular-nums}
+.rec .r0{background-image:radial-gradient(32% 24% at 32% 30%, rgba(181, 65, 42, 0.5), rgba(0, 0, 0, 0) 72%), radial-gradient(30% 22% at 70% 68%, rgba(224, 138, 53, 0.2), rgba(0, 0, 0, 0) 72%);background-size:auto, auto;background-position:0% 0%, 0% 0%;transform:matrix(0.999375, -0.0353546, 0.0353546, 0.999375, -19.9641, -27.8367);transform-origin:370.5px 823.641px}
+.rec .r1{background-image:linear-gradient(rgb(11, 7, 16) 55%, rgba(0, 0, 0, 0))}
+.rec .r2{font:600 14.008px/17px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(241, 241, 243)}
+.rec .r3{background-color:rgb(245, 178, 39)}
+.rec .r4{font:700 14.008px/17px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(245, 178, 39);font-variant-numeric:tabular-nums}
+.rec .r5{background-color:rgb(8, 5, 11);box-shadow:rgba(0, 0, 0, 0.35) 0px 10px 28px 0px, rgba(255, 255, 255, 0.07) 0px 0px 0px 1px inset;border-radius:16px}
+.rec .r6{font:800 21.998px/26px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);letter-spacing:-0.7699px}
+.rec .r7{font:400 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150)}
+.rec .r8{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(143, 130, 150);letter-spacing:0.7201px}
+.rec .r9{font:800 21.998px/26px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(224, 105, 126);letter-spacing:-0.22px}
+.rec .ra{font:400 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216)}
+.rec .rb{font:400 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .rc{font:800 40.001px/47px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);letter-spacing:-1.2px}
+.rec .rd{font:400 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .re{background-image:repeating-linear-gradient(90deg, rgb(232, 176, 74) 0px, rgb(232, 176, 74) 6px, color(srgb 0.909804 0.690196 0.290196 / 0.7) 6px, color(srgb 0.909804 0.690196 0.290196 / 0.7) 8px);translate:-20%;transform-origin:179px 2px}
+.rec .rf{background-color:rgb(18, 9, 20)}
+.rec .rg{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.35) 0px 10px 30px 0px;clip-path:polygon(0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px))}
+.rec .rh{background-color:rgb(232, 176, 74);clip-path:polygon(35% 0px, 65% 0px, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0px 65%, 0px 35%, 35% 35%)}
+.rec .ri{font:700 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(232, 176, 74)}
+.rec .rj{background-color:rgb(18, 9, 20);box-shadow:rgb(143, 130, 150) 0px 0px 0px 2px inset;clip-path:polygon(0px 2px, 2px 2px, 2px 0px, calc(100% - 2px) 0px, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0px calc(100% - 2px))}
+.rec .rk{font:700 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .rl{background-color:rgb(18, 9, 20);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;border-radius:10px}
+.rec .rm{font:700 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216)}
+.rec .rn{font:700 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(240, 122, 110)}
+.rec .ro{font:700 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(232, 176, 74)}
+.rec .rp{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;clip-path:polygon(0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px))}
+.rec .rq{font:600 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(232, 176, 74);font-variant-numeric:tabular-nums}
+.rec .rr{font:400 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150)}
+.rec .rs{font:700 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);font-variant-numeric:tabular-nums}
+.rec .rt{font:500 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150);font-variant-numeric:tabular-nums}
+.rec .ru{background-color:rgb(126, 163, 224);border-radius:3px}
+.rec .rv{font:400 14.008px/17px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .rw{background-color:rgb(23, 11, 26);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;border-radius:10px;opacity:0.5;overflow:hidden}
+.rec .rx{background-image:radial-gradient(color(srgb 0.909804 0.690196 0.290196 / 0.35) 1px, rgba(0, 0, 0, 0) 1.2px);background-size:5px 5px;border-radius:10px;opacity:0.35}
+.rec .ry{background-color:rgb(224, 105, 126);border-radius:3px}
+.rec .rz{font:400 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(18, 10, 6);letter-spacing:0.7201px}
+.rec .r10{background-color:rgb(232, 176, 74)}
+.rec .r11{background-image:linear-gradient(100deg, rgba(0, 0, 0, 0) 30%, color(srgb 0.909804 0.690196 0.290196 / 0.28) 50%, rgba(0, 0, 0, 0) 70%);translate:-100%;transform-origin:179px 33px}
+.rec .r12{background-color:rgb(23, 11, 26);box-shadow:rgb(232, 176, 74) 0px 0px 0px 1.5px inset, rgba(232, 176, 74, 0.14) 0px 6px 18px 0px;border-radius:10px;overflow:hidden}
+.rec .r13{background-image:radial-gradient(color(srgb 0.909804 0.690196 0.290196 / 0.35) 1px, rgba(0, 0, 0, 0) 1.2px);background-size:5px 5px;border-radius:10px}
+.rec .r14{background-color:rgb(23, 11, 26);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;border-radius:10px;overflow:hidden}
+.rec .r15{font:700 14.008px/17px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216)}
+.rec .r16{font:400 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150)}
+.rec .r17{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgb(232, 176, 74) 3px 0px 0px 0px inset;clip-path:polygon(0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px))}
+.rec .r18{font:700 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150);letter-spacing:0.7201px}
+.rec .r19{font:800 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);font-variant-numeric:tabular-nums}
+.rec .r1a{background-color:rgba(232, 176, 74, 0.14);clip-path:polygon(0px 3px, 3px 3px, 3px 0px, calc(100% - 3px) 0px, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0px calc(100% - 3px));translate:-50%;transform-origin:26px 22px}
+.rec .r1b{translate:0%;transform-origin:37.3984px 22px}
+.rec .r1c{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(232, 176, 74)}
+.rec .r1d{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(143, 130, 150)}
+.rec .r1e{background-color:color(srgb 0.0431373 0.027451 0.0627451 / 0.86);box-shadow:rgba(244, 236, 216, 0.09) 0px -1px 0px 0px}
+.rec .r1f{background-image:radial-gradient(26% 24% at 66% 28%, rgba(232, 176, 74, 0.11), rgba(0, 0, 0, 0) 72%), radial-gradient(30% 20% at 26% 72%, rgba(224, 138, 53, 0.2), rgba(0, 0, 0, 0) 72%);background-size:auto, auto;background-position:0% 0%, 0% 0%;transform:matrix(0.994736, 0.102468, -0.102468, 0.994736, 45.2131, 63.9361);transform-origin:370.5px 823.641px}
+.rec .r1g{background-color:rgb(11, 7, 16);background-image:radial-gradient(rgba(232, 176, 74, 0.13) 1px, rgba(0, 0, 0, 0) 1.2px);background-size:14px 14px}
+.rec .r1h{font:400 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .r1i{font:800 27.999px/33px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);letter-spacing:-0.98px}
+.rec .r1j{font:600 9.996px/12px "Pixelify Sans", ui-monospace, monospace;color:rgb(143, 130, 150);letter-spacing:0.5998px}
+.rec .r1k{background-color:rgb(232, 176, 74);outline:1px solid rgb(244, 236, 216)}
+.rec .r1l{background-color:color(srgb 0.212392 0.177726 0.201412);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset}
+.rec .r1m{background-color:rgb(18, 9, 20);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset}
+.rec .r1n{font:700 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(18, 10, 6)}
+.rec .r1o{background-color:rgb(232, 176, 74);border-radius:10px}
+.rec .r1p{font:700 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .r1q{background-color:rgb(23, 11, 26);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;border-radius:10px}
+.rec .r1r{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(18, 10, 6)}
+.rec .r1s{font:700 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(18, 10, 6);font-variant-numeric:tabular-nums}
+.rec .r1t{background-color:rgb(18, 10, 6)}
+.rec .r1u{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(191, 179, 196)}
+.rec .r1v{font:700 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);font-variant-numeric:tabular-nums}
+.rec .r1w{background-color:rgb(143, 130, 150)}
+.rec .r1x{font:700 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196);font-variant-numeric:tabular-nums}
+.rec .r1y{background-color:color(srgb 0.218824 0.246667 0.358431);border-radius:3px}
+.rec .r1z{background-color:rgb(18, 9, 20);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.1) 0px -2px 0px 0px inset;clip-path:polygon(0px 3px, 3px 3px, 3px 0px, calc(100% - 3px) 0px, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0px calc(100% - 3px))}
+.rec .r20{font:600 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .r21{border:1px dashed rgba(244, 236, 216, 0.16)}
+.rec .r22{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgb(232, 176, 74) 0px 0px 0px 2px inset;clip-path:polygon(0px 3px, 3px 3px, 3px 0px, calc(100% - 3px) 0px, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0px calc(100% - 3px))}
+.rec .r23{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.1) 0px -2px 0px 0px inset;clip-path:polygon(0px 3px, 3px 3px, 3px 0px, calc(100% - 3px) 0px, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0px calc(100% - 3px))}
+.rec .r24{translate:100%;transform-origin:37.3984px 22px}
+.rec .r25{font:600 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(143, 130, 150);letter-spacing:0.7201px;font-variant-numeric:tabular-nums}
+.rec .r26{background-color:rgb(18, 9, 20);box-shadow:rgb(232, 176, 74) 0px 0px 0px 2px inset}
+.rec .r27{background-color:rgb(18, 9, 20);box-shadow:rgba(244, 236, 216, 0.16) 0px 0px 0px 1px inset}
+.rec .r28{font:700 21.998px/26px "Pixelify Sans", ui-monospace, monospace;color:rgb(244, 236, 216)}
+.rec .r29{box-shadow:rgb(244, 236, 216) 0px 0px 0px 2px inset;opacity:0.6;rotate:-4deg;transform-origin:22px 15px}
+.rec .r2a{background-color:rgba(11, 7, 16, 0.8);box-shadow:rgba(244, 236, 216, 0.22) 0px 0px 0px 1px inset}
+.rec .r2b{font:500 9.996px/12px "Pixelify Sans", ui-monospace, monospace;color:rgba(244, 236, 216, 0.75);letter-spacing:0.5998px}
+.rec .r2c{background-color:rgb(181, 65, 42)}
+.rec .r2d{background-color:rgba(244, 236, 216, 0.16)}
+.rec .r2e{scale:1;transform-origin:40px 10.5px}
+.rec .r2f{background-color:rgba(11, 7, 16, 0.55)}
+.rec .r2g{background-color:rgb(23, 5, 9);clip-path:polygon(0px 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0px, calc(100% - 6px) 0px, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0px calc(100% - 6px))}
+.rec .r2h{font:600 15.997px/19px "Pixelify Sans", ui-monospace, monospace;color:rgb(244, 236, 216)}
+.rec .r2i{background-color:rgb(23, 11, 26);box-shadow:rgba(244, 236, 216, 0.16) 0px 0px 0px 1px inset}
+.rec .r2j{background-color:rgb(23, 5, 9);box-shadow:rgb(204, 161, 40) 0px 0px 0px 2px inset;clip-path:polygon(0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px));filter:brightness(0.7)}
+.rec .r2k{background-color:rgb(23, 5, 9);box-shadow:rgb(204, 161, 40) 0px 0px 0px 2px inset;clip-path:polygon(0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px))}
+.rec .r2l{font:800 27.999px/33px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);letter-spacing:-0.56px}
+.rec .r2m{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgba(244, 236, 216, 0.16) 0px 0px 0px 1px inset, rgba(244, 236, 216, 0.09) 0px -4px 0px 0px inset;clip-path:polygon(0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0px calc(100% - 8px))}
+.rec .r2n{font:900 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(240, 122, 110)}
+.rec .r2o{font:600 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150)}
+.rec .r2p{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgba(244, 236, 216, 0.16) 0px 0px 0px 1px inset, color(srgb 0.647529 0.483137 0.229961) 0px -5px 0px 0px inset;clip-path:polygon(0px 3px, 3px 3px, 3px 0px, calc(100% - 3px) 0px, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0px calc(100% - 3px));opacity:0.45}
+.rec .r2q{font:900 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216)}
+.rec .r2r{translate:300%;transform-origin:37.3984px 22px}
+.rec .r2s{font:400 18.003px/21px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216)}
+.rec .r2t{border-top:1px solid rgba(244, 236, 216, 0.09)}
+.rec .r2u{background-image:linear-gradient(rgb(29, 16, 34), rgb(23, 11, 26));box-shadow:rgba(244, 236, 216, 0.16) 0px 0px 0px 1px inset, color(srgb 0.647529 0.483137 0.229961) 0px -5px 0px 0px inset;clip-path:polygon(0px 3px, 3px 3px, 3px 0px, calc(100% - 3px) 0px, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0px calc(100% - 3px))}
+.rec .r2v{background-color:rgb(232, 176, 74);box-shadow:rgba(0, 0, 0, 0.22) 0px -3px 0px 0px inset}
+.rec .r2w{font:700 21.998px/26px "Pixelify Sans", ui-monospace, monospace;color:rgb(245, 178, 39)}
+.rec .r2x{box-shadow:rgb(245, 178, 39) 0px 0px 0px 2px inset;rotate:-4deg;transform-origin:22px 15px}
+.rec .r2y{font:600 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150);letter-spacing:0.7201px}
+.rec .r2z{font:600 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(18, 10, 6)}
+.rec .r30{background-color:rgb(232, 176, 74);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;border-radius:16px}
+.rec .r31{font:600 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .r32{background-color:rgb(23, 11, 26);box-shadow:rgba(244, 236, 216, 0.09) 0px 0px 0px 1px inset;border-radius:16px}
+.rec .r33{font:700 12.002px/14px "Pixelify Sans", ui-monospace, monospace;color:rgb(232, 176, 74);letter-spacing:0.7201px;font-variant-numeric:tabular-nums}
+.rec .r34{box-shadow:rgb(232, 176, 74) 0px 0px 0px 2px inset;transform:matrix(0.997564, -0.0697565, 0.0697565, 0.997564, 0, 0);transform-origin:56.1797px 9px}
+.rec .r35{font:700 9.996px/12px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196);font-variant-numeric:tabular-nums}
+.rec .r36{translate:0px 4px;transform-origin:12.0391px 7px}
+.rec .r37{font:700 9.996px/12px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(232, 176, 74);font-variant-numeric:tabular-nums}
+.rec .r38{translate:-100% 4px;transform-origin:12.0391px 7px}
+.rec .r39{font:800 27.999px/33px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);font-variant-numeric:tabular-nums}
+.rec .r3a{font:700 14.008px/17px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(191, 179, 196)}
+.rec .r3b{font:400 16px/19.2px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216)}
+.rec .r3c{font:400 16px/19.2px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(117, 117, 117)}
+.rec .r3d{font:400 12.002px/15px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150);font-variant-numeric:tabular-nums}
+.rec .r3e{font:800 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(88, 199, 146);font-variant-numeric:tabular-nums}
+.rec .r3f{box-shadow:rgb(88, 199, 146) 0px 0px 0px 2px inset;transform:matrix(0.997564, -0.0697565, 0.0697565, 0.997564, 0, 0);transform-origin:27px 15.1953px}
+.rec .r3g{background-color:rgb(18, 9, 20);border-radius:10px}
+.rec .r3h{background-color:rgb(95, 191, 156);border-radius:3px}
+.rec .r3i{background-color:rgb(224, 176, 74);border-radius:3px}
+.rec .r3j{font:400 13.005px/16px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(143, 130, 150);font-variant-numeric:tabular-nums}
+.rec .r3k{font:700 15.997px/18px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;color:rgb(244, 236, 216);font-variant-numeric:tabular-nums}
+.rec .r3l{translate:200%;transform-origin:37.3984px 22px}

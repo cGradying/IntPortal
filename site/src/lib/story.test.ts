@@ -1,6 +1,7 @@
 // @ts-expect-error no @types/node here, as in the app
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SCREENS } from "./phone/screens";
 import { answers, at, CHAPTERS, disc, lamp, OWN, played, RUN, SENT, waves } from "./story";
 
 describe("077 C10 the story", () => {
@@ -16,9 +17,8 @@ describe("077 C10 the story", () => {
     expect([0.7, 1, 1.7, 3].map((q) => +played(q, 1).toFixed(2))).toEqual([0, 0.3, 1, 1]);
     expect(at(0.7).t).toBe(0);
   });
-  it("names media that exists", () => {
-    const media = Object.keys(import.meta.glob("/static/media/*"));
-    for (const c of CHAPTERS) expect(media, c.id).toContain(`/static${c.src}`);
+  it("shows screens that are recorded", () => {
+    for (const c of CHAPTERS) expect(SCREENS[c.screen].map((p) => p.id), c.id).toEqual(expect.arrayContaining(["ground", "status", "tabs", "now"]));
   });
 });
 
@@ -32,7 +32,7 @@ describe("077 C17 the stage inverts with the bonus", () => {
   it("sends one wave per step of the bonus, and one more to put the colours back", () => {
     const full = (s: number, leaving = 0) => waves(s, leaving).filter((r) => r === 1).length;
     expect(waves(0.3, 0)).toEqual([]);
-    expect([full(0.65), full(0.8), full(1)]).toEqual([1, 2, 3]);
+    expect([full(0.69), full(0.82), full(1)]).toEqual([1, 2, 3]);
     // Back to normal while the next chapter's colour is still on its way.
     expect(full(1, 0.55)).toBe(4);
   });

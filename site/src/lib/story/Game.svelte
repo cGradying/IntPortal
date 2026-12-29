@@ -17,221 +17,122 @@ float game(vec2 p, float s) {
 </script>
 
 <script lang="ts">
-  // Spec 077 C14: ten cards go round the phone. Each one is answered as it comes to the front, turned
-  // over to its points, and goes back behind, and the bonus climbs with the run.
-  import { mult } from "$app_lib/study/game";
-  import { answers, RUN } from "../story";
+  // Spec 077 C14, 080 C8: a round of the study game. Each card is answered, comes off the pile, goes round the phone
+  // and back behind it, and the score panel climbs with the run by the app's own rules.
+  import { mult, toNext } from "$app_lib/study/game";
+  import { pixels } from "$app_lib/pixelNum";
+  import Lift from "../phone/Lift.svelte";
+  import { hands, spring } from "../phone/hands";
+  import { answers, clamp, RUN, smooth } from "../story";
+  import { reveal, type Sight } from "./view";
 
-  let run = $state(0);
-  export const play = (s: number) => void (run = answers(s));
-  const now = $derived(RUN[Math.round(run)]);
-  const POINTS = RUN.slice(1).map((r, i) => r.score - RUN[i].score);
-  // What it lifts out of its screen: when, and the top and height of the gap it leaves in %.
-  const HOLES = [[0.14, 29.6, 34.2], [0.22, 12.8, 6.8]];
-  const BITS = Array.from({ length: 18 }, (_, i) => ({ turn: (i / 18) * 360 + (i % 3) * 9, far: 0.6 + ((i * 37) % 40) / 100, c: ["#f5b227", "#fff6dc", "#7a1128"][i % 3] }));
+  const { say, draw, dress, set, lift, tidy } = hands("game");
+  const FRONTS = ["card", "card1", "card2", "card3", "card4"];
+  const BACKS = ["back0", "back1", "back2", "back3", "back4"];
+  /** The round is as long as the run, and one more. */
+  const ROUND = RUN.length;
+  const SAID = ["Tara, simulan natin!", "Tama!", "Galing!", "Tatlo na!", "Sige pa!", "Ayos!", "Anim na!", "Tama!", "Bilis mo!", "Galing!", "Sampu na!"];
+  const GOLD = "#f5b227";
+  const BITS = Array.from({ length: 18 }, (_, i) => ({ turn: (i / 18) * 360 + (i % 3) * 9, far: 0.6 + ((i * 37) % 40) / 100, c: [GOLD, "#fff6dc", "#7a1128"][i % 3] }));
+  let scene: HTMLElement;
+
+  export function play(s: number, sight: Sight, out: number) {
+    const run = answers(s);
+    const right = Math.round(run);
+    const { score, streak } = RUN[right];
+    const m = mult(streak);
+    const next = toNext(streak);
+
+    // The panel.
+    say("mult", `x${m}`);
+    dress("mult", "color", m > 1 ? GOLD : "#f4ecd8");
+    draw("mult", `${m > 1}`, (el) => (el.parentElement!.style.cssText += `;opacity:${m > 1 ? 1 : 0.6};color:${m > 1 ? GOLD : "#f4ecd8"}`));
+    say("next", next ? `x${m + 1} in ${next.need}` : "Max combo");
+    say("line", SAID[right]);
+    say("count", `${Math.min(right + 1, ROUND)} / ${ROUND}`);
+    const digits = pixels(`${score}`);
+    // As in the app, the panel's middle makes room for a longer score.
+    const room = Math.max(0, digits.w * 3 - 40);
+    dress("track", "width", `${154 - room}px`);
+    dress("meter", "width", `${(next?.frac ?? 1) * (154 - room)}px`);
+    for (const k of ["ring", "heat"]) dress(k, "translate", `${-room}px`);
+    draw("score", `${score}`, (el) => {
+      el.innerHTML = `<svg style="right:0;top:0;width:${digits.w * 3}px;height:21px" viewBox="0 0 ${digits.w} 7" shape-rendering="crispEdges"><path fill="${GOLD}" d="${digits.on.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join("")}"/></svg>`;
+    });
+    draw("segs", `${right}`, (el) => {
+      const w = (358 - 3 * (ROUND - 1)) / ROUND;
+      el.innerHTML = Array.from({ length: ROUND }, (_, i) => `<i style="left:${(i * (w + 3)).toFixed(2)}px;top:0;width:${w.toFixed(2)}px;height:12px;${i < right ? "background:#e8b04a" : `background:#120914;box-shadow:inset 0 0 0 ${i === right ? "2px #e8b04a" : "1px rgba(244,236,216,.16)"}`}"></i>`).join("");
+    });
+
+    const y = reveal(130, [[36, 560], [84, 560], [106, 470], [254, 470]], sight);
+    const e = spring((s - 0.24) / 0.12) * (1 - out);
+    lift("hud", e, { z: 26, y, sight });
+    tidy(y);
+    // The card in front, and the one that is on its way.
+    const at = Math.min(ROUND - 1, Math.floor(run));
+    const way = run - at;
+    const last = at === ROUND - 1;
+    // The first is turned over before it is answered, the last one after the run: its answer stays.
+    const turned = at ? smooth(0, 0.4, way) : smooth(0.31, 0.39, s);
+    const face = last ? smooth(0.86, 0.95, s) : turned;
+    const go = last ? 0 : smooth(0.45, 1, way);
+    const now = at % FRONTS.length;
+    const then = (at + 1) % FRONTS.length;
+    for (const [i, id] of [...FRONTS, ...BACKS].entries()) {
+      const front = i < FRONTS.length;
+      const n = i % FRONTS.length;
+      const shows = n === now ? (front ? face < 0.5 : face >= 0.5) : front && n === then && go > 0.02;
+      lift(id, n === now ? e : e * 0.9, { z: 22, y, sight, gone: !shows });
+      if (!shows) continue;
+      const mine = n === now;
+      // A turn on its own middle, then the way round the phone, to the side the words are not on.
+      const flip = mine ? (front ? face * 180 : (face - 1) * 180) : 0;
+      set(id, "--turn", `${flip.toFixed(1)}deg`);
+      set(id, "--go", mine ? go.toFixed(4) : "0");
+    }
+    set("rated", "opacity", face >= 0.5 && go < 0.3 ? "1" : "0");
+    scene.style.setProperty("--run", clamp(run / 10).toFixed(4));
+    scene.style.setProperty("--s", s.toFixed(4));
+    scene.style.setProperty("--o", out.toFixed(4));
+    scene.style.setProperty("--y", y.toFixed(2));
+    scene.style.setProperty("--room", `${Math.min(sight.left, 120).toFixed(0)}px`);
+    return y;
+  }
 </script>
 
-{#each HOLES as [a, top, h] (top)}<i class="hole" style="--a:{a};top:{top}%;height:{h}%"></i>{/each}
-<div class="wheel" style:--run={run.toFixed(3)}>
-  {#each POINTS as points, n (n)}
-    <div class="one" style="--n:{n}"><div><i class="back"></i><b class="face pixel">+{points}</b></div></div>
-  {/each}
+<div class="scene" bind:this={scene}>
+  {#each FRONTS as id, i (id)}<Lift screen="game" {id} /><Lift screen="game" id={BACKS[i]} />{/each}
+  <Lift screen="game" id="hud" />
+  <div class="burst">{#each BITS as b (b.turn)}<i style="--turn:{b.turn}deg;--far:{b.far};background:{b.c}"></i>{/each}</div>
 </div>
-<div class="m deal" style="--a:.14;--d:.2;--z:30">
-  <div class="flip">
-    <p><span class="pixel">Data structures</span><b>Big-O of merge sort</b></p>
-    <p class="answer"><span class="pixel">Answer</span><b>O(n log n)</b></p>
-  </div>
-</div>
-<div class="m hud" style="--a:.22;--d:.16;--z:var(--up)">
-  {#key mult(now.streak)}<strong class="pixel stamp">x{mult(now.streak)}</strong>{/key}
-  <span class="pixel"><small>score</small>{now.score}</span>
-</div>
-<div class="burst">{#each BITS as b (b.turn)}<i style="--turn:{b.turn}deg;--far:{b.far};background:{b.c}"></i>{/each}</div>
 
 <style>
-  .wheel,
-  .burst {
-    /* As wide as the room beside the phone lets it be, so a card never reaches the words. */
-    --reach: calc(50 * var(--u) + min(var(--l), var(--r), 30 * var(--u)));
-  }
-  .wheel {
-    --k: calc(clamp(0, (var(--s) - 0.16) / 0.2, 1) - 1);
-    --e: calc((1 + 2.1 * var(--k) * var(--k) * var(--k) + 1.1 * var(--k) * var(--k)) * (1 - var(--o)));
-    position: absolute;
-    left: 50%;
-    /* Low on the screen, or as low as the window shows of it. */
-    top: min(71%, 100% - var(--b) - 17 * var(--u));
-    transform-style: preserve-3d;
-    transform: rotateX(-9deg) rotateZ(-3deg);
-  }
-  .one,
-  .one div {
-    transform-style: preserve-3d;
-  }
-  .one {
-    --w: calc(17 * var(--u));
-    position: absolute;
-    width: var(--w);
-    height: calc(var(--w) * 1.42);
-    left: calc(var(--w) / -2);
-    top: calc(var(--w) * -0.71);
-    /* Gone before the ring closes and they would lie on each other. */
-    opacity: calc(min((var(--s) - 0.16) * 40, 1 - 3 * var(--o)));
-    transform: rotateY(calc((var(--n) + 1 - var(--run)) * 36deg + (1 - var(--e)) * 120deg)) translateZ(calc(var(--reach) * var(--e)));
-  }
-  .one div {
-    --f: clamp(0, (var(--run) - var(--n)) * 1.6, 1);
-    height: 100%;
-    transform: translateY(calc(var(--f) * (1 - var(--f)) * -26 * var(--u))) rotateY(calc(var(--f) * var(--f) * (3 - 2 * var(--f)) * 180deg));
-  }
-  .one .back,
-  .one .face {
+  .scene {
     position: absolute;
     inset: 0;
-    border-radius: calc(2 * var(--u));
-  }
-  .one .back {
-    background:
-      conic-gradient(#5a0f20 25%, #7a1128 0 50%, #5a0f20 0 75%, #7a1128 0) 0 0 / calc(4 * var(--u)) calc(4 * var(--u)),
-      #7a1128;
-    border: calc(1.2 * var(--u)) solid #fff6dc;
-  }
-  /* The answered side, on the back until the card turns. A hair in front, so the two never fight. */
-  .one .face {
-    display: grid;
-    place-items: center;
-    background: #fff6dc;
-    border: calc(1.2 * var(--u)) solid #f5b227;
-    color: #7a1128;
-    font-size: calc(7.4 * var(--u));
-    letter-spacing: 0;
-    transform: rotateY(180deg) translateZ(0.6px);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  .deal {
-    top: 34%;
-    height: 20.5%;
     transform-style: preserve-3d;
   }
-  .flip {
-    --f: clamp(0, (var(--s) - 0.36) / 0.12, 1);
-    height: 100%;
-    transform-style: preserve-3d;
-    transform: rotateY(calc(var(--f) * var(--f) * (3 - 2 * var(--f)) * 180deg));
-  }
-  .flip p {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    align-content: center;
-    gap: calc(1.4 * var(--u));
-    padding: 0 calc(6 * var(--u));
-    border-radius: calc(3.4 * var(--u));
-    background: #1d1020;
-    box-shadow:
-      0 0 0 1px rgba(244, 236, 216, 0.16),
-      0 calc(9 * var(--u)) calc(14 * var(--u)) calc(-5 * var(--u)) rgba(11, 7, 16, 0.75);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-  .flip b {
-    font: 800 1.75em / 1.1 var(--site-display);
-    letter-spacing: -0.03em;
-  }
-  .flip .answer {
-    background: #fff6dc;
-    color: #1d0f21;
-    transform: rotateY(180deg);
-  }
-  .answer .pixel {
-    color: #7a1128;
-  }
-
-  .hud {
-    --up: 22;
-    top: 13.6%;
-    left: 24%;
-    right: calc(-1 * min(var(--r), 16 * var(--u)));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: calc(2.6 * var(--u)) calc(5 * var(--u)) calc(2.6 * var(--u)) calc(3 * var(--u));
-    background: #7a1128;
-    border-radius: calc(2.6 * var(--u));
-    box-shadow: 0 calc(9 * var(--u)) calc(14 * var(--u)) calc(-5 * var(--u)) rgba(11, 7, 16, 0.75);
-  }
-  .hud span {
-    display: grid;
-    justify-items: end;
-    font-size: 2.1em;
-    line-height: 1;
-    letter-spacing: 0;
-    color: #f5b227;
-    font-variant-numeric: tabular-nums;
-  }
-  .hud small {
-    font-size: 0.36em;
-    letter-spacing: 0.1em;
-    color: #fff6dc;
-  }
-  .stamp {
-    padding: calc(1 * var(--u)) calc(3 * var(--u));
-    border: calc(0.8 * var(--u)) solid #fff6dc;
-    font-size: 1.9em;
-    line-height: 1.1;
-    text-transform: none;
-    color: #fff6dc;
-    transform: rotate(-6deg);
-    animation: stamp 260ms steps(5) both;
-  }
-  @keyframes stamp {
-    from {
-      transform: rotate(-16deg) scale(2);
-      opacity: 0;
-    }
+  .scene :global(.lift:is([data-lift^="card"], [data-lift^="back"])) {
+    /* It swings out round the phone's own middle and ends behind it. */
+    transform: translate3d(0, calc((var(--hold, 0) - var(--y, 0)) * 1px), 0) translateZ(-40px) rotateY(calc(var(--go, 0) * -178deg)) translateZ(calc(40px + var(--z) * var(--e, 0) * var(--u) + var(--go, 0) * (1 - var(--go, 0)) * 4 * var(--room, 60px))) rotateY(var(--turn, 0deg));
+    opacity: clamp(0, (1 - var(--go, 0)) * 12, 1);
   }
   .burst {
     position: absolute;
     left: 50%;
-    top: 42%;
-    /* Behind the bonus and the answer, so no piece of it crosses them. */
-    transform: translateZ(calc(6 * var(--u)));
+    top: calc(358px - 1px * var(--y, 0));
+    /* Behind the panel and the card, so no piece of it crosses them. */
+    transform: translateZ(24px);
   }
   .burst i {
-    --k: clamp(0, (var(--s) - 0.74) / 0.22, 1);
+    --k: clamp(0, (var(--s) - 0.8) / 0.18, 1);
     position: absolute;
-    width: calc(3 * var(--u));
-    height: calc(3 * var(--u));
+    width: 11px;
+    height: 11px;
     opacity: calc(min(var(--k) * 40, (1 - var(--k)) * 5) * (1 - var(--o)));
-    transform: rotateZ(var(--turn)) translateX(calc((1 - (1 - var(--k)) * (1 - var(--k))) * var(--far) * var(--reach)));
-  }
-
-  @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-    .deal {
-      top: 30%;
-      height: 24%;
-    }
-    .wheel,
-    .burst {
-      --reach: calc(50 * var(--u) + min(var(--l), var(--r), 10 * var(--u)));
-    }
-    .wheel {
-      top: min(67%, 100% - var(--b) - 37 * var(--u));
-    }
-    .hud {
-      --up: 14;
-      top: 12%;
-      left: 12%;
-      right: 1%;
-    }
+    transform: rotateZ(var(--turn)) translateX(calc((1 - (1 - var(--k)) * (1 - var(--k))) * var(--far) * (195px + var(--room, 60px))));
   }
   @media (prefers-reduced-motion: reduce) {
-    .stamp {
-      animation: none;
-    }
     .burst {
       display: none;
     }
