@@ -101,10 +101,10 @@ float game(vec2 p, float s) {
     const last = at === ROUND - 1;
     // The first is turned over before it is answered, the last one after the run: its answer stays.
     const turned = at ? smooth(0.18, 0.46, way) : smooth(0.31, 0.39, s);
-    const face = last ? smooth(0.825, 0.885, s) : turned;
+    const face = last ? smooth(0.84, 0.885, s) : turned;
     const go = last ? 0 : smooth(0.5, 1, way);
     // The next one stays on the pile until this one has left, and comes up from there.
-    const rises = at ? smooth(0, 0.16, way) : 1;
+    const rises = last ? smooth(0.82, 0.85, s) : at ? smooth(0, 0.16, way) : 1;
     const now = at % FRONTS.length;
     const then = (at + 1) % FRONTS.length;
     for (const [i, id] of [...FRONTS, ...BACKS].entries()) {
