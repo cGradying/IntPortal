@@ -22,6 +22,9 @@
   import { lar as talking } from "./lar/now.svelte";
   import { placed, type Intro, type Pose } from "./intro/types";
   import { answers, at, CHAPTERS, clamp, disc, lamp, played, smooth, SPAN, waves } from "./story";
+  import Screen from "./phone/Screen.svelte";
+  import { CEILING, FLOOR, WIDE } from "./phone/screens";
+  import { cast, type Sight } from "./story/view";
 
   let { intro, children }: { intro: Intro; children: Snippet } = $props();
 
@@ -33,48 +36,53 @@
   const SHORT = 0.8;
   /** Screens of scrolling before the first chapter settles. */
   const lead = $derived(calm ? SHORT : intro.length);
-  type Scene = { play?: (s: number) => void; from?: (spots: { x: number; y: number }[]) => void };
+  /** `play` sets a chapter's screen and what is off it, `s` of its scene in and `out` of the way out of it; it says how far that screen is scrolled. */
+  type Scene = { play: (s: number, sight: Sight, out: number) => number; from?: (spots: { x: number; y: number }[]) => void; at?: () => number; bands?: () => { bands: [number, number][]; sides: [number, number]; z: number } | undefined };
   const SCENES = [Today, Free, Paste, Game, Grade];
-  const GAME = CHAPTERS.findIndex((c) => c.id === "game");
+  const [FREE, PASTE, GAME] = ["free", "paste", "game"].map((id) => CHAPTERS.findIndex((c) => c.id === id));
   /** Taller than wide, or narrow: the words go above or below the phone. The same as in the styles. */
   const STACKED = "(max-width: 899px), (max-aspect-ratio: 1/1)";
-  /** The window is as tall as the stage. */
-  const TALL = "(min-height: 640px)";
+  /** A small window on its side: the words and the phone stand next to each other, the same way round in every chapter. The same as in the styles. */
+  const SIDEWAYS = "(max-width: 899px) and (min-aspect-ratio: 4/3)";
+  /** How long a new screen takes to push in, in ms. The same as in the styles. */
+  const PUSH = 560;
 
   /** What the dots down the right side and the bar at the top take up, in px. */
   const RAIL = 48;
   const NAV = 76;
+  /** Between the words and the phone under them. */
+  const UNDER = 26;
 
   /** The phone's metal frame: straight sides and rounded corners, each a strip standing on its edge. */
-  const R = 40;
+  const R = "var(--round)";
   const BEND = 6;
   const FRAME = [0, 1, 2, 3].flatMap((side) => {
     const turn = side * 90;
     // The corner this side runs into, from the middle of its circle.
-    const cx = side === 0 || side === 1 ? `calc(100% - ${R}px)` : `${R}px`;
-    const cy = side === 1 || side === 2 ? `calc(100% - ${R}px)` : `${R}px`;
+    const cx = side === 0 || side === 1 ? `100% - ${R}` : R;
+    const cy = side === 1 || side === 2 ? `100% - ${R}` : R;
     const rad = (d: number) => (d * Math.PI) / 180;
-    const strip = (deg: number, left: string, top: string, width: string) => ({
+    const strip = (deg: number, left: string, top: string, width: string, on = -1) => ({
       // Lit from the top left, like LAR and the portal.
       light: 0.5 - 0.5 * Math.cos(rad(deg - 90 + 125 - 180)),
-      style: `left:${left};top:${top};width:${width};transform:translateZ(calc(-1 * var(--deep))) rotateZ(${deg}deg) rotateX(90deg) translateX(-0.8px)`,
-      side: width.startsWith("calc") ? side : -1,
+      style: `left:calc(${left});top:calc(${top});width:calc(${width});transform:translateZ(calc(-1 * var(--deep))) rotateZ(${deg}deg) rotateX(90deg) translateX(-0.8px)`,
+      side: on,
     });
     const from = [
-      [`${R}px`, "0px"],
-      ["100%", `${R}px`],
-      [`calc(100% - ${R}px)`, "100%"],
-      ["0px", `calc(100% - ${R}px)`],
+      [R, "0px"],
+      ["100%", R],
+      [`100% - ${R}`, "100%"],
+      ["0px", `100% - ${R}`],
     ][side];
-    const long = side % 2 ? `calc(100% * 20 / 9 - ${2 * R}px)` : `calc(100% - ${2 * R}px)`;
+    const long = side % 2 ? `100% * 20 / 9 - 2 * ${R}` : `100% - 2 * ${R}`;
     const step = 90 / BEND;
-    const chord = 2 * R * Math.sin(rad(step / 2));
-    const at = (c: string, v: number) => c.replace(/^calc\((.*)\)$/, "$1").replace(/^(.*)$/, `calc($1 + ${v.toFixed(2)}px)`);
+    const chord = 2 * Math.sin(rad(step / 2));
+    const at = (c: string, v: number) => `${c} + ${v.toFixed(5)} * ${R}`;
     return [
-      strip(turn, from[0], from[1], long),
+      strip(turn, from[0], from[1], long, side),
       ...Array.from({ length: BEND }, (_, i) => {
         const a = rad(turn - 90 + i * step);
-        return strip(turn + (i + 0.5) * step, at(cx, R * Math.cos(a)), at(cy, R * Math.sin(a)), `${(chord + 1.6).toFixed(2)}px`);
+        return strip(turn + (i + 0.5) * step, at(cx, Math.cos(a)), at(cy, Math.sin(a)), `${chord.toFixed(5)} * ${R} + 1.6px`);
       }),
     ];
   });
@@ -88,7 +96,6 @@
   let before: HTMLCanvasElement;
   let veil: HTMLElement;
   let hero: HTMLElement;
-  let dim: HTMLElement;
   let shown = $state(0);
   /** The first chapter is here. */
   let arrived = $state(false);
@@ -96,6 +103,7 @@
   let up = $state(false);
   const texts: HTMLElement[] = [];
   const arts: HTMLElement[] = [];
+  const layers: HTMLElement[] = [];
   const scenes: Scene[] = [];
   const hear = listener(cue);
   /** No WebGL: the stage has the chapter's flat colour. */
@@ -115,9 +123,7 @@
   onMount(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const stacked = matchMedia(STACKED);
-    const tall = matchMedia(TALL);
-    /** In a short window the stage's lower end is under the window's, so all words go on top. */
-    const low = (i: number) => CHAPTERS[i].low && tall.matches;
+    const sideways = matchMedia(SIDEWAYS);
     let painter = ground(wipe, CHAPTERS.map((c, i) => ({ id: c.id, tones: c.tones, ground: SCENES[i].ground })), () => ((painter = null), (flat = true)));
     flat = !painter;
     const motes = air(behind, before);
@@ -138,15 +144,38 @@
     let front: [number, number, number, number] = [0, 0, 0, 0];
     /** Where the marked words of the message are, from the middle of the phone. */
     let spots: number[] = [];
+    /** What can be seen of the screen in each chapter. */
+    let sights: Sight[] = [];
+    /** px on the page to one of the app's, and from the stage's top to the top of the screen. */
+    let zoom = 1;
+    let pad = 9;
+    /** Which chapters are on, and when the screen last changed: what lifts off it waits until it is there. */
+    const on: boolean[] = [];
+    let turned = -1e9;
+    let stirred = -1e9;
+    /** How much of the stage is in the window: a short one shows its upper part. */
+    let fold = 0;
+    /** How much of the phone is under the window's lower edge in a low window: LAR stands that much higher. */
+    let below = 0;
     let look: Parameters<NonNullable<typeof painter>["draw"]>[0] | undefined;
+
+    /** How far the eye is from the stage, in px. The same as in the styles. */
+    const eye = () => (wide ? 1400 : 900);
 
     /** Where the phone rests in a chapter, from the middle of the stage. */
     function rest(i: number) {
-      const [x, , w, h] = words[i];
-      // On a wide screen it changes sides, and stands in the middle of the room the words leave; on a
-      // phone it hangs off the bottom edge, or the top one, right up to the words.
-      if (wide) return { x: (i % 2 ? x / 2 : (x + w + W - RAIL) / 2) - W / 2, y: 30 };
-      return { x: 0, y: low(i) ? words[i][1] - 28 - ph / 2 - H / 2 : words[i][1] + h + 28 + ph / 2 - H / 2 };
+      const [x, y, w, h] = words[i];
+      /** The bars at the bottom of the screen are in the window or out of it, never cut through: then it is a little lower. */
+      const clear = (top: number) => {
+        const shows = (fold - top - pad) / zoom;
+        const whole = [806, 739].find((v) => shows > v);
+        return whole && shows < 887 ? top + (shows - whole) * zoom : top;
+      };
+      // On a wide screen it changes sides, and stands in the middle of the room the words leave. On a small one it
+      // is always under the words, and runs off the window's lower edge.
+      if (wide) return { x: (i % 2 ? x / 2 : (x + w + W - RAIL) / 2) - W / 2, y: Math.max(30, clear(NAV + 2) + ph / 2 - H / 2) };
+      if (sideways.matches) return { x: W / 2 - RAIL - 34 - ph * 0.225, y: NAV + 10 + ph / 2 - H / 2 };
+      return { x: 0, y: clear(Math.max(y + h + UNDER, fold + 28 - ph)) + ph / 2 - H / 2 };
     }
 
     /** The box round a chapter's words themselves; their column is wider. */
@@ -188,18 +217,31 @@
       W = stage.clientWidth;
       H = stage.clientHeight;
       wide = !stacked.matches;
+      fold = Math.min(H, innerHeight);
+      const lies = sideways.matches;
+      const beside = Math.min(W * 0.4, (fold - NAV - 10) * 0.98, 400);
+      stage.style.setProperty("--fold", `${fold}px`);
+      stage.style.setProperty("--words", `${Math.round(W - RAIL - 34 - beside - 26)}px`);
       words = texts.map(around);
       const room = Math.min(...words.map(([x, , w], i) => (i % 2 ? x : W - RAIL - x - w)));
-      // Three quarters of the phone fit beside the longest words above it.
-      const shows = Math.min(...words.map(([, y, , h], i) => (low(i) ? y - NAV : H - y - h) - 28));
-      const pw = Math.max(120, Math.round(wide ? Math.min(400, (H - 84) * 0.45, room * 0.66) : Math.min(W * 0.76, H * 0.46, 400, shows / 1.64)));
+      // Under the longest words, enough of its screen has to be in the window to hold what they are about.
+      const left = fold - Math.max(...words.map(([, y, , h]) => y + h)) - UNDER;
+      // In a low window a whole phone would be too small to read: a larger one runs off the lower edge.
+      const tall = (H - 84) * 0.45;
+      const pw = Math.max(170, Math.round(wide ? Math.min(400, tall < 290 ? Math.min(320, 18 + (fold - NAV - 11) * 0.528) : tall, room * 0.66) : lies ? beside : Math.min(W * 0.76, 400, left * 1.28)));
       ph = (pw * 20) / 9;
       phone.style.width = `${pw}px`;
+      // Safari adds the frame to what `aspect-ratio` makes of the width.
+      phone.style.height = `${ph.toFixed(2)}px`;
       // A real phone is about a ninth as deep as it is wide.
       phone.style.setProperty("--deep", `${Math.round(pw * 0.11)}px`);
-      const pad = wide ? 9 : 7;
+      pad = wide ? 9 : 7;
+      zoom = (pw - 2 * pad) / WIDE;
       phone.style.setProperty("--pad", `${pad}px`);
-      phone.style.setProperty("--u", `${(pw - 2 * pad) / 100}px`);
+      // A small phone's corners are smaller too: they would cut its clock.
+      phone.style.setProperty("--round", `${Math.min(wide ? 40 : 36, pw * 0.122).toFixed(1)}px`);
+      phone.style.setProperty("--zoom", zoom.toFixed(5));
+      phone.style.setProperty("--half", `${((ph / 2 - pad) / zoom).toFixed(2)}px`);
       const head = section.getBoundingClientRect().top + scrollY;
       section.style.setProperty("--head", `${head}px`);
       // Where they are before an intro moves them.
@@ -208,28 +250,36 @@
       painter?.size(W, H, [pw / 2, ph / 2]);
       motes?.size(W, H);
       cur = NaN;
+      below = wide ? Math.max(0, H / 2 + rest(0).y + ph / 2 - fold - 6) : 0;
       CHAPTERS.forEach((_, i) => {
         const p = rest(i);
         const [x, , w] = words[i];
-        // The room around the phone's screen, for the pieces: to the words or the window's edge on either
-        // side, and how much of the screen is out of sight above and below.
+        // The room around the phone's screen, for what comes off it: to the words or the window's edge on either
+        // side, and how much of the screen can be seen.
         const left = W / 2 + p.x - pw / 2 + pad;
         const right = W - (W / 2 + p.x + pw / 2 - pad);
         const top = H / 2 + p.y - ph / 2 + pad;
-        for (const [k, v] of Object.entries({
-          l: wide && !(i % 2) ? left - x - w - 24 : left - 12,
-          r: wide && i % 2 ? x - (W - right) - 24 : right - RAIL + (wide ? 0 : 8),
-          t: Math.max(0, NAV - top),
-          b: Math.max(0, top + ph - 2 * pad - H),
-        }))
-          arts[i].style.setProperty(`--${k}`, `${Math.max(0, v).toFixed(0)}px`);
+        sights[i] = {
+          top: Math.max(CEILING, (NAV - top) / zoom) + 6,
+          bottom: Math.min(FLOOR, (fold - top) / zoom) - 8,
+          floor: Math.min(FLOOR, (fold - top) / zoom - 12),
+          left: Math.max(0, (wide && !(i % 2)) || lies ? left - x - w - 24 : left - 12) / zoom,
+          right: Math.max(0, wide && i % 2 ? x - (W - right) - 24 : right - RAIL + (wide ? 0 : 8)) / zoom,
+          mid: (H / 2 - top) / zoom,
+          deep: eye() / zoom,
+          lean: 0,
+          tip: 0,
+          aside: 0,
+        };
+        // Before its own chapter a screen is as the app has it, with nothing half in sight.
+        if (!up) scenes[i].play(0, sights[i], 1);
         // The message's own words fly into the list, so its scene has to know where they are.
         const el = texts[i];
         const marks = [...el.querySelectorAll<HTMLElement>("mark")];
         if (!marks.length) return;
         const from = marks.map((m) => ({ x: el.offsetLeft + m.offsetLeft + m.offsetWidth / 2 - W / 2 - p.x, y: el.offsetTop + m.offsetTop + m.offsetHeight / 2 - H / 2 - p.y }));
         spots = from.flatMap((f) => [f.x, f.y]);
-        scenes[i].from?.(from);
+        scenes[i].from?.(from.map((f) => ({ x: f.x / zoom, y: f.y / zoom })));
       });
     }
 
@@ -241,8 +291,8 @@
         const b = el.getBoundingClientRect();
         return [b.x - top.x, b.y - top.y, b.width, b.height];
       };
-      const all = l.still ? [] : [...arts[l.t > 0.5 ? l.from + 1 : l.from].querySelectorAll(".m, .one, .fly:not(.drop)")];
-      motes?.draw(l, box(screen), all.filter((el) => !el.classList.contains("fly") || +getComputedStyle(el).opacity > 0).map(box), scrolled, now);
+      const all = l.still ? [] : [...arts[l.t > 0.5 ? l.from + 1 : l.from].querySelectorAll<HTMLElement>(".m, .fly:not(.drop)")];
+      motes?.draw(l, box(screen), all.filter((el) => (el.classList.contains("fly") ? +getComputedStyle(el).opacity > 0 : el.style.visibility === "visible")).map(box), scrolled, now);
     }
 
     function frame(now: number) {
@@ -273,7 +323,9 @@
         cur = Math.min(cur, lead);
       } else if (to - cur < 0.3) behindhand = false;
       // At rest only the ground moves, slowly: twenty times a second is enough. The first screen keeps moving.
-      const quiet = cur === was && look && (still.matches || (p === 1 && arrived));
+      // What is still on its way when the page stops gets a moment to arrive.
+      if (cur !== was) stirred = now;
+      const quiet = cur === was && look && (still.matches || (p === 1 && arrived && now - Math.max(stirred, turned + PUSH) > 900));
       if (quiet && (still.matches || now - drawn < 48)) return;
       drawn = now;
       if (quiet) {
@@ -283,7 +335,14 @@
 
       const q = (cur - lead) / SPAN;
       const { from, t } = at(q);
-      const play = (i: number) => played(q, i);
+      const show = t > 0.5 ? from + 1 : from;
+      if (show !== shown) [shown, turned] = [show, now];
+      // A screen that is still sliding in keeps what is on it. Once it is there, its scene catches up with the page.
+      const there = still.matches ? 1 : smooth(PUSH, PUSH + 360, now - turned);
+      const play = (i: number) => {
+        const s = played(q, i);
+        return i === shown ? Math.min(s, 0.15) + Math.max(0, s - 0.15) * there : s;
+      };
       // The colour and the phone turn over the whole move; the words leave first and arrive last.
       const e = smooth(0, 1, t);
       const a = rest(from);
@@ -305,7 +364,12 @@
       // LAR keeps to the side the words are on, and walks across when it changes.
       const over = still.matches ? Math.round(e) : e;
       const side = wide ? -Math.sign(a.x) + (Math.sign(a.x) - Math.sign(b.x)) * over : -1;
+      // The last phone leans his way: a step back keeps his hand off its tabs.
+      if (wide) lar.style.setProperty("--out", `${(16 * clamp(q - GAME)).toFixed(1)}px`);
       lar.style.setProperty("--side", side.toFixed(3));
+      // On his way he goes behind the phone, so he never stands on what its screen says.
+      lar.style.setProperty("--back", `${(-clamp((1 - Math.abs(side)) * 14) * (ph * 0.05 + 24)).toFixed(1)}px`);
+      lar.style.setProperty("--rise", `${(-below * smooth(0.5, 1, p)).toFixed(1)}px`);
       // One LAR at a time (C15): while the study game is up, he is the one on its screen.
       const away = clamp(played(q, GAME) * 4) * (1 - clamp((q - GAME - 0.86) * 8));
       lar.style.opacity = ((still.matches ? alpha : wide ? 1 : 1 - smooth(0.2, 0.34, p)) * (1 - away)).toFixed(3);
@@ -316,17 +380,19 @@
         el.style.setProperty("--v", still.matches ? "1" : o.toFixed(3));
         el.style.transform = still.matches || i !== from ? "" : `translateY(${(-(1 - o) * 26).toFixed(1)}px)`;
         const gone = i === from ? t : i < from ? 1 : 0;
-        const on = play(i) > 0 && gone < 1 && !(still.matches && !inside);
-        arts[i].classList.toggle("shown", on);
-        if (!on) return;
-        arts[i].style.setProperty("--s", play(i).toFixed(4));
-        // With Reduce Motion the pieces don't go back into the phone, they fade with it.
-        const out = smooth(0, 0.42, gone);
-        arts[i].style.setProperty("--o", still.matches ? "0" : out.toFixed(4));
-        arts[i].style.opacity = still.matches ? `${1 - out}` : "";
-        scenes[i].play?.(still.matches ? 1 : play(i));
+        const goes = play(i) > 0 && gone < 1 && !(still.matches && (!inside || i !== shown));
+        arts[i].classList.toggle("shown", goes);
+        // Once more as it leaves, so that everything is back in its place.
+        if (!goes && !on[i]) return;
+        on[i] = goes;
+        [sights[i].lean, sights[i].tip, sights[i].aside] = [posed.ry, posed.rx, posed.x / zoom];
+        // With Reduce Motion nothing goes back into the phone, it fades with it.
+        const y = scenes[i].play(still.matches && goes ? 1 : play(i), sights[i], !goes ? 1 : still.matches ? 0 : smooth(0, 0.42, gone));
+        for (const el of [arts[i], layers[i]]) el.style.setProperty("--y", y.toFixed(2));
       });
-      dim.style.opacity = `${smooth(0.2, 0.4, play(from)) * (1 - smooth(0, 0.7, t))}`;
+      // The free hours as they are seen: their light goes on over the page from there.
+      const day = scenes[FREE].bands?.();
+      const ends = day && day.sides.map((x) => day.bands.map((b) => b.map((y) => cast(posed, eye(), (x - WIDE / 2) * zoom, y * zoom + pad - ph / 2, day.z * zoom))));
       const cx = W / 2 + x;
       const cy = H / 2 + y;
       const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
@@ -339,14 +405,13 @@
       const [la, lb] = [from, next].map((i) => lamp(i, still.matches ? 1 : play(i)));
       const lit = la.map((v, k) => (v + (lb[k] - v) * e) * [(ph * 9) / 40, ph / 2, 1][k]) as [number, number, number];
       if (p < 1 && opening.lamp && !still.matches) lit[2] = Math.max(lit[2], opening.lamp(p, now));
-      look = { from, t, played: still.matches ? [1, 1] : [play(from), play(next)], phone: [cx, cy], far, lamp: lit, face: ry, words: [words[from], words[next]], waves: rims, run: still.matches ? 10 : answers(play(GAME)), spots, ring: (!still.matches && p < 1 && opening.ring?.()) || [0, 0], still: still.matches };
+      look = { from, t, played: still.matches ? [1, 1] : [play(from), play(next)], phone: [cx, cy], far, lamp: lit, face: ry, words: [words[from], words[next]], waves: rims, run: still.matches ? 10 : answers(play(GAME)), spots, list: (scenes[PASTE].at?.() ?? 0) * zoom, bands: ends ? ends[0].flatMap((b, i) => [b[0][1], b[1][1], ends[1][i][0][1], ends[1][i][1][1]]) : [], edges: ends ? [ends[0][1][0][0], ends[1][1][0][0]] : [0, 0], ring: (!still.matches && p < 1 && opening.ring?.()) || [0, 0], still: still.matches };
       // Nothing plays with Reduce Motion, so the first chapter's ground comes with its phone, not before.
       wipe.style.opacity = still.matches && !inside ? "0" : "";
       painter?.draw(look, now / 1000);
       heard.story = p < 1 ? opened(p) : chapter(from, t, play(GAME));
       hear(Object.fromEntries(CHAPTERS.map((c, i) => [c.id, i === from || i === from + 1 ? play(i) : 0])));
       float(look, Number.isNaN(was) ? 0 : (cur - was) * H, now);
-      shown = t > 0.5 ? from + 1 : from;
       talking.wow = p < 1 && !!opening.busy?.();
       arrived = inside;
       up = true;
@@ -399,19 +464,15 @@
       {/each}
       <div class="screen">
         {#each CHAPTERS as c, i (c.id)}
-          <div class="layer" class:on={i === shown} class:under={i < shown} style:z-index={i}>
-            <img src={c.src} alt={c.alt} decoding="async" width="450" height="1000" />
-            {#if c.id === "paste"}<i class="empty"></i>{/if}
-          </div>
+          <div class="layer" class:on={i === shown} class:under={i < shown} style:z-index={i} data-screen={c.screen} bind:this={layers[i]}><Screen id={c.screen} alt={c.alt} eager={!i} /></div>
         {/each}
-        <i class="dim" bind:this={dim}></i>
         {#if intro.Glass}<div class="glass" class:over={arrived} aria-hidden="true"><intro.Glass /></div>{/if}
       </div>
-      {#each SCENES as { default: Pieces }, i (i)}<div class="art" bind:this={arts[i]} aria-hidden="true"><Pieces bind:this={scenes[i]} /></div>{/each}
+      {#each SCENES as { default: Pieces }, i (i)}<div class="art" data-screen={CHAPTERS[i].screen} bind:this={arts[i]} aria-hidden="true"><Pieces bind:this={scenes[i]} /></div>{/each}
       <div class="lar" bind:this={lar} aria-hidden="true"><div class="self" class:away={CHAPTERS[shown].id === "game"}><Lar size={4} gesture={arrived ? CHAPTERS[shown].gesture : talking.says ? "reach" : "wave"} mood={talking.wow ? "wow" : !arrived && talking.says ? "happy" : undefined} cube={arrived || !talking.form} shadow={false} label="" /></div></div>
     </div>
     {#each CHAPTERS as c, i (c.id)}
-      <article class:right={i % 2 === 1} class:low={c.low} class:ink={c.colour} bind:this={texts[i]}>
+      <article class:right={i % 2 === 1} class:ink={c.colour} bind:this={texts[i]}>
         <h2>{#each c.title.split(" ") as word, n (n)}<span class="word"><span style:--n={n}>{word}</span></span>{" "}{/each}</h2>
         <p>{c.body}</p>
         {#if c.id === "paste"}
@@ -516,7 +577,9 @@
     width: 300px;
     aspect-ratio: 9 / 20;
     padding: 9px;
-    border-radius: 40px;
+    --round: 40px;
+    --pad: 9px;
+    border-radius: var(--round);
     background: #050307;
     box-shadow: inset 0 0 0 1.5px #7d7389;
     transform: translate(-50%, -50%);
@@ -582,7 +645,7 @@
     isolation: isolate;
     /* A hair above the phone's body: while the phone faces the visitor squarely, Safari would draw only the body. */
     transform: translateZ(0.2px);
-    border-radius: 31px;
+    border-radius: calc(var(--round) - var(--pad));
     background: var(--void-2);
     container-type: inline-size;
   }
@@ -590,6 +653,7 @@
   .layer {
     position: absolute;
     inset: 0;
+    background: #0b0710;
     transform: translateX(100%);
     transition:
       transform 560ms var(--push),
@@ -610,29 +674,6 @@
     transform: scale(calc(1.16 - 0.16 * var(--near, 1)));
     filter: brightness(calc(1.7 - 0.7 * var(--near, 1)));
   }
-  .layer img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* The screen steps back once its pieces are in front of it. */
-  .dim {
-    position: absolute;
-    inset: 0;
-    z-index: 99;
-    background: rgba(5, 3, 7, 0.42);
-    opacity: 0;
-  }
-  /* The message fills the Due card, so the screen starts without one. */
-  .empty {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 51.4%;
-    height: 34%;
-    background: #120a12;
-  }
   /* He is on the study game's own screen, so he steps out until that screen has slid away. */
   .self {
     transition: opacity 160ms 460ms;
@@ -645,9 +686,9 @@
     position: absolute;
     z-index: 3;
     /* Beside the phone, one hand in front of it, so he hides none of its screen's words. */
-    left: calc(50% + var(--side, -1) * (50% + 72px));
+    left: calc(50% + var(--side, -1) * (50% + 72px + var(--out, 0px)));
     bottom: 3%;
-    transform: translateX(-50%);
+    transform: translate3d(-50%, var(--rise, 0), var(--back, 0));
   }
 
   article {
@@ -786,11 +827,9 @@
       perspective: 900px;
     }
     .phone {
+      --round: 36px;
+      --pad: 7px;
       padding: 7px;
-      border-radius: 36px;
-    }
-    .screen {
-      border-radius: 29px;
     }
     /* Only on the first screen: later the phone hangs off the window's edge and leaves him no room. */
     .lar {
@@ -801,9 +840,9 @@
     .arrived .lar {
       display: none;
     }
-    /* The dots stay clear of the words above. */
+    /* The dots stay clear of the words above, and in the window. */
     .rail {
-      top: calc(50% + 28px);
+      top: calc(var(--fold, 100%) / 2 + 28px);
     }
     article,
     article.right {
@@ -813,13 +852,6 @@
       width: auto;
       padding-top: 88px;
     }
-    @media (min-height: 640px) {
-      article.low {
-        top: auto;
-        bottom: calc(28px + var(--bar));
-        padding: 0;
-      }
-    }
     article h2 {
       font-size: clamp(1.9rem, 8.6vw, 2.9rem);
     }
@@ -828,15 +860,34 @@
       max-width: 36ch;
       font-size: 1.08rem;
     }
-    /* The sound button is beside these. */
-    article.low > p:not(.bubble) {
-      max-width: min(36ch, 100% - 36px);
-    }
     article .bubble {
+      /* Clear of the dots. */
+      max-width: calc(100% - 26px);
       margin-top: 14px;
       padding: 10px 14px;
       font-size: 0.95rem;
       line-height: 1.35;
+    }
+  }
+  @media (max-width: 899px) and (min-aspect-ratio: 4/3) {
+    article,
+    article.right {
+      right: auto;
+      width: calc(var(--words) - var(--site-gutter));
+      padding-top: 84px;
+    }
+    article h2 {
+      font-size: clamp(1.5rem, 8.2vh, 2.4rem);
+    }
+    article p {
+      margin-top: 8px;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    article .bubble {
+      max-width: none;
+      margin-top: 10px;
+      font-size: 0.9rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

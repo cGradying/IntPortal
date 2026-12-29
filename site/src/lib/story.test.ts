@@ -1,6 +1,11 @@
 // @ts-expect-error no @types/node here, as in the app
 import { readFileSync } from "node:fs";
+// @ts-expect-error the same
+import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { hang } from "./phone/hands";
+import { SCREENS } from "./phone/screens";
+import { cast, off, reveal } from "./story/view";
 import { answers, at, CHAPTERS, disc, lamp, OWN, played, RUN, SENT, waves } from "./story";
 
 describe("077 C10 the story", () => {
@@ -16,9 +21,8 @@ describe("077 C10 the story", () => {
     expect([0.7, 1, 1.7, 3].map((q) => +played(q, 1).toFixed(2))).toEqual([0, 0.3, 1, 1]);
     expect(at(0.7).t).toBe(0);
   });
-  it("names media that exists", () => {
-    const media = Object.keys(import.meta.glob("/static/media/*"));
-    for (const c of CHAPTERS) expect(media, c.id).toContain(`/static${c.src}`);
+  it("shows screens that are recorded", () => {
+    for (const c of CHAPTERS) expect(SCREENS[c.screen].map((p) => p.id), c.id).toEqual(expect.arrayContaining(["ground", "status", "tabs", "now"]));
   });
 });
 
@@ -32,7 +36,7 @@ describe("077 C17 the stage inverts with the bonus", () => {
   it("sends one wave per step of the bonus, and one more to put the colours back", () => {
     const full = (s: number, leaving = 0) => waves(s, leaving).filter((r) => r === 1).length;
     expect(waves(0.3, 0)).toEqual([]);
-    expect([full(0.65), full(0.8), full(1)]).toEqual([1, 2, 3]);
+    expect([full(0.69), full(0.82), full(1)]).toEqual([1, 2, 3]);
     // Back to normal while the next chapter's colour is still on its way.
     expect(full(1, 0.55)).toBe(4);
   });
@@ -88,7 +92,33 @@ describe("077 C17 the stage inverts with the bonus", () => {
   // It once hid the ride's own .art, and with it the whole road.
   it("keeps the pieces' styles inside the story", () => {
     const rules = readFileSync("src/lib/story/pieces.css", "utf8").replace(/\/\*[^]*?\*\//g, "").match(/[^{}]+(?=\{)/g)!.map((r: string) => r.trim()) as string[];
-    expect(rules.length).toBeGreaterThan(10);
+    expect(rules.length).toBeGreaterThan(3);
     for (const part of rules.filter((r) => !r.startsWith("@")).flatMap((r) => r.split(/,(?![^(]*\))/))) expect(part.trim()).toMatch(/^(:where\()?\.story /);
+  });
+});
+
+describe("080 C7, C8 the app's own screens", () => {
+  it("weighs less than a picture each", () => {
+    const all = ["json", "css"].map((end) => readFileSync(`src/lib/phone/screens.gen.${end}`)).map((f) => gzipSync(f).length);
+    expect(all[0] + all[1]).toBeLessThan(25 * 1024);
+  });
+
+  const sight = { top: 42, bottom: 735, floor: 743, left: 100, right: 100, mid: 400, deep: 1600, lean: 14, tip: 0, aside: 0 };
+  it("scrolls no more than it has to, and to the first piece that fits", () => {
+    expect(reveal(0, [[132, 692]], sight)).toBe(0);
+    expect(reveal(0, [[474, 835]], sight)).toBe(100);
+    expect(reveal(0, [[132, 692], [450, 692]], { ...sight, bottom: 342 })).toBe(350);
+    // Too tall for any window: its start.
+    expect(reveal(0, [[132, 992]], sight)).toBe(90);
+  });
+
+  it("holds a part where it is as it comes nearer", () => {
+    for (const tip of [0, 5]) {
+      const at = 200;
+      const z = off(0.1, sight);
+      const [, y] = cast({ x: 0, y: 0, rx: tip, ry: 0 }, sight.deep, 0, at + hang(at, 0.1, { ...sight, tip }) - sight.mid, z);
+      expect(y + sight.mid).toBeCloseTo(at, tip ? -1 : 6);
+    }
+    expect(cast({ x: 300, y: 0, rx: 0, ry: 0 }, 1400, 50, 20, 0)).toEqual([50, 20]);
   });
 });

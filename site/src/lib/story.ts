@@ -2,6 +2,7 @@
 // does today (content/features.ts).
 import type { Gesture } from "$app_lib/lar/sprite";
 import { fresh, play, TIERS } from "$app_lib/study/game";
+import type { ScreenId } from "./phone/screens";
 
 export type Chapter = {
   id: string;
@@ -11,11 +12,10 @@ export type Chapter = {
   tones: string[];
   title: string;
   body: string;
-  src: string;
+  /** The app's screen it is about, and what it shows. */
+  screen: ScreenId;
   alt: string;
   gesture: Gesture;
-  /** What it is about is low on the screen: on a phone the page shows the phone's lower half, words below. */
-  low?: boolean;
 };
 
 /** Where a chapter's own colour is in its tones. */
@@ -27,7 +27,7 @@ export const CHAPTERS: Chapter[] = [
     tones: ["#040205", "#050306", "#070409", "#090510", "#0b0710", "#25101f", "#4a1826", "#7a1c2c", "#f5b227"],
     title: "Everything SIS has, and the parts it never had.",
     body: "Today opens on the class you're in, how long is left, and what's due.",
-    src: "/media/due.webp",
+    screen: "today",
     alt: "Today: the campus, 18 minutes left in class, and three things due",
     gesture: "wave",
   },
@@ -37,7 +37,7 @@ export const CHAPTERS: Chapter[] = [
     colour: "#7ea3e0",
     title: "See your free hours.",
     body: "The time between classes shows up as time you can use.",
-    src: "/media/schedule.webp",
+    screen: "schedule",
     alt: "Monday's classes, with 1h 30m free between two of them",
     gesture: "point",
   },
@@ -47,10 +47,9 @@ export const CHAPTERS: Chapter[] = [
     colour: "#e8866f",
     title: "Paste the chat. Get the deadlines.",
     body: "Dates in a message become a list, next to what's due on eMabini.",
-    src: "/media/due.webp",
+    screen: "paste",
     alt: "The Due card, holding the two deadlines from the message",
     gesture: "reach",
-    low: true,
   },
   {
     id: "game",
@@ -58,7 +57,7 @@ export const CHAPTERS: Chapter[] = [
     colour: "#b58ad0",
     title: "Study like it's a game.",
     body: "Right answers in a row multiply your score. Cards come back just before you'd forget them.",
-    src: "/media/game.webp",
+    screen: "game",
     alt: "A Data Structures card in the study game: Big-O of merge sort",
     gesture: "thumbs",
   },
@@ -68,10 +67,9 @@ export const CHAPTERS: Chapter[] = [
     colour: "#5fbf9c",
     title: "Know the grade you need.",
     body: "Set a target, and see what the rest of the term has to be.",
-    src: "/media/grades.webp",
+    screen: "grades",
     alt: "Grades: a GPA of 1.28, its trend, and a target to set",
     gesture: "point",
-    low: true,
   },
 ];
 
@@ -99,7 +97,9 @@ export const played = (q: number, i: number) => clamp(q - i + MOVE);
 /** Ten right answers, a little slower than the bonus asks for: the app's own scoring. */
 export const RUN = Array.from({ length: 11 }).reduce<ReturnType<typeof fresh>[]>((all) => [...all, all.length ? play(all.at(-1)!, "right", 6, "choice").run : fresh()], []);
 /** How many of them are in once the study game has played `s` of its scene. */
-export const answers = (s: number) => 10 * clamp((s - 0.3) / 0.46);
+export const answers = (s: number) => 10 * clamp((s - RUNS) / LONG);
+/** When the run starts, once the first card has been read and turned over, and how long it is. */
+const [RUNS, LONG] = [0.4, 0.42];
 
 /** When each marked word of the message leaves it, and how long it is on its way to the list (story/Paste.svelte). */
 export const SENT = [0.3, 0.37, 0.54, 0.61];
@@ -115,7 +115,7 @@ export function lamp(i: number, s: number): [x: number, y: number, power: number
   const run = answers(s);
   return {
     // It burns down with the minutes left in class, and sinks to what is due.
-    today: [0.2, -0.15 + 0.4 * smooth(0.44, 0.7, s), on * (1.1 - 0.35 * smooth(0.34, 0.86, s))],
+    today: [0.2, -0.15 + 0.4 * smooth(0.56, 0.78, s), on * (1.1 - 0.35 * smooth(0.46, 0.86, s))],
     // Down the day, a little stronger with every gap that opens.
     free: [0, -0.1 + 0.5 * smooth(0.34, 0.78, s), on * (0.6 + 0.45 * smooth(0.34, 0.78, s))],
     // A beat for every word that lands on the list.
@@ -131,7 +131,7 @@ export function lamp(i: number, s: number): [x: number, y: number, power: number
  *  odd number of times is inverted. The rims of the waves, as a share of the way to the far corner. The
  *  last one leaves with the chapter, ahead of the next one's colour. */
 export function waves(s: number, leaving: number): number[] {
-  const hit = (n: number) => 0.3 + 0.046 * (n - 0.5);
+  const hit = (n: number) => RUNS + (LONG / 10) * (n - 0.5);
   const out = (k: number) => 1 - (1 - clamp(k)) ** 2;
   return [...TIERS.map((n) => out((s - hit(n)) / 0.17)), clamp(leaving * 1.9)].filter((r) => r > 0);
 }

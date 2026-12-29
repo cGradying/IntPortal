@@ -1,0 +1,983 @@
+{
+ "art": [
+  "data:image/webp;base64,UklGRtgKAABXRUJQVlA4WAoAAAAgAAAAvwAATwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDhM6ggAAC+/wBMA1+FGAABCOdvZGO22VveGvtAPmq03+A01Nre6dtv6B8O2kRQHBxbu7hmcSACAJm3uW9svfDjN3eERfMBdfkDaIsmjyys0WSQ7d/Mf8p9rn3li63p1FZDLSWdhgobbCwAEwCc/QSZTuttemlObqFrsX7Hoym4eESpQArQtsCHg/6yIdqk7LQQzwogGB0qpG0xDCmVv3y3nDJc8m31StsuVkxUR+3jIVFufO1tfjBRnqRq2ObgZKxsUjJJL8Fs3oP9Q4caR40LPIftu4wDDixZZHFzgbdsmvWm0bZuQKVJ52ZxWmbZdKOXpwTkIg/IChrzx//8YSJZlo9EcHyP6D8FtG0mSUeWtTsc9TvrAHPsCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPjw//56lyd7/BdEfv/+/a8IpLHyh/T758+fv9OHIzp9eHh4eHh4eHh4OG6FY6YOjkp9ODaNlrt05PXzLHdHv+tH0yPgD+3m76ftzubd9xcvXrx4cZjTRzxb5Sl18vZ0/cnLOOIfdj3cfe+MA33e3Nzc3Nzc3Nzc3Nwct76ero9v2XIPff/06dOnx2pGyaldDkBKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFK3rLvH2UFKKaWUUkppdJXd3PRfN2Op5a8+jFqbxx9vMd6axncqdu6C/bfByGmM3Kutqqqqqruq+wKjrHEU4/6+38fe9bdv3759u/vWOdJjhaPkUcx94xCkiaIWe5zseYT+GyjnnHPOOeecc84555xzzjnnnHPOOeecc84555xzzjnnnHPOOeecc845398fZGoPcs4555xzzjnnnHPOY6j7cddu/MuXL1/+bn0cO353d5CvPXiqaWzxfdTB0fvewR4bVVVVVVVVVVVV1a5skJmxXAAD8Czz7rLfR13XdV3XdV3XdV3XdV3Xd/UgMyNq13I3/uX1l9d/d6WtlyPFu+jzcVQ81TaGeL++F8Ovw0EXZYt+a8fbqKqqqqqqqqqqqqqqqqrDKxy6brlzrru04yH38KRgOYQ7o5da3esvf/dbq+u6ruu6rut62PXXYo+RMnjjYHN1fXCBj3MYd6jTq1b3ekfeb206sDyAeo85iEoppZRSSimllFJKKaWUUkoppZTS4nBrpZRSSimllFJKKaWUUkoppZRSSimllFLKwe4H03K57FLPIVvdcrlcLrummubly4PiLXp9NE3Zvny53RO/e/Sx30tpqzl2fLlcLpfL5XK57O1Ku+jQLroeWj878QlB24sB8S7toqsbQE3TNE3TNE3TNE3TNE3TNE3TNE3bphY9RrrYbrfb7Xa73W632+12u73b7rfSommapmmapmmapmmapjmwwIG0gyftQZiOlKG565Y7vdqjW/bwhOCxF4O4ExhCraGd+ITI2l4MiR+BJiRlID1tDqN+axMiGzjW6/V6EK3X6/W6a2o6ZOv1er1er9frdX9XjkHTIXs+mhDZer1e708/CqZDNjT3oo33arseWj+78emQtb0YED9GylRgPp/P5/P5fAi13NHv0a17eCpk5+fn5+fn5+eP/djHnTGE+q1NRMouLvaPs7Ozs7PDaLSyZ9k3MKEP/bpORzuW1hcTINuP09PTs7Ozblsu9mPnGri4uNgxdjEBKUPwtBiCPbqzt2/fvm39TTVOu6uOw7HKjv6827/rcJyenu6ie/O+f/9+1Ck9tR1whFevXr169epZUX/+PGYcUFvf3De6F+aR0H34vD+q7OszyHZq23nM9cX75v7x9rS9Ac/Pj4Hu3fv+mCk/fv16rpT3Ty/Q3mp98eF42nd8HFX269ePZ8S+R8UQ7Hc0+EAnJycnJycnJycnZ90H0Pvjyn4cX9Zf23w+n8/n8/l8Pp/vvl3sw35HF1cXV0PeN3bcvHt31b7Azj098vct/bUdm66urq6uOr3q13XcvHvXHmmy0PNG8urqkXq1Fzu46KB9geGyzkNxV9Z5Qva873pm2fhocMqbN2/evHlzeXl5eXl5edl10fe+ZXwpi8VisVgsFrNBWK1Wq9VqtVqtVqvVarVarVar1dGwa3P8mM1ms9lsNnsWDJYNQ8/7rueUHYL/DURERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERETEbDabzWaz2WzWc7IXi8VisVgsFovFYvcK3rE0kZjNZrPZbDYb1FJ3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzOzx13TniciIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIicn19fX19fX19fS0iIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi/755e3t7e3t7e3t7e3t7O8nzzz97tjabKcZms9lsNpvNZrPZbDb//DO9uL+/v7+/v7+/v2//XfIRE0z7/kwwREREREREJlr2xx99DkZSyMePHz9+/DjNHv4jLiQB",
+  "data:image/webp;base64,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",
+  "data:image/webp;base64,UklGRrQDAABXRUJQVlA4WAoAAAAgAAAAdgAAEgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDhMxQEAAC92gAQAHyAkSEOJA35WQds2bAhGqdwdIQGRZf7vFOc/gEZ95iBJ2va2bQhP90qwE6StXXgLFSBtRczw1wyxSgMmhmZ8gJyiUQVcpQFj/Blzl8Zz+Ahp0EKXSL9BRP/Vtm3DyCXJnC+mbtXAtBF9gKSmUxRTBaJebXxRAnj+v8BPXCX6MG03yn5SUXGoV5tfTnnJcwidoXpMM9CWSOKZZz2QHXs5IZQc/DxErAR3rhFORJVUH6bLuxetKEWudceovkx72jB6clkzfz0DQPbSkh49cHGleISSR6zqpM42vqj+1KXrdbtR8lyHjklLqfSW6nAY117eyGAc2NNfC1eKowBIKGITW3Gh+tNmqWrc4JBr07HCEim9Jch6QD3LtAns3i8Vf1YrSkin/fONx7yMFXcYq1/LB2QFEglhQpCdEGkY9TYwb0gPDv4bgyx7QgrjLdH054soeGsu61+IuFT9840ixlbEjR+YVFnF1kGs1nmVe4ssW+72TbBUEz9BVozDu7HUY1LAYcKlIu+vFIgooqgb3Kib1KpprDa4y71tmuzL9T4aQz2ToMkjEyyT5jIp9OFZFyzxN4qEDpICDjxiaqGOsF66HAA=",
+  "data:image/webp;base64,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",
+  "data:image/webp;base64,UklGRggGAABXRUJQVlA4WAoAAAAgAAAAbAAAQAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDhMGQQAAC9sABAAHyAkSEOJA35WQds2bAhGqdwdIQGRZf7vFOc/gEZ95kDJ2bY4tgNW+UiZXa5k0m2GAaSZGYnfkpn7H+AlpF1Ch6VQ42CFv6SapcMbOnXSLOJQaWoHEf1n5LaNIx2m143X84dVWLA7IQphAQByRZ7rgQC5+5DDABQmACAK02D3Q1o6wmBz55UzkWbtIBGdQav44tVGZ6Mjfww5LpCPyS57PY6Ag7B1FbkGaXPHR4S6iiXQcaGAk2BQJRBJAR1zsN28SqkQpZJmw1TxLhGwyMWCucqxErVapUmMObSPKWz3GHzBfeX5goRIx3FBKZYAGFCMndpS8eyZtgRbeSGaQcdkUkq94jZjXW1dF4RMlQK2wEwZcXjD20YfqOIB9JZSmkFrnczmoWfMUiA5HhNIsSBimAQAyhxQcv4YQERv8ypAWBA2VxQC9gY8SlOLoFUMvNWgrpJbkpYm4DxSmlXxSjNtNLgb3QXyawJ3Yo+x0XnWpWcnFlM595Hmk0peFaMfJ0FMvdK6nAuBSk2OpG5en9h+IGQUI0CdlhxsnkDkz/jvkx344+AkRsgrH8Y6kbRDPvjvH4qBl+usE5wUJK+cKqb0GuK1f379mq3ZhklY3NGipanKEXJ9+/MqgKer0bM56ZSM9iaZ8qRgo/4nzzSjQ9owDJaCXKoM/Hc5LlifXm/dmk30WrvidSqfEnt+UttW+h//kXwbLEANlpBW8bMc815lDtzydO2jV861uPYadOmbcvsf/pmsAqB+OK78AwFB2j2E+6RQH4Ny281/TcarmEwLqCkz0w9CVX6zigXrOgYIIuOdp9iM3DbGlS+BVht4DVXCRCtCkNx2Z+q/vjY9eT2r25n6uN0IXALm7pLPeG7nDyLvgWesl2kJE7fdA7RKeUdd7/4AXYyDmaVUzibOhjl+LrMqfXwh0DfP7uT64nWcNYv8sqOt0tYLiryKphmqq80IYunOqSW6XGcWz8bBdj1Tk35L/j93FURe7lyVjwEp0EFVWpKDWLoDUWS0e71IketB9dhJfhME2Nxd57mPXicic3KFUjkn/3qQ5jYtGXIAJMJX/25N7buvYrD0IFcPJs4ulTIbB7CVeZvZs1dOl448GDeb5mjmxLSbDfSq9Mq40tV1GiBAJpwGzsQyAQh7PDXFdzcC7ZKJlODEmALQwCIxB5H4Y9TLBM3IapiEeGNhsCDyypcpH91+mV5N7i5Y0yAGwcUAVbJl2tduo1nr5FX8m5r3MqZ1pF5tcCOWaxA2hxbDgCDYG4A9iBGxrjyS71U7YaEzGMaUg+SZm7fi2UJBciDJ8usr2JwUMUi+BKwf8liSYe7mmSs0G31n+kZtKVHPFmrPzb6KsYUEFmrPrN3DfkjmUppPLF77uxOkQuc71zmna88AAA==",
+  "data:image/webp;base64,UklGRkwGAABXRUJQVlA4WAoAAAAgAAAAcQAAQAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDhMXQQAAC9xABAAHyAkSEOJA35WQds2bAhGqdwdIQGRZf7vFOc/gEZ95kDJ2ba4sgORXUrd9jAwaZZQ2QRXghobyb8lSDMzA26zhrTzDg9glM6W+KOwAGcbtYR0PlK8h1ukOzuI6L/aAGgaBnsHyQ+7lQOEjNFIOQAA5GJEPooByO1+K0DNmABgRkygwl5UOBerhtxu/ARs8ZwBrIiuY6dl4/2CjrHp6kKUdjCwFxhiPo6SjJLhsDKXpIb8wJJg5sPKmM4HYorQiLmoGVHJ+cENAZg23juH6J13IyM9clh9R6YHVkaTSxsKYq0VhGbINmQ0Mjy5EErEuFuxY8QYz8eBUclo55hMEx50/eSQk81PDibc0I8dm5x2ztH+gRpyPGw4bDSQsWAylSLI0bTymtaNrnocodOTc27sGNNOLyNQ0qqACdu7ArOSMcaYQMIcVU5RiesLIWdElLuVIAeQQy5GyjmrnAxcjEqf/fxspRK1Nh9JiYAqIIBo2OId75GfGNFMd7D5v5H6re86ein0go5rTwklk0NHF89pv/LeM0bJhYDFu25y9MQ0OvRd/zeF3vQbZ5TEvRjIphlgLmCyHTKA3D8SBQbVXIh5L2aO0AywW9GGMqMa1P5KHLdSNRM+59p1tIeVn7rea091tzyn2/2j/q05JJAhZhNMwLm0A+Qi/7ISmnF9zvTIqHaOfTVqp5H2sHiKnDAaz0UFq6piVCxfWFHaIcbybLdCNQ6fs4UzBsi181/fkI320+Rprkk+F/WjravagPFs5c/tkHNR2YqhdetzuvBTB/ck19W1r2r2dK0Jnov61UqYj6s7+/GtnJMKOaW/Jx49Xd491X/6rf+KnyZXyfXac6IvBWJpf7UyxuPdYGcrs4Eq2CEbMfwNd1bEdLbBflxSUfN8TmauEm5x9fTb90j9qJr32+rpNG2+A9cRaEtNPhIZ0QYrc7YixwMhJhDh+kKg8298+Zy81n5VMAPgwjl0bBoZgavNed57umy+0xsnVcLrxtnEGZmuDswmFBUONHK3TdUQHnUtkPEanauJxuecLI4BLD+tWH9ETS7EjtEI/JsFk5AipnPBogIqJeODvUQjswn5QCXzUfAoGdsfrYQhP1iejyNduF7RMwroHbr19UGqJvV6VROV7RwRzb3f16ZsxW6lCvjgQiw/jcAmDs77kQHA5MeJk42fOo1X3+EIDEbt3AiMknoEoL2nPQO8CkcCNVvIGEERISMAyLvyrP6Dtt98x8Cxag+UkB463ZHlhkC3+EsRDgSohlcSyEYOoAaQuxUR9tJ+viPcu2HlLYGSSgqp5tKKOO+p1TVc6ZWfll98dWpCGFs87SfYbgjkYuWQ7Ws+a8CChkiYs21CjIdt2IIjPdUzIjpghJwAVk5gnJATFTEpMWMr8n0Era4bY1IipnjcNt3kHSOwcQLoR8b+FiZYP7nV0wYiIjShyraSc3+MGqVDTntp3+TgHKdkeU4JODc6RFedaa1+0QIA"
+ ],
+ "screens": {
+  "today": [
+   {
+    "id": "ground",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 892,
+    "html": "<i class='r1g' style='left:0;top:0;width:390px;height:892px'><i class='r0' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i><i class='r1f' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i></i>",
+    "fixed": true
+   },
+   {
+    "id": "fade",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 36,
+    "ink": 0,
+    "html": "<i class='r1' style='left:0px;top:0px;width:390px;height:36px'></i>",
+    "fixed": true
+   },
+   {
+    "id": "now",
+    "x": 16,
+    "y": 743,
+    "w": 358,
+    "h": 48,
+    "ink": 32.19,
+    "html": "<i class='r5' style='left:0px;top:0px;width:358px;height:48px'><svg style='left:12px;top:14.98px;width:14px;height:18px' viewBox='0 0 7 9' shape-rendering='crispEdges'><path fill='rgb(52, 32, 63)' d='M0 0h7v9H0z'/><path fill='rgb(23, 11, 26)' d='M1 1h5v7H1z'/><path fill='rgb(148, 28, 48)' d='M2 2h3v1H2zM1 4h2v1H1zM4 5h2v1H4zM2 6h3v1H2z'/><path fill='rgb(204, 161, 40)' d='M3 3h2v1H3zM2 5h2v1H2zM4 2h1v2H4z'/></svg><b class='r2' style='left:36px;top:15.19px'>GEED 10053 · until 12PM</b><i class='r3' style='left:290.67px;top:20.48px;width:7px;height:7px'></i><b class='r4 end' style='left:273.67px;width:70.33px;top:15.19px'>12PM</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "head1",
+    "x": 16,
+    "y": 38,
+    "w": 358,
+    "h": 30.8,
+    "ink": 28,
+    "html": "<b class='r6' style='left:0px;top:2px'>Monday, November 16</b>"
+   },
+   {
+    "id": "head2",
+    "x": 16,
+    "y": 68.8,
+    "w": 92.55,
+    "h": 44,
+    "ink": 28.59,
+    "html": "<b class='r7' style='left:0px;top:13.59px'>Synced just now</b>"
+   },
+   {
+    "id": "hero",
+    "x": 16,
+    "y": 130.8,
+    "w": 358,
+    "h": 301.33,
+    "ink": 280.14,
+    "html": "<i class='rg' style='left:0px;top:0px;width:358px;height:301.33px'><img alt='' src='0' style='left:0px;top:0px;width:358px;height:149.16px'/><b class='r8' style='left:16px;top:176.16px'>IN SESSION</b><b class='r9' style='left:16px;top:205.95px'>GEED 10053</b><b class='ra' style='left:16px;top:238.75px'>Purposive Communication</b><b class='rb' style='left:16px;top:264.14px'>10:30AM–12PM · SANTOS, JUAN</b><b class='rc end' style='left:232.84px;width:109.16px;top:216.53px' data-k=left>18m</b><b class='rd' style='left:277.88px;top:264.53px'>left in class</b><i class='rf' style='left:0px;top:297.33px;width:358px;height:4px'><i class='re' style='left:0px;top:0px;width:358px;height:4px' data-k=bar></i></i></i>"
+   },
+   {
+    "id": "due",
+    "x": 16,
+    "y": 450.13,
+    "w": 358,
+    "h": 241.56,
+    "ink": 219.77,
+    "html": "<i class='rp' style='left:0px;top:0px;width:358px;height:241.56px'><b class='r8' style='left:16px;top:28.59px'>DUE</b><i class='rh' style='left:294.86px;top:31px;width:10px;height:10px'></i><b class='ri end' style='left:280.86px;width:61.14px;top:26.8px'>Add</b></i>"
+   },
+   {
+    "id": "due1",
+    "x": 32,
+    "y": 516.13,
+    "w": 326,
+    "h": 51.19,
+    "ink": 43.39,
+    "html": "<i class='rl' style='left:0px;top:3.59px;width:75.16px;height:44px'><i class='rj' style='left:8px;top:12px;width:20px;height:20px'></i><b class='rk' style='left:34px;top:14px'>Done</b></i><b class='rm' style='left:83.16px;top:8px'>PETA 1</b><b class='rn cut' style='left:83.16px;top:28.39px;width:242.84px;height:15px'>Overdue<u class='r7'> · Physical Activity Towards Health and Fitness 1</u></b>"
+   },
+   {
+    "id": "due2",
+    "x": 32,
+    "y": 571.31,
+    "w": 326,
+    "h": 51.19,
+    "ink": 43.39,
+    "html": "<i class='rl' style='left:0px;top:3.59px;width:75.16px;height:44px'><i class='rj' style='left:8px;top:12px;width:20px;height:20px'></i><b class='rk' style='left:34px;top:14px'>Done</b></i><b class='rm' style='left:83.16px;top:8px'>Pagsusulit 1</b><b class='ro cut' style='left:83.16px;top:28.39px;width:242.84px;height:15px'>Today<u class='r7'> · Filipinolohiya at Pambansang Kaunlaran</u></b>"
+   },
+   {
+    "id": "due3",
+    "x": 32,
+    "y": 626.5,
+    "w": 326,
+    "h": 51.19,
+    "ink": 43.39,
+    "html": "<i class='rl' style='left:0px;top:3.59px;width:75.16px;height:44px'><i class='rj' style='left:8px;top:12px;width:20px;height:20px'></i><b class='rk' style='left:34px;top:14px'>Done</b></i><b class='rm' style='left:83.16px;top:8px'>Problem Set 2</b><b class='ro' style='left:83.16px;top:28.39px'>Thu<u class='r7'> · Mathematics in the Modern World</u></b>"
+   },
+   {
+    "id": "day",
+    "x": 16,
+    "y": 709.69,
+    "w": 358,
+    "h": 40.8,
+    "ink": 28.3,
+    "html": "<b class='r8' style='left:0px;top:13px'>TODAY</b><b class='rq' style='left:50.47px;top:12px'>2h 30m free ahead</b><b class='rr mid' style='left:229.36px;width:158.64px;top:12.3px'>+ Note for today</b>"
+   },
+   {
+    "id": "day1",
+    "x": 16,
+    "y": 760.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='rw' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>7:30AM</b><b class='rt' style='left:14px;top:33.69px'>9AM</b><i class='ru' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>COMP 20073</b><b class='rv' style='left:105px;top:35.39px'>Data Structures and Algorithms</b></i>"
+   },
+   {
+    "id": "day2",
+    "x": 16,
+    "y": 834.48,
+    "w": 358,
+    "h": 30,
+    "ink": 21.59,
+    "html": "<i class='rx' style='left:0px;top:0px;width:358px;height:30px'><b class='rq' style='left:84px;top:6.59px'>1h 30m free</b></i>"
+   },
+   {
+    "id": "day3",
+    "x": 16,
+    "y": 872.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r12' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>10:30AM</b><b class='rt' style='left:14px;top:33.69px'>12PM</b><i class='ry' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>GEED 10053</b><b class='rv' style='left:105px;top:35.39px'>Purposive Communication</b><i class='r10' style='left:302.38px;top:21.59px;width:41.63px;height:22.8px'><b class='rz' style='left:8px;top:4px'>NOW</b></i><i class='r11' style='left:0px;top:0px;width:358px;height:66px'></i></i>"
+   },
+   {
+    "id": "day4",
+    "x": 16,
+    "y": 946.48,
+    "w": 358,
+    "h": 30,
+    "ink": 21.59,
+    "html": "<i class='r13' style='left:0px;top:0px;width:358px;height:30px'><b class='rq' style='left:84px;top:6.59px'>1h free</b></i>"
+   },
+   {
+    "id": "day5",
+    "x": 16,
+    "y": 984.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r14' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>1PM</b><b class='rt' style='left:14px;top:33.69px'>2:30PM</b><i class='ry' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>MATH 20013</b><b class='rv' style='left:105px;top:35.39px'>Discrete Structures</b></i>"
+   },
+   {
+    "id": "day6",
+    "x": 16,
+    "y": 1058.48,
+    "w": 358,
+    "h": 30,
+    "ink": 21.59,
+    "html": "<i class='r13' style='left:0px;top:0px;width:358px;height:30px'><b class='rq' style='left:84px;top:6.59px'>1h 30m free</b></i>"
+   },
+   {
+    "id": "day7",
+    "x": 16,
+    "y": 1096.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r14' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>4PM</b><b class='rt' style='left:14px;top:33.69px'>7PM</b><i class='ry' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>COMP 20083</b><b class='rv' style='left:105px;top:35.39px'>Object-Oriented Programming</b></i>"
+   },
+   {
+    "id": "tabs",
+    "x": 0,
+    "y": 798.2,
+    "w": 390,
+    "h": 93.8,
+    "ink": 55,
+    "html": "<i class='r1e' style='left:0px;top:0px;width:390px;height:93.8px'><i class='r1b' style='left:8px;top:6px;width:74.8px;height:44px'><i class='r1a' style='left:37.39px;top:0px;width:52px;height:44px'></i></i><svg style='left:34.39px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(244, 236, 216)' d='M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM4 3h4v1h-4zM3 4h1v1h-1zM8 4h1v1h-1zM0 5h2v1h-2zM3 5h1v1h-1zM8 5h1v1h-1zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h1v1h-1zM8 6h1v1h-1zM10 6h2v1h-2zM3 7h1v1h-1zM8 7h1v1h-1zM4 8h4v1h-4zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z'/><path fill='rgb(232, 176, 74)' d='M4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4z'/></svg><b class='r1c' style='left:28.08px;top:41px'>Today</b><svg style='left:109.19px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M2 0h1v1h-1zM8 0h1v1h-1zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM8 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z'/></svg><b class='r1d' style='left:94.28px;top:41px'>Schedule</b><svg style='left:183.98px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM0 3h12v1h-12zM1 4h10v1h-10zM3 5h6v1h-6zM10 5h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM10 8h1v1h-1zM9 9h3v1h-3zM9 10h3v1h-3z'/></svg><b class='r1d' style='left:173.55px;top:41px'>Grades</b><svg style='left:258.78px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M3 1h9v1h-9zM3 2h1v1h-1zM11 2h1v1h-1zM0 3h9v1h-9zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h5v1h-5zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h4v1h-4zM8 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM2 9h3v1h-3zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h9v1h-9z'/></svg><b class='r1d' style='left:251.94px;top:41px'>Study</b><svg style='left:333.59px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M4 0h4v1h-4zM3 1h6v1h-6zM3 2h6v1h-6zM3 3h6v1h-6zM4 4h4v1h-4zM2 6h8v1h-8zM1 7h10v1h-10zM1 8h10v1h-10zM1 9h10v1h-10zM1 10h10v1h-10z'/></svg><b class='r1d' style='left:334.27px;top:41px'>You</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "status",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 24,
+    "fixed": true,
+    "html": "<b class='clock' data-k=clock>11:42</b><svg style='left:314px;top:5px;width:48px;height:14px' viewBox='0 0 48 14'><path fill='#f4ecd8' d='M8 12.6.4 4.2a11.4 11.4 0 0 1 15.2 0zM19 12.4V1.6L30 12.4zM36.6 2.2h2V1h3v1.2h2a.8.8 0 0 1 .8.8v9a.8.8 0 0 1-.8.8h-7a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8z' transform='rotate(0)'/></svg>"
+   },
+   {
+    "id": "home",
+    "x": 0,
+    "y": 867,
+    "w": 390,
+    "h": 25,
+    "fixed": true,
+    "html": "<i style='left:141px;top:12px;width:108px;height:4px;border-radius:2px;background:#f4ecd8'></i>"
+   }
+  ],
+  "schedule": [
+   {
+    "id": "ground",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 892,
+    "html": "<i class='r1g' style='left:0;top:0;width:390px;height:892px'><i class='r0' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i><i class='r1f' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i></i>",
+    "fixed": true
+   },
+   {
+    "id": "fade",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 36,
+    "ink": 0,
+    "html": "<i class='r1' style='left:0px;top:0px;width:390px;height:36px'></i>",
+    "fixed": true
+   },
+   {
+    "id": "now",
+    "x": 16,
+    "y": 743,
+    "w": 358,
+    "h": 48,
+    "ink": 32.19,
+    "html": "<i class='r5' style='left:0px;top:0px;width:358px;height:48px'><svg style='left:12px;top:14.98px;width:14px;height:18px' viewBox='0 0 7 9' shape-rendering='crispEdges'><path fill='rgb(52, 32, 63)' d='M0 0h7v9H0z'/><path fill='rgb(23, 11, 26)' d='M1 1h5v7H1z'/><path fill='rgb(148, 28, 48)' d='M2 2h3v1H2zM1 4h2v1H1zM4 5h2v1H4zM2 6h3v1H2z'/><path fill='rgb(204, 161, 40)' d='M3 3h2v1H3zM2 5h2v1H2zM4 2h1v2H4z'/></svg><b class='r2' style='left:36px;top:15.19px'>GEED 10053 · until 12PM</b><i class='r3' style='left:290.67px;top:20.48px;width:7px;height:7px'></i><b class='r4 end' style='left:273.67px;width:70.33px;top:15.19px'>12PM</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "head1",
+    "x": 16,
+    "y": 36,
+    "w": 358,
+    "h": 44,
+    "ink": 32.41,
+    "html": "<b class='r1h mid' style='left:-11.78px;width:67.55px;top:11.41px'>‹</b><b class='r8' style='left:48px;top:14.59px'>THIS WEEK ·<u class='r8'>NOV 16 – 22</u></b><b class='r1h mid' style='left:180.94px;width:67.55px;top:11.41px'>›</b>"
+   },
+   {
+    "id": "head2",
+    "x": 16,
+    "y": 80,
+    "w": 358,
+    "h": 47,
+    "ink": 43.81,
+    "html": "<b class='r1i' style='left:0px;top:10.81px'>Schedule</b><b class='r1j end' style='left:230.05px;width:127.95px;top:1px'>DUE, NEXT 4 WEEKS</b><i class='r1k' style='left:304px;top:17px;width:6px;height:6px'></i><i class='r1l' style='left:312px;top:17px;width:6px;height:6px'></i><i class='r1l' style='left:320px;top:17px;width:6px;height:6px'></i><i class='r10' style='left:328px;top:17px;width:6px;height:6px'></i><i class='r1l' style='left:336px;top:17px;width:6px;height:6px'></i><i class='r1l' style='left:344px;top:17px;width:6px;height:6px'></i><i class='r1l' style='left:352px;top:17px;width:6px;height:6px'></i><i class='r1m' style='left:304px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:312px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:320px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:328px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:336px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:344px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:352px;top:25px;width:6px;height:6px'></i><i class='r1m' style='left:304px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:312px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:320px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:328px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:336px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:344px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:352px;top:33px;width:6px;height:6px'></i><i class='r1m' style='left:304px;top:41px;width:6px;height:6px'></i><i class='r1m' style='left:312px;top:41px;width:6px;height:6px'></i><i class='r1m' style='left:320px;top:41px;width:6px;height:6px'></i><i class='r1m' style='left:328px;top:41px;width:6px;height:6px'></i><i class='r1m' style='left:336px;top:41px;width:6px;height:6px'></i><i class='r1m' style='left:344px;top:41px;width:6px;height:6px'></i><i class='r1m' style='left:352px;top:41px;width:6px;height:6px'></i>"
+   },
+   {
+    "id": "head3",
+    "x": 16,
+    "y": 127,
+    "w": 92.55,
+    "h": 44,
+    "ink": 28.59,
+    "html": "<b class='r7' style='left:0px;top:13.59px'>Synced just now</b>"
+   },
+   {
+    "id": "seg",
+    "x": 16,
+    "y": 185,
+    "w": 358,
+    "h": 50,
+    "ink": 33.8,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:50px'><i class='r1o' style='left:3px;top:3px;width:176px;height:44px'><b class='r1n mid' style='left:43.16px;width:89.69px;top:12.8px'>Day</b></i><b class='r1p mid' style='left:215.59px;width:102.8px;top:15.8px'>Week</b></i>"
+   },
+   {
+    "id": "chips",
+    "x": 16,
+    "y": 249,
+    "w": 358,
+    "h": 63.98,
+    "ink": 49.8,
+    "html": "<i class='r1o' style='left:0px;top:0px;width:45.98px;height:63.98px'></i><b class='r1r mid' style='left:-18.83px;width:83.64px;top:9px'>MON</b><b class='r1s' style='left:11.36px;top:28.8px'>16</b><i class='r1t' style='left:21px;top:53.98px;width:4px;height:4px'></i><i class='r1q' style='left:52px;top:0px;width:46px;height:63.98px'><b class='r1u mid' style='left:-17.58px;width:81.14px;top:9px'>TUE</b><b class='r1v' style='left:11.36px;top:28.8px'>17</b><i class='r1w' style='left:21px;top:53.98px;width:4px;height:4px'></i></i><i class='r1q' style='left:104px;top:0px;width:46px;height:63.98px'><b class='r1u mid' style='left:-18.83px;width:83.64px;top:9px'>WED</b><b class='r1v' style='left:11.36px;top:28.8px'>18</b></i><i class='r1q' style='left:156px;top:0px;width:46px;height:63.98px'><b class='r1u mid' style='left:-17.58px;width:81.14px;top:9px'>THU</b><b class='r1v' style='left:11.36px;top:28.8px'>19</b><i class='r10' style='left:21px;top:53.98px;width:4px;height:4px'></i></i><i class='r1q' style='left:208px;top:0px;width:46px;height:63.98px'><b class='r1u mid' style='left:-16.45px;width:78.89px;top:9px'>FRI</b><b class='r1v' style='left:11.36px;top:28.8px'>20</b></i><i class='r1q' style='left:260px;top:0px;width:46px;height:63.98px'><b class='r1u mid' style='left:-17.39px;width:80.78px;top:9px'>SAT</b><b class='r1v' style='left:11.36px;top:28.8px'>21</b></i><i class='r1q' style='left:312px;top:0px;width:46px;height:63.98px'><b class='r1u mid' style='left:-17.75px;width:81.5px;top:9px'>SUN</b><b class='r1v' style='left:11.36px;top:28.8px'>22</b></i>"
+   },
+   {
+    "id": "hide",
+    "x": 16,
+    "y": 326.98,
+    "w": 358,
+    "h": 20,
+    "ink": 20,
+    "html": "<i class='rj' style='left:0px;top:0px;width:20px;height:20px'></i><b class='rv' style='left:28px;top:1.19px'>Hide vacant classes</b>"
+   },
+   {
+    "id": "class1",
+    "x": 16,
+    "y": 360.98,
+    "w": 358,
+    "h": 78.8,
+    "ink": 67,
+    "html": "<i class='r1z' style='left:0px;top:0px;width:358px;height:78.8px'><b class='r1x' style='left:12px;top:22.91px'>7:30AM</b><b class='rt' style='left:12px;top:40.09px'>9AM</b><i class='r1y' style='left:88px;top:10px;width:3px;height:58.8px'></i><b class='r1p' style='left:103px;top:12px'>COMP 20073</b><b class='rv' style='left:103px;top:33.39px'>Data Structures and Algorithms</b><b class='r7' style='left:103px;top:52px'>SANTOS, JUAN</b><i class='r10' style='left:338px;top:35.39px;width:8px;height:8px'></i></i>"
+   },
+   {
+    "id": "free1",
+    "x": 16,
+    "y": 445.78,
+    "w": 358,
+    "h": 26,
+    "ink": 19.59,
+    "html": "<i class='r21' style='left:0px;top:0px;width:358px;height:26px'><b class='r20' style='left:142.88px;top:3.59px'>1h 30m free</b></i>"
+   },
+   {
+    "id": "class2",
+    "x": 16,
+    "y": 477.78,
+    "w": 358,
+    "h": 78.8,
+    "ink": 67,
+    "html": "<i class='r22' style='left:0px;top:0px;width:358px;height:78.8px'><b class='rs' style='left:12px;top:22.91px'>10:30AM</b><b class='rt' style='left:12px;top:40.09px'>12PM</b><i class='ry' style='left:88px;top:10px;width:3px;height:58.8px'></i><b class='rm' style='left:103px;top:12px'>GEED 10053</b><b class='rv' style='left:103px;top:33.39px'>Purposive Communication</b><b class='r7' style='left:103px;top:52px'>SANTOS, JUAN · 18m left</b><i class='r10' style='left:338px;top:35.39px;width:8px;height:8px'></i><i class='r10' style='left:2px;top:73.8px;width:283.19px;height:3px'></i></i>"
+   },
+   {
+    "id": "free2",
+    "x": 16,
+    "y": 562.58,
+    "w": 358,
+    "h": 26,
+    "ink": 19.59,
+    "html": "<i class='r21' style='left:0px;top:0px;width:358px;height:26px'><b class='r20' style='left:157.84px;top:3.59px'>1h free</b></i>"
+   },
+   {
+    "id": "class3",
+    "x": 16,
+    "y": 594.58,
+    "w": 358,
+    "h": 78.8,
+    "ink": 67,
+    "html": "<i class='r23' style='left:0px;top:0px;width:358px;height:78.8px'><b class='rs' style='left:12px;top:22.91px'>1PM</b><b class='rt' style='left:12px;top:40.09px'>2:30PM</b><i class='ry' style='left:88px;top:10px;width:3px;height:58.8px'></i><b class='rm' style='left:103px;top:12px'>MATH 20013</b><b class='rv' style='left:103px;top:33.39px'>Discrete Structures</b><b class='r7' style='left:103px;top:52px'>SANTOS, JUAN</b></i>"
+   },
+   {
+    "id": "free3",
+    "x": 16,
+    "y": 679.38,
+    "w": 358,
+    "h": 26,
+    "ink": 19.59,
+    "html": "<i class='r21' style='left:0px;top:0px;width:358px;height:26px'><b class='r20' style='left:142.88px;top:3.59px'>1h 30m free</b></i>"
+   },
+   {
+    "id": "class4",
+    "x": 16,
+    "y": 711.38,
+    "w": 358,
+    "h": 82,
+    "ink": 68.59,
+    "html": "<i class='r23' style='left:0px;top:0px;width:358px;height:82px'><b class='rs' style='left:12px;top:24.5px'>4PM</b><b class='rt' style='left:12px;top:41.69px'>7PM</b><i class='ry' style='left:88px;top:10px;width:3px;height:62px'></i><b class='rm' style='left:103px;top:13.59px'>COMP 20083</b><b class='rv' style='left:103px;top:34.98px'>Object-Oriented Programming</b><b class='r7' style='left:103px;top:53.59px'>SANTOS, JUAN</b></i>"
+   },
+   {
+    "id": "tabs",
+    "x": 0,
+    "y": 798.2,
+    "w": 390,
+    "h": 93.8,
+    "ink": 55,
+    "html": "<i class='r1e' style='left:0px;top:0px;width:390px;height:93.8px'><i class='r24' style='left:8px;top:6px;width:74.8px;height:44px'><i class='r1a' style='left:37.39px;top:0px;width:52px;height:44px'></i></i><svg style='left:34.39px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM4 3h4v1h-4zM3 4h6v1h-6zM0 5h2v1h-2zM3 5h6v1h-6zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM3 7h6v1h-6zM4 8h4v1h-4zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z'/></svg><b class='r1d' style='left:28.08px;top:41px'>Today</b><svg style='left:109.19px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(244, 236, 216)' d='M2 0h1v1h-1zM8 0h1v1h-1zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z'/><path fill='rgb(232, 176, 74)' d='M8 7h2v1h-2zM8 8h2v1h-2z'/></svg><b class='r1c' style='left:94.28px;top:41px'>Schedule</b><svg style='left:183.98px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM0 3h12v1h-12zM1 4h10v1h-10zM3 5h6v1h-6zM10 5h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM10 8h1v1h-1zM9 9h3v1h-3zM9 10h3v1h-3z'/></svg><b class='r1d' style='left:173.55px;top:41px'>Grades</b><svg style='left:258.78px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M3 1h9v1h-9zM3 2h1v1h-1zM11 2h1v1h-1zM0 3h9v1h-9zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h5v1h-5zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h4v1h-4zM8 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM2 9h3v1h-3zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h9v1h-9z'/></svg><b class='r1d' style='left:251.94px;top:41px'>Study</b><svg style='left:333.59px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M4 0h4v1h-4zM3 1h6v1h-6zM3 2h6v1h-6zM3 3h6v1h-6zM4 4h4v1h-4zM2 6h8v1h-8zM1 7h10v1h-10zM1 8h10v1h-10zM1 9h10v1h-10zM1 10h10v1h-10z'/></svg><b class='r1d' style='left:334.27px;top:41px'>You</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "status",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 24,
+    "fixed": true,
+    "html": "<b class='clock' data-k=clock>11:42</b><svg style='left:314px;top:5px;width:48px;height:14px' viewBox='0 0 48 14'><path fill='#f4ecd8' d='M8 12.6.4 4.2a11.4 11.4 0 0 1 15.2 0zM19 12.4V1.6L30 12.4zM36.6 2.2h2V1h3v1.2h2a.8.8 0 0 1 .8.8v9a.8.8 0 0 1-.8.8h-7a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8z' transform='rotate(0)'/></svg>"
+   },
+   {
+    "id": "home",
+    "x": 0,
+    "y": 867,
+    "w": 390,
+    "h": 25,
+    "fixed": true,
+    "html": "<i style='left:141px;top:12px;width:108px;height:4px;border-radius:2px;background:#f4ecd8'></i>"
+   }
+  ],
+  "paste": [
+   {
+    "id": "ground",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 892,
+    "html": "<i class='r1g' style='left:0;top:0;width:390px;height:892px'><i class='r0' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i><i class='r1f' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i></i>",
+    "fixed": true
+   },
+   {
+    "id": "fade",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 36,
+    "ink": 0,
+    "html": "<i class='r1' style='left:0px;top:0px;width:390px;height:36px'></i>",
+    "fixed": true
+   },
+   {
+    "id": "now",
+    "x": 16,
+    "y": 743,
+    "w": 358,
+    "h": 48,
+    "ink": 32.19,
+    "html": "<i class='r5' style='left:0px;top:0px;width:358px;height:48px'><svg style='left:12px;top:14.98px;width:14px;height:18px' viewBox='0 0 7 9' shape-rendering='crispEdges'><path fill='rgb(52, 32, 63)' d='M0 0h7v9H0z'/><path fill='rgb(23, 11, 26)' d='M1 1h5v7H1z'/><path fill='rgb(148, 28, 48)' d='M2 2h3v1H2zM1 4h2v1H1zM4 5h2v1H4zM2 6h3v1H2z'/><path fill='rgb(204, 161, 40)' d='M3 3h2v1H3zM2 5h2v1H2zM4 2h1v2H4z'/></svg><b class='r2' style='left:36px;top:15.19px'>GEED 10053 · until 12PM</b><i class='r3' style='left:290.67px;top:20.48px;width:7px;height:7px'></i><b class='r4 end' style='left:273.67px;width:70.33px;top:15.19px'>12PM</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "head1",
+    "x": 16,
+    "y": 38,
+    "w": 358,
+    "h": 30.8,
+    "ink": 28,
+    "html": "<b class='r6' style='left:0px;top:2px'>Monday, November 16</b>"
+   },
+   {
+    "id": "head2",
+    "x": 16,
+    "y": 68.8,
+    "w": 99.23,
+    "h": 44,
+    "ink": 28.59,
+    "html": "<b class='r7' style='left:0px;top:13.59px'>Synced 1 min ago</b>"
+   },
+   {
+    "id": "hero",
+    "x": 16,
+    "y": 130.8,
+    "w": 358,
+    "h": 301.33,
+    "ink": 280.14,
+    "html": "<i class='rg' style='left:0px;top:0px;width:358px;height:301.33px'><img alt='' src='0' style='left:0px;top:0px;width:358px;height:149.16px'/><b class='r8' style='left:16px;top:176.16px'>IN SESSION</b><b class='r9' style='left:16px;top:205.95px'>GEED 10053</b><b class='ra' style='left:16px;top:238.75px'>Purposive Communication</b><b class='rb' style='left:16px;top:264.14px'>10:30AM–12PM · SANTOS, JUAN</b><b class='rc end' style='left:232.84px;width:109.16px;top:216.53px' data-k=left>18m</b><b class='rd' style='left:277.88px;top:264.53px'>left in class</b><i class='rf' style='left:0px;top:297.33px;width:358px;height:4px'><i class='re' style='left:0px;top:0px;width:358px;height:4px' data-k=bar></i></i></i>"
+   },
+   {
+    "id": "due",
+    "x": 16,
+    "y": 450.13,
+    "w": 358,
+    "h": 241.56,
+    "ink": 219.77,
+    "html": "<i class='rp' style='left:0px;top:0px;width:358px;height:241.56px'><b class='r8' style='left:16px;top:28.59px'>DUE</b><i class='rh' style='left:294.86px;top:31px;width:10px;height:10px'></i><b class='ri end' style='left:280.86px;width:61.14px;top:26.8px'>Add</b></i>"
+   },
+   {
+    "id": "due1",
+    "x": 32,
+    "y": 516.13,
+    "w": 326,
+    "h": 51.19,
+    "ink": 43.39,
+    "html": "<i class='rl' style='left:0px;top:3.59px;width:75.16px;height:44px'><i class='rj' style='left:8px;top:12px;width:20px;height:20px'></i><b class='rk' style='left:34px;top:14px'>Done</b></i><b class='rm' style='left:83.16px;top:8px'>Pagsusulit 1</b><b class='ro cut' style='left:83.16px;top:28.39px;width:242.84px;height:15px'>Today<u class='r7'> · Filipinolohiya at Pambansang Kaunlaran</u></b>"
+   },
+   {
+    "id": "due2",
+    "x": 32,
+    "y": 571.31,
+    "w": 326,
+    "h": 51.19,
+    "ink": 43.39,
+    "html": "<i class='rl' style='left:0px;top:3.59px;width:75.16px;height:44px'><i class='rj' style='left:8px;top:12px;width:20px;height:20px'></i><b class='rk' style='left:34px;top:14px'>Done</b></i><b class='rm' style='left:83.16px;top:8px' data-k=name2>Problem Set 2</b><b class='ro' style='left:83.16px;top:28.39px' data-k=when2>Thu<u class='r7'> · COMP 20073</u></b>"
+   },
+   {
+    "id": "due3",
+    "x": 32,
+    "y": 626.5,
+    "w": 326,
+    "h": 51.19,
+    "ink": 43.39,
+    "html": "<i class='rl' style='left:0px;top:3.59px;width:75.16px;height:44px'><i class='rj' style='left:8px;top:12px;width:20px;height:20px'></i><b class='rk' style='left:34px;top:14px'>Done</b></i><b class='rm' style='left:83.16px;top:8px' data-k=name3>PETA 1</b><b class='ro' style='left:83.16px;top:28.39px' data-k=when3>Fri<u class='r7'> · GEED 10053</u></b>"
+   },
+   {
+    "id": "day",
+    "x": 16,
+    "y": 709.69,
+    "w": 358,
+    "h": 40.8,
+    "ink": 28.3,
+    "html": "<b class='r8' style='left:0px;top:13px'>TODAY</b><b class='rq' style='left:50.47px;top:12px'>2h 30m free ahead</b><b class='rr mid' style='left:229.36px;width:158.64px;top:12.3px'>+ Note for today</b>"
+   },
+   {
+    "id": "day1",
+    "x": 16,
+    "y": 760.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='rw' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>7:30AM</b><b class='rt' style='left:14px;top:33.69px'>9AM</b><i class='ru' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>COMP 20073</b><b class='rv' style='left:105px;top:35.39px'>Data Structures and Algorithms</b></i>"
+   },
+   {
+    "id": "day2",
+    "x": 16,
+    "y": 834.48,
+    "w": 358,
+    "h": 30,
+    "ink": 21.59,
+    "html": "<i class='rx' style='left:0px;top:0px;width:358px;height:30px'><b class='rq' style='left:84px;top:6.59px'>1h 30m free</b></i>"
+   },
+   {
+    "id": "day3",
+    "x": 16,
+    "y": 872.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r12' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>10:30AM</b><b class='rt' style='left:14px;top:33.69px'>12PM</b><i class='ry' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>GEED 10053</b><b class='rv' style='left:105px;top:35.39px'>Purposive Communication</b><i class='r10' style='left:302.38px;top:21.59px;width:41.63px;height:22.8px'><b class='rz' style='left:8px;top:4px'>NOW</b></i><i class='r11' style='left:0px;top:0px;width:358px;height:66px'></i></i>"
+   },
+   {
+    "id": "day4",
+    "x": 16,
+    "y": 946.48,
+    "w": 358,
+    "h": 30,
+    "ink": 21.59,
+    "html": "<i class='r13' style='left:0px;top:0px;width:358px;height:30px'><b class='rq' style='left:84px;top:6.59px'>1h free</b></i>"
+   },
+   {
+    "id": "day5",
+    "x": 16,
+    "y": 984.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r14' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>1PM</b><b class='rt' style='left:14px;top:33.69px'>2:30PM</b><i class='ry' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>MATH 20013</b><b class='rv' style='left:105px;top:35.39px'>Discrete Structures</b></i>"
+   },
+   {
+    "id": "day6",
+    "x": 16,
+    "y": 1058.48,
+    "w": 358,
+    "h": 30,
+    "ink": 21.59,
+    "html": "<i class='r13' style='left:0px;top:0px;width:358px;height:30px'><b class='rq' style='left:84px;top:6.59px'>1h 30m free</b></i>"
+   },
+   {
+    "id": "day7",
+    "x": 16,
+    "y": 1096.48,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r14' style='left:0px;top:0px;width:358px;height:66px'><b class='rs' style='left:14px;top:16.5px'>4PM</b><b class='rt' style='left:14px;top:33.69px'>7PM</b><i class='ry' style='left:90px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:105px;top:14px'>COMP 20083</b><b class='rv' style='left:105px;top:35.39px'>Object-Oriented Programming</b></i>"
+   },
+   {
+    "id": "tabs",
+    "x": 0,
+    "y": 798.2,
+    "w": 390,
+    "h": 93.8,
+    "ink": 55,
+    "html": "<i class='r1e' style='left:0px;top:0px;width:390px;height:93.8px'><i class='r1b' style='left:8px;top:6px;width:74.8px;height:44px'><i class='r1a' style='left:37.39px;top:0px;width:52px;height:44px'></i></i><svg style='left:34.39px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(244, 236, 216)' d='M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM4 3h4v1h-4zM3 4h1v1h-1zM8 4h1v1h-1zM0 5h2v1h-2zM3 5h1v1h-1zM8 5h1v1h-1zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h1v1h-1zM8 6h1v1h-1zM10 6h2v1h-2zM3 7h1v1h-1zM8 7h1v1h-1zM4 8h4v1h-4zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z'/><path fill='rgb(232, 176, 74)' d='M4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4z'/></svg><b class='r1c' style='left:28.08px;top:41px'>Today</b><svg style='left:109.19px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M2 0h1v1h-1zM8 0h1v1h-1zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM8 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z'/></svg><b class='r1d' style='left:94.28px;top:41px'>Schedule</b><svg style='left:183.98px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM0 3h12v1h-12zM1 4h10v1h-10zM3 5h6v1h-6zM10 5h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM10 8h1v1h-1zM9 9h3v1h-3zM9 10h3v1h-3z'/></svg><b class='r1d' style='left:173.55px;top:41px'>Grades</b><svg style='left:258.78px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M3 1h9v1h-9zM3 2h1v1h-1zM11 2h1v1h-1zM0 3h9v1h-9zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h5v1h-5zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h4v1h-4zM8 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM2 9h3v1h-3zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h9v1h-9z'/></svg><b class='r1d' style='left:251.94px;top:41px'>Study</b><svg style='left:333.59px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M4 0h4v1h-4zM3 1h6v1h-6zM3 2h6v1h-6zM3 3h6v1h-6zM4 4h4v1h-4zM2 6h8v1h-8zM1 7h10v1h-10zM1 8h10v1h-10zM1 9h10v1h-10zM1 10h10v1h-10z'/></svg><b class='r1d' style='left:334.27px;top:41px'>You</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "status",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 24,
+    "fixed": true,
+    "html": "<b class='clock' data-k=clock>11:42</b><svg style='left:314px;top:5px;width:48px;height:14px' viewBox='0 0 48 14'><path fill='#f4ecd8' d='M8 12.6.4 4.2a11.4 11.4 0 0 1 15.2 0zM19 12.4V1.6L30 12.4zM36.6 2.2h2V1h3v1.2h2a.8.8 0 0 1 .8.8v9a.8.8 0 0 1-.8.8h-7a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8z' transform='rotate(0)'/></svg>"
+   },
+   {
+    "id": "home",
+    "x": 0,
+    "y": 867,
+    "w": 390,
+    "h": 25,
+    "fixed": true,
+    "html": "<i style='left:141px;top:12px;width:108px;height:4px;border-radius:2px;background:#f4ecd8'></i>"
+   }
+  ],
+  "game": [
+   {
+    "id": "ground",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 892,
+    "html": "<i class='r1g' style='left:0;top:0;width:390px;height:892px'><i class='r0' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i><i class='r1f' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i></i>",
+    "fixed": true
+   },
+   {
+    "id": "fade",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 36,
+    "ink": 0,
+    "html": "<i class='r1' style='left:0px;top:0px;width:390px;height:36px'></i>",
+    "fixed": true
+   },
+   {
+    "id": "now",
+    "x": 16,
+    "y": 743,
+    "w": 358,
+    "h": 48,
+    "ink": 32.19,
+    "html": "<i class='r5' style='left:0px;top:0px;width:358px;height:48px'><svg style='left:12px;top:14.98px;width:14px;height:18px' viewBox='0 0 7 9' shape-rendering='crispEdges'><path fill='rgb(52, 32, 63)' d='M0 0h7v9H0z'/><path fill='rgb(23, 11, 26)' d='M1 1h5v7H1z'/><path fill='rgb(148, 28, 48)' d='M2 2h3v1H2zM1 4h2v1H1zM4 5h2v1H4zM2 6h3v1H2z'/><path fill='rgb(204, 161, 40)' d='M3 3h2v1H3zM2 5h2v1H2zM4 2h1v2H4z'/></svg><b class='r2' style='left:36px;top:15.19px'>GEED 10053 · until 12PM</b><i class='r3' style='left:290.67px;top:20.48px;width:7px;height:7px'></i><b class='r4 end' style='left:273.67px;width:70.33px;top:15.19px'>12PM</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "head1",
+    "x": 16,
+    "y": 36,
+    "w": 63.95,
+    "h": 44,
+    "ink": 30.8,
+    "html": "<b class='ri' style='left:0px;top:12.8px'>‹ All due</b>"
+   },
+   {
+    "id": "head2",
+    "x": 346.89,
+    "y": 49.59,
+    "w": 27.11,
+    "h": 16.8,
+    "ink": 15,
+    "html": "<b class='r25 end' style='left:-30px;width:57.11px;top:1px' data-k=count>1 / 5</b>"
+   },
+   {
+    "id": "segs",
+    "x": 16,
+    "y": 90,
+    "w": 358,
+    "h": 12,
+    "ink": 0,
+    "html": "<i class='r28' style='left:0px;top:0px;width:358px;height:12px' data-k=segs><i class='r26' style='left:0px;top:0px;width:69.19px;height:12px'></i><i class='r27' style='left:72.19px;top:0px;width:69.2px;height:12px'></i><i class='r27' style='left:144.39px;top:0px;width:69.2px;height:12px'></i><i class='r27' style='left:216.59px;top:0px;width:69.2px;height:12px'></i><i class='r27' style='left:288.8px;top:0px;width:69.2px;height:12px'></i></i>"
+   },
+   {
+    "id": "hud",
+    "x": 16,
+    "y": 112,
+    "w": 358,
+    "h": 56,
+    "ink": 41.67,
+    "html": "<i class='r2h' style='left:0px;top:0px;width:358px;height:56px'><img alt='' src='2' style='left:0px;top:0px;width:358px;height:56px'/><i class='r2g' style='left:0px;top:0px;width:358px;height:56px'></i><i class='r2a' style='left:12px;top:13px;width:44px;height:30px'><b class='r29 mid' style='left:-18px;width:80px;top:2px' data-k=mult>x1</b></i><i class='r2b' style='left:66px;top:16px;width:154px;height:8px' data-k=track><i class='r3' style='left:0px;top:0px;width:0px;height:8px' data-k=meter></i></i><b class='r2c' style='left:66px;top:28px' data-k=next>x2 in 3</b><svg data-k=ring style='left:230px;top:15px;width:26px;height:26px' viewBox='0 0 30 30'><circle cx='15' cy='15' r='11' fill='none' stroke='rgba(244, 236, 216, 0.18)' stroke-width='4'/><circle cx='15' cy='15' r='11' transform='rotate(-90 15 15)' fill='none' stroke='rgb(245, 178, 39)' stroke-width='4' stroke-dasharray='69.1' stroke-dashoffset='27.4'/></svg><i class='r28' style='left:266px;top:22px;width:30px;height:12px' data-k=heat><i class='r2d' style='left:0px;top:0px;width:6px;height:12px'></i><i class='r2e' style='left:8px;top:0px;width:6px;height:12px'></i><i class='r2e' style='left:16px;top:0px;width:6px;height:12px'></i><i class='r2e' style='left:24px;top:0px;width:6px;height:12px'></i></i><i class='r2f' style='left:306px;top:17.5px;width:40px;height:21px' data-k=score><svg style='left:25px;top:0px;width:15px;height:21px' viewBox='0 0 5 7' shape-rendering='crispEdges'><path fill='rgb(245, 178, 39)' d='M1 0h3v1h-3zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM0 4h2v1h-2zM4 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM1 6h3v1h-3z'/></svg></i></i>"
+   },
+   {
+    "id": "lar",
+    "x": 16,
+    "y": 178,
+    "w": 358,
+    "h": 72,
+    "ink": 45.41,
+    "html": "<img alt='' src='3' style='left:-1.5px;top:-24px;width:111px;height:114px'/><i class='r2j' style='left:116px;top:16.41px;width:242px;height:39.19px'><b class='r2i' style='left:12px;top:10px' data-k=line>Tara, simulan natin!</b></i>"
+   },
+   {
+    "id": "pile",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 0,
+    "html": "<i class='r2k' style='left:16px;top:14px;width:326px;height:196px'><img alt='' src='4' style='left:0px;top:0px;width:326px;height:196px'/></i><i class='r2l' style='left:8px;top:7px;width:342px;height:196px'><img alt='' src='5' style='left:0px;top:0px;width:342px;height:196px'/></i>"
+   },
+   {
+    "id": "card",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:58.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:79.91px'>Big-O of merge sort</b><b class='rr' style='left:20px;top:121.7px'>Tap to show the meaning</b></i>"
+   },
+   {
+    "id": "rates",
+    "x": 16,
+    "y": 482,
+    "w": 358,
+    "h": 64,
+    "ink": 48.8,
+    "html": "<i class='r2q' style='left:0px;top:0px;width:85px;height:64px'><b class='r2o mid' style='left:-10.69px;width:106.36px;top:11.41px'>Again</b><b class='r2p mid' style='left:0.05px;width:84.89px;top:33.8px'>10m</b></i><i class='r2q' style='left:91px;top:0px;width:85px;height:64px'><b class='r2r mid' style='left:-7.37px;width:99.73px;top:11.41px'>Hard</b><b class='r2p mid' style='left:5.67px;width:73.63px;top:33.8px'>1d</b></i><i class='r2q' style='left:182px;top:0px;width:85px;height:64px'><b class='r2r mid' style='left:-8.66px;width:102.3px;top:11.41px'>Good</b><b class='r2p mid' style='left:4.73px;width:75.5px;top:33.8px'>3d</b></i><i class='r2q' style='left:273px;top:0px;width:85px;height:64px'><b class='r2r mid' style='left:-6.61px;width:98.22px;top:11.41px'>Easy</b><b class='r2p mid' style='left:1.67px;width:81.64px;top:33.8px'>16d</b></i>"
+   },
+   {
+    "id": "tabs",
+    "x": 0,
+    "y": 798.2,
+    "w": 390,
+    "h": 93.8,
+    "ink": 55,
+    "html": "<i class='r1e' style='left:0px;top:0px;width:390px;height:93.8px'><i class='r2s' style='left:8px;top:6px;width:74.8px;height:44px'><i class='r1a' style='left:37.39px;top:0px;width:52px;height:44px'></i></i><svg style='left:34.39px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM4 3h4v1h-4zM3 4h6v1h-6zM0 5h2v1h-2zM3 5h6v1h-6zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM3 7h6v1h-6zM4 8h4v1h-4zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z'/></svg><b class='r1d' style='left:28.08px;top:41px'>Today</b><svg style='left:109.19px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M2 0h1v1h-1zM8 0h1v1h-1zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM8 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z'/></svg><b class='r1d' style='left:94.28px;top:41px'>Schedule</b><svg style='left:183.98px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM0 3h12v1h-12zM1 4h10v1h-10zM3 5h6v1h-6zM10 5h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM10 8h1v1h-1zM9 9h3v1h-3zM9 10h3v1h-3z'/></svg><b class='r1d' style='left:173.55px;top:41px'>Grades</b><svg style='left:258.78px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(244, 236, 216)' d='M3 1h9v1h-9zM3 2h1v1h-1zM11 2h1v1h-1zM0 3h9v1h-9zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h4v1h-4zM8 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM2 9h3v1h-3zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h9v1h-9z'/><path fill='rgb(232, 176, 74)' d='M2 5h5v1h-5z'/></svg><b class='r1c' style='left:251.94px;top:41px'>Study</b><svg style='left:333.59px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M4 0h4v1h-4zM3 1h6v1h-6zM3 2h6v1h-6zM3 3h6v1h-6zM4 4h4v1h-4zM2 6h8v1h-8zM1 7h10v1h-10zM1 8h10v1h-10zM1 9h10v1h-10zM1 10h10v1h-10z'/></svg><b class='r1d' style='left:334.27px;top:41px'>You</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "status",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 24,
+    "fixed": true,
+    "html": "<b class='clock' data-k=clock>11:42</b><svg style='left:314px;top:5px;width:48px;height:14px' viewBox='0 0 48 14'><path fill='#f4ecd8' d='M8 12.6.4 4.2a11.4 11.4 0 0 1 15.2 0zM19 12.4V1.6L30 12.4zM36.6 2.2h2V1h3v1.2h2a.8.8 0 0 1 .8.8v9a.8.8 0 0 1-.8.8h-7a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8z' transform='rotate(0)'/></svg>"
+   },
+   {
+    "id": "home",
+    "x": 0,
+    "y": 867,
+    "w": 390,
+    "h": 25,
+    "fixed": true,
+    "html": "<i style='left:141px;top:12px;width:108px;height:4px;border-radius:2px;background:#f4ecd8'></i>"
+   },
+   {
+    "id": "back0",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:44.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:65.91px'>Big-O of merge sort</b><i class='r2u' style='left:20px;top:114.7px;width:318px;height:38.19px'><b class='r2t' style='left:0px;top:14px'>O(n log n)</b></i></i>",
+    "spare": true
+   },
+   {
+    "id": "rated",
+    "x": 16,
+    "y": 482,
+    "w": 358,
+    "h": 64,
+    "ink": 48.8,
+    "html": "<i class='r2v' style='left:0px;top:0px;width:85px;height:64px'><b class='r2o mid' style='left:-10.69px;width:106.36px;top:11.41px'>Again</b><b class='r2p mid' style='left:0.05px;width:84.89px;top:33.8px'>10m</b></i><i class='r2v' style='left:91px;top:0px;width:85px;height:64px'><b class='r2r mid' style='left:-7.37px;width:99.73px;top:11.41px'>Hard</b><b class='r2p mid' style='left:5.67px;width:73.63px;top:33.8px'>1d</b></i><i class='r2v' style='left:182px;top:0px;width:85px;height:64px'><b class='r2r mid' style='left:-8.66px;width:102.3px;top:11.41px'>Good</b><b class='r2p mid' style='left:4.73px;width:75.5px;top:33.8px'>3d</b></i><i class='r2v' style='left:273px;top:0px;width:85px;height:64px'><b class='r2r mid' style='left:-6.61px;width:98.22px;top:11.41px'>Easy</b><b class='r2p mid' style='left:1.67px;width:81.64px;top:33.8px'>16d</b></i>",
+    "spare": true
+   },
+   {
+    "id": "card1",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:58.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:79.91px'>Stack</b><b class='rr' style='left:20px;top:121.7px'>Tap to show the meaning</b></i>",
+    "spare": true
+   },
+   {
+    "id": "back1",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:44.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:65.91px'>Stack</b><i class='r2u' style='left:20px;top:114.7px;width:318px;height:38.19px'><b class='r2t' style='left:0px;top:14px'>Last in, first out</b></i></i>",
+    "spare": true
+   },
+   {
+    "id": "card2",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:58.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:79.91px'>Queue</b><b class='rr' style='left:20px;top:121.7px'>Tap to show the meaning</b></i>",
+    "spare": true
+   },
+   {
+    "id": "back2",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:44.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:65.91px'>Queue</b><i class='r2u' style='left:20px;top:114.7px;width:318px;height:38.19px'><b class='r2t' style='left:0px;top:14px'>First in, first out</b></i></i>",
+    "spare": true
+   },
+   {
+    "id": "card3",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:58.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:79.91px'>Graph</b><b class='rr' style='left:20px;top:121.7px'>Tap to show the meaning</b></i>",
+    "spare": true
+   },
+   {
+    "id": "back3",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:44.11px'>DATA STRUCTURES</b><b class='r2m' style='left:20px;top:65.91px'>Graph</b><i class='r2u' style='left:20px;top:114.7px;width:318px;height:38.19px'><b class='r2t' style='left:0px;top:14px'>Vertices joined by edges</b></i></i>",
+    "spare": true
+   },
+   {
+    "id": "card4",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:58.11px'>LOGIC AND SETS</b><b class='r2m' style='left:20px;top:79.91px'>Tautology</b><b class='rr' style='left:20px;top:121.7px'>Tap to show the meaning</b></i>",
+    "spare": true
+   },
+   {
+    "id": "back4",
+    "x": 16,
+    "y": 260,
+    "w": 358,
+    "h": 196,
+    "ink": 150.7,
+    "html": "<i class='r2n' style='left:0px;top:0px;width:358px;height:196px'><b class='r8' style='left:20px;top:44.11px'>LOGIC AND SETS</b><b class='r2m' style='left:20px;top:65.91px'>Tautology</b><i class='r2u' style='left:20px;top:114.7px;width:318px;height:38.19px'><b class='r2t' style='left:0px;top:14px'>True under every assignment</b></i></i>",
+    "spare": true
+   }
+  ],
+  "grades": [
+   {
+    "id": "ground",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 892,
+    "html": "<i class='r1g' style='left:0;top:0;width:390px;height:892px'><i class='r0' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i><i class='r1f' style='left:-175.5px;top:-401.39px;width:741px;height:1694.78px'></i></i>",
+    "fixed": true
+   },
+   {
+    "id": "fade",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 36,
+    "ink": 0,
+    "html": "<i class='r1' style='left:0px;top:0px;width:390px;height:36px'></i>",
+    "fixed": true
+   },
+   {
+    "id": "now",
+    "x": 16,
+    "y": 743,
+    "w": 358,
+    "h": 48,
+    "ink": 32.19,
+    "html": "<i class='r5' style='left:0px;top:0px;width:358px;height:48px'><svg style='left:12px;top:14.98px;width:14px;height:18px' viewBox='0 0 7 9' shape-rendering='crispEdges'><path fill='rgb(52, 32, 63)' d='M0 0h7v9H0z'/><path fill='rgb(23, 11, 26)' d='M1 1h5v7H1z'/><path fill='rgb(148, 28, 48)' d='M2 2h3v1H2zM1 4h2v1H1zM4 5h2v1H4zM2 6h3v1H2z'/><path fill='rgb(204, 161, 40)' d='M3 3h2v1H3zM2 5h2v1H2zM4 2h1v2H4z'/></svg><b class='r2' style='left:36px;top:15.19px'>GEED 10053 · until 12PM</b><i class='r3' style='left:290.67px;top:20.48px;width:7px;height:7px'></i><b class='r4 end' style='left:273.67px;width:70.33px;top:15.19px'>12PM</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "head1",
+    "x": 16,
+    "y": 48,
+    "w": 358,
+    "h": 16.8,
+    "ink": 15,
+    "html": "<b class='r2z' style='left:0px;top:0px'>FIRST SEMESTER · 2026-2027</b>"
+   },
+   {
+    "id": "head2",
+    "x": 16,
+    "y": 76.8,
+    "w": 358,
+    "h": 39.19,
+    "ink": 36,
+    "html": "<b class='r1i' style='left:0px;top:3px'>Grades</b>"
+   },
+   {
+    "id": "head3",
+    "x": 16,
+    "y": 115.98,
+    "w": 92.55,
+    "h": 44,
+    "ink": 28.59,
+    "html": "<b class='r7' style='left:0px;top:13.59px'>Synced just now</b>"
+   },
+   {
+    "id": "terms",
+    "x": 16,
+    "y": 173.98,
+    "w": 358,
+    "h": 44,
+    "ink": 29.91,
+    "html": "<i class='r31' style='left:0px;top:0px;width:88.13px;height:44px'><b class='r30 mid' style='left:-16px;width:120.13px;top:13.91px'>This term</b></i><i class='r33' style='left:94.13px;top:0px;width:72.08px;height:44px'><b class='r32 mid' style='left:-16px;width:104.08px;top:13.91px'>2nd 25</b></i><i class='r33' style='left:172.2px;top:0px;width:66.34px;height:44px'><b class='r32 mid' style='left:-16px;width:98.34px;top:13.91px'>1st 25</b></i>"
+   },
+   {
+    "id": "gpa",
+    "x": 16,
+    "y": 231.98,
+    "w": 358,
+    "h": 183.98,
+    "ink": 166.8,
+    "html": "<i class='rp' style='left:0px;top:0px;width:358px;height:183.98px'><b class='r8' style='left:16px;top:29px'>GPA</b><svg style='left:16px;top:56.8px;width:114px;height:42px' viewBox='0 0 19 7' shape-rendering='crispEdges'><path fill='rgb(232, 176, 74)' d='M2 0h1v1h-1zM9 0h3v1h-3zM15 0h3v1h-3zM1 1h2v1h-2zM8 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM2 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM18 2h1v1h-1zM2 3h1v1h-1zM11 3h1v1h-1zM15 3h3v1h-3zM2 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM1 6h3v1h-3zM6 6h1v1h-1zM8 6h5v1h-5zM15 6h3v1h-3z'/></svg><i class='r35' style='left:28px;top:119.22px;width:112.36px;height:18px'><b class='r34' style='left:7px;top:2px'>PERSONAL BEST</b></i><b class='rb' style='left:16px;top:150.8px'>3 of 6 posted · 8 units</b><svg style='left:198.56px;top:103.98px;width:143.44px;height:64px' viewBox='0 0 100 40' preserveAspectRatio='none'><line x1='0' x2='100' y1='4' y2='4' vector-effect='non-scaling-stroke' fill='rgb(0, 0, 0)' stroke='rgba(244, 236, 216, 0.09)' stroke-width='1' stroke-dasharray='3, 3' stroke-dashoffset='0'/><line x1='0' x2='100' y1='16.8' y2='16.8' vector-effect='non-scaling-stroke' fill='rgb(0, 0, 0)' stroke='rgba(244, 236, 216, 0.09)' stroke-width='1' stroke-dasharray='3, 3' stroke-dashoffset='0'/><line x1='0' x2='100' y1='29.6' y2='29.6' vector-effect='non-scaling-stroke' fill='rgb(0, 0, 0)' stroke='rgba(244, 236, 216, 0.09)' stroke-width='1' stroke-dasharray='3, 3' stroke-dashoffset='0'/><path d='M4 16.8 L50 12.448000000000002 L96 11.168000000000001' vector-effect='non-scaling-stroke' fill='none' stroke='rgb(232, 176, 74)' stroke-width='2'/><rect x='2' y='14.8' width='4' height='4' vector-effect='non-scaling-stroke' fill='rgb(23, 11, 26)' stroke='rgb(232, 176, 74)' stroke-width='1'/><rect x='48' y='10.448000000000002' width='4' height='4' vector-effect='non-scaling-stroke' fill='rgb(23, 11, 26)' stroke='rgb(232, 176, 74)' stroke-width='1'/><rect x='94' y='9.168000000000001' width='4' height='4' vector-effect='non-scaling-stroke' fill='rgb(232, 176, 74)' stroke='rgb(232, 176, 74)' stroke-width='1'/></svg><i class='r37' style='left:204.3px;top:130.86px;width:24.08px;height:14px'><b class='r36' style='left:0px;top:1px'>1.50</b></i><i class='r39' style='left:336.25px;top:121.84px;width:24.08px;height:14px'><b class='r38 end' style='left:-30px;width:54.08px;top:1px'>1.28</b></i></i>"
+   },
+   {
+    "id": "note",
+    "x": 18,
+    "y": 425.97,
+    "w": 354,
+    "h": 33.59,
+    "ink": 31.8,
+    "html": "<b class='r7' style='left:0px;top:0px'>Lower is better on PUP's 1.00–5.00 scale. Weighted by units;</b><b class='r7' style='left:0px;top:16.8px'>INC and DRP don't count.</b>"
+   },
+   {
+    "id": "goals",
+    "x": 16,
+    "y": 473.56,
+    "w": 358,
+    "h": 240,
+    "ink": 224,
+    "html": "<i class='rp' style='left:0px;top:0px;width:358px;height:240px'><b class='r8' style='left:16px;top:29px'>OVERALL GPA</b><b class='r3a' style='left:16px;top:59.8px'>1.38</b><b class='r8' style='left:185px;top:29px'>UNITS DONE</b><b class='r3a' style='left:185px;top:59.8px'>26</b><b class='r3b' style='left:16px;top:108.98px' data-k=need>For 1.50 this term:<u class='rv'> Average 1.69 or better on the</u></b><b class='rv' style='left:16px;top:128.59px' data-k=need>3 unposted subjects.</b><b class='r7' style='left:16px;top:159.2px'>Target GPA</b><i class='rl' style='left:16px;top:180px;width:122.39px;height:44px'><b class='r3c' style='left:10px;top:12.4px' data-k=target>1.50</b></i><b class='r7' style='left:146.39px;top:159.2px'>Program units</b><i class='rl' style='left:146.39px;top:180px;width:122.39px;height:44px'><b class='r3d' style='left:10px;top:12.4px'>150</b></i><i class='r1o' style='left:276.78px;top:180px;width:65.22px;height:44px'><b class='r1n mid' style='left:-16px;width:97.22px;top:12.8px'>Save</b></i></i>"
+   },
+   {
+    "id": "row1",
+    "x": 16,
+    "y": 727.56,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:66px'><i class='ru' style='left:14px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:29px;top:14px'>COMP 20073</b><b class='rv' style='left:29px;top:35.39px'>Data Structures and Algorithms</b><b class='r3e' style='left:259.44px;top:24.59px'>3u</b><i class='r3g' style='left:286px;top:17.8px;width:54px;height:30.39px'><b class='r3f mid' style='left:-21.73px;width:97.45px;top:6px'>1.25</b></i></i>"
+   },
+   {
+    "id": "row2",
+    "x": 16,
+    "y": 801.56,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:66px'><i class='ry' style='left:14px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:29px;top:14px'>GEED 10053</b><b class='rv' style='left:29px;top:35.39px'>Purposive Communication</b><b class='r3e' style='left:259.44px;top:24.59px'>3u</b><i class='r3g' style='left:286px;top:17.8px;width:54px;height:30.39px'><b class='r3f mid' style='left:-21.73px;width:97.45px;top:6px'>1.50</b></i></i>"
+   },
+   {
+    "id": "row3",
+    "x": 16,
+    "y": 875.56,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:66px'><i class='ry' style='left:14px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:29px;top:14px'>MATH 20013</b><b class='rv' style='left:29px;top:35.39px'>Discrete Structures</b><b class='r3e' style='left:245.84px;top:24.59px'>3u</b><i class='r3h' style='left:272.41px;top:19.91px;width:71.59px;height:26.19px'><b class='r32' style='left:10px;top:5px'>Pending</b></i></i>"
+   },
+   {
+    "id": "row4",
+    "x": 16,
+    "y": 949.56,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:66px'><i class='ry' style='left:14px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:29px;top:14px'>COMP 20083</b><b class='rv' style='left:29px;top:35.39px'>Object-Oriented Programming</b><b class='r3e' style='left:245.84px;top:24.59px'>3u</b><i class='r3h' style='left:272.41px;top:19.91px;width:71.59px;height:26.19px'><b class='r32' style='left:10px;top:5px'>Pending</b></i></i>"
+   },
+   {
+    "id": "row5",
+    "x": 16,
+    "y": 1023.56,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:66px'><i class='r3i' style='left:14px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:29px;top:14px'>PATHFIT 2</b><b class='rv cut' style='left:29px;top:35.39px;width:218.44px;height:17px'>Physical Activity Towards Health and Fitness 2</b><b class='r3e' style='left:259.44px;top:24.59px'>2u</b><i class='r3g' style='left:286px;top:17.8px;width:54px;height:30.39px'><b class='r3f mid' style='left:-21.73px;width:97.45px;top:6px'>1.00</b></i></i>"
+   },
+   {
+    "id": "row6",
+    "x": 16,
+    "y": 1097.56,
+    "w": 358,
+    "h": 66,
+    "ink": 52.39,
+    "html": "<i class='r1q' style='left:0px;top:0px;width:358px;height:66px'><i class='r3j' style='left:14px;top:12px;width:3px;height:42px'></i><b class='rm' style='left:29px;top:14px'>GEED 10103</b><b class='rv cut' style='left:29px;top:35.39px;width:204.84px;height:17px'>Filipinolohiya at Pambansang Kaunlaran</b><b class='r3e' style='left:245.84px;top:24.59px'>3u</b><i class='r3h' style='left:272.41px;top:19.91px;width:71.59px;height:26.19px'><b class='r32' style='left:10px;top:5px'>Pending</b></i></i>"
+   },
+   {
+    "id": "tabs",
+    "x": 0,
+    "y": 798.2,
+    "w": 390,
+    "h": 93.8,
+    "ink": 55,
+    "html": "<i class='r1e' style='left:0px;top:0px;width:390px;height:93.8px'><i class='r3m' style='left:8px;top:6px;width:74.8px;height:44px'><i class='r1a' style='left:37.39px;top:0px;width:52px;height:44px'></i></i><svg style='left:34.39px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M5 0h2v1h-2zM1 1h1v1h-1zM5 1h2v1h-2zM10 1h1v1h-1zM2 2h1v1h-1zM9 2h1v1h-1zM4 3h4v1h-4zM3 4h6v1h-6zM0 5h2v1h-2zM3 5h6v1h-6zM10 5h2v1h-2zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM3 7h6v1h-6zM4 8h4v1h-4zM2 9h1v1h-1zM9 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM10 10h1v1h-1zM5 11h2v1h-2z'/></svg><b class='r1d' style='left:28.08px;top:41px'>Today</b><svg style='left:109.19px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M2 0h1v1h-1zM8 0h1v1h-1zM0 1h12v1h-12zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM8 8h2v1h-2zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h12v1h-12z'/></svg><b class='r1d' style='left:94.28px;top:41px'>Schedule</b><svg style='left:183.98px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(244, 236, 216)' d='M5 0h2v1h-2zM3 1h6v1h-6zM1 2h10v1h-10zM0 3h12v1h-12zM1 4h10v1h-10zM3 5h6v1h-6zM3 6h6v1h-6zM4 7h4v1h-4z'/><path fill='rgb(232, 176, 74)' d='M10 5h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM9 9h3v1h-3zM9 10h3v1h-3z'/></svg><b class='r1c' style='left:173.55px;top:41px'>Grades</b><svg style='left:258.78px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M3 1h9v1h-9zM3 2h1v1h-1zM11 2h1v1h-1zM0 3h9v1h-9zM11 3h1v1h-1zM0 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h5v1h-5zM8 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h4v1h-4zM8 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM8 8h4v1h-4zM0 9h1v1h-1zM2 9h3v1h-3zM8 9h1v1h-1zM0 10h1v1h-1zM8 10h1v1h-1zM0 11h9v1h-9z'/></svg><b class='r1d' style='left:251.94px;top:41px'>Study</b><svg style='left:333.59px;top:14px;width:22px;height:22px' viewBox='0 0 12 12' shape-rendering='crispEdges'><path fill='rgb(143, 130, 150)' d='M4 0h4v1h-4zM3 1h6v1h-6zM3 2h6v1h-6zM3 3h6v1h-6zM4 4h4v1h-4zM2 6h8v1h-8zM1 7h10v1h-10zM1 8h10v1h-10zM1 9h10v1h-10zM1 10h10v1h-10z'/></svg><b class='r1d' style='left:334.27px;top:41px'>You</b></i>",
+    "fixed": true
+   },
+   {
+    "id": "status",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 24,
+    "fixed": true,
+    "html": "<b class='clock' data-k=clock>11:42</b><svg style='left:314px;top:5px;width:48px;height:14px' viewBox='0 0 48 14'><path fill='#f4ecd8' d='M8 12.6.4 4.2a11.4 11.4 0 0 1 15.2 0zM19 12.4V1.6L30 12.4zM36.6 2.2h2V1h3v1.2h2a.8.8 0 0 1 .8.8v9a.8.8 0 0 1-.8.8h-7a.8.8 0 0 1-.8-.8V3a.8.8 0 0 1 .8-.8z' transform='rotate(0)'/></svg>"
+   },
+   {
+    "id": "home",
+    "x": 0,
+    "y": 867,
+    "w": 390,
+    "h": 25,
+    "fixed": true,
+    "html": "<i style='left:141px;top:12px;width:108px;height:4px;border-radius:2px;background:#f4ecd8'></i>"
+   }
+  ]
+ }
+}

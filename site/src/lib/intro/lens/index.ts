@@ -6,6 +6,7 @@
 import { clamp, smooth } from "../../story";
 import { lar } from "../../lar/now.svelte";
 import { cue } from "../../sound/sound.svelte";
+import { FLOOR, TALL as SCREEN } from "../../phone/screens";
 import { between, on, type Intro, type Pose, type Room } from "../types";
 import Answers from "./Answers.svelte";
 import Before from "./Before.svelte";
@@ -30,7 +31,7 @@ const LAR = { h: 92, half: 74, beside: 72, near: 64, small: 0.78 };
 /** How wide what he says is at least, in px, when somebody asked for it. */
 const SAYS = 190;
 /** How long after one part of the app the next one comes in, in ms. */
-const PART = 84;
+const PART = 62;
 /** The chat brakes over its last stretch of this many px, and has `LEFT` of them to go when it starts to fall apart; it settles in
  *  about this many ms. */
 const BRAKE = 120;
@@ -101,7 +102,7 @@ export default {
     let apart = 0;
     /** What the sound was last told. */
     let told = nothing();
-    /** The app's own parts, from the top down, which come in one after the other. */
+    /** The app's own parts, which come in one after the other as the portal gets to them: from the middle out. */
     let parts: HTMLElement[] = [];
     /** Which questions the phone is over, and which step aside for LAR. */
     const over = new Set<number>();
@@ -346,11 +347,11 @@ export default {
       stage.classList.toggle("opening", !!ms && ms < T.end);
       if (ms && ms < T.end) pixels?.draw(ms, up, outline(pose));
       else pixels?.clear();
-      // The app comes towards the glass as it opens, and its parts come in from the top down.
+      // The app comes towards the glass as it opens, and its parts come in from the middle out.
       const near = 1 - (1 - clamp((ms - T.open) / 900)) ** 3;
       screen.style.setProperty("--near", ms && ms < T.end ? near.toFixed(4) : "1");
       parts.forEach((e, i) => {
-        const k = !ms || ms >= T.end ? 1 : clamp((ms - T.parts - i * PART) / 420);
+        const k = !ms || ms >= T.end ? 1 : clamp((ms - T.parts - i * PART) / 360);
         const e1 = 1 - (1 - k) ** 3;
         [e.style.opacity, e.style.translate] = k === 1 ? ["", ""] : [`${e1.toFixed(3)}`, `0 ${((1 - e1) * 34).toFixed(1)}px`];
       });
@@ -488,7 +489,11 @@ export default {
         // Read while nothing else is going on, so the page doesn't stop for it when it starts.
         clearTimeout(reading);
         if (pixels && !still.matches) reading = window.setTimeout(read, 900);
-        parts = [...screen.querySelectorAll<HTMLElement>(".layer:first-child [data-part]")];
+        parts = [...screen.querySelectorAll<HTMLElement>(".layer:first-child [data-part]:not(.spare)")]
+          .map((e) => ({ e, y: parseFloat(e.style.top), h: parseFloat(e.style.height) }))
+          .filter(({ e, y }) => !["ground", "status", "fade", "home"].includes(e.dataset.part!) && (y < FLOOR || ["now", "tabs"].includes(e.dataset.part!)))
+          .sort((a, b) => Math.abs(a.y + a.h / 2 - SCREEN / 2) - Math.abs(b.y + b.h / 2 - SCREEN / 2))
+          .map(({ e }) => e);
         asks.forEach((q, i) => {
           for (const e of [q, says[i]]) {
             e.classList.toggle("on", i < slots.length);

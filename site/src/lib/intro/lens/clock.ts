@@ -3,7 +3,7 @@
 import { clamp } from "../../story";
 
 /** What happens when, in ms: the first bubble comes apart at 0, the last pixel is in the glass by `hush`. */
-export const T = { gather: 420, hush: 2200, open: 2380, parts: 2580, end: 3700 };
+export const T = { gather: 420, hush: 2200, open: 2380, parts: 2420, end: 3700 };
 /** The share of the first screen that belongs to the scroll; the rest is the clock's. */
 export const ENTER = 0.35;
 /** How far back up the page has to go before it runs backwards, in px: a trackpad's bounce doesn't. */
