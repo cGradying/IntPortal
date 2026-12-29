@@ -213,6 +213,18 @@
       };
     }
 
+    /** How far down a phone's screen that begins at `top` can be seen, in the app's px. */
+    const under = (top: number) => Math.min(FLOOR, (Math.min(H, innerHeight) - top) / zoom - 5);
+    const tops: number[] = [];
+    /** A browser's bars come and go as the page scrolls. A row shows as soon as there is room for all of it. */
+    const bars = () => {
+      sights.forEach((s, i) => {
+        s.floor = under(tops[i]);
+        // One that has begun is drawn again anyway.
+        if (!on[i]) scenes[i].play(0, s, 1);
+      });
+      look = undefined;
+    };
     function layout() {
       W = stage.clientWidth;
       H = stage.clientHeight;
@@ -258,11 +270,11 @@
         // side, and how much of the screen can be seen.
         const left = W / 2 + p.x - pw / 2 + pad;
         const right = W - (W / 2 + p.x + pw / 2 - pad);
-        const top = H / 2 + p.y - ph / 2 + pad;
+        const top = (tops[i] = H / 2 + p.y - ph / 2 + pad);
         sights[i] = {
           top: Math.max(CEILING, (NAV - top) / zoom) + 6,
           bottom: Math.min(FLOOR, (fold - top) / zoom) - 8,
-          floor: Math.min(FLOOR, (fold - top) / zoom - 12),
+          floor: under(top),
           left: Math.max(0, (wide && !(i % 2)) || lies ? left - x - w - 24 : left - 12) / zoom,
           right: Math.max(0, wide && i % 2 ? x - (W - right) - 24 : right - RAIL + (wide ? 0 : 8)) / zoom,
           mid: (H / 2 - top) / zoom,
@@ -272,7 +284,7 @@
           aside: 0,
         };
         // Before its own chapter a screen is as the app has it, with nothing half in sight.
-        if (!up) scenes[i].play(0, sights[i], 1);
+        if (!on[i]) scenes[i].play(0, sights[i], 1);
         // The message's own words fly into the list, so its scene has to know where they are.
         const el = texts[i];
         const marks = [...el.querySelectorAll<HTMLElement>("mark")];
@@ -433,8 +445,10 @@
     const stop = animate(frame, () => stage);
     const stir = (e: PointerEvent) => e.pointerType === "mouse" && motes?.stir(e.clientX, e.clientY - stage.getBoundingClientRect().top, performance.now());
     addEventListener("pointermove", stir, { passive: true });
+    addEventListener("resize", bars);
     return () => {
       removeEventListener("pointermove", stir);
+      removeEventListener("resize", bars);
       unmounted = true;
       stop();
       opening.stop();
