@@ -3,6 +3,8 @@
 
 /** The low note under the breath: the fifth, in two octaves. It pulls to F, and the hit brings F. */
 export const PULL = [36, 48];
+/** The air rings on the same notes, high up. */
+export const SING = [72, 79, 84, 88];
 /** The glass in the breath climbs the chord without its root, for the same reason. */
 export const RISE = [60, 64, 67, 69, 72, 76, 79, 81, 84];
 /** F with its 7th and 9th, wide open: the note, and where it stands, -1 left to 1 right. */
@@ -80,11 +82,11 @@ function crumb(ctx: BaseAudioContext, hz: Tools["hz"]) {
     const w = 2 * Math.PI * hz(TILES[Math.floor(Math.random() * TILES.length)]);
     const sand = 0.55 + 0.45 * Math.random();
     const fall = 0.0015 + 0.0035 * Math.random();
-    for (let i = Math.floor(start * rate), k = 0, low = 0; i < d.length && k < fall * 9 * rate; i++, k++) {
+    for (let i = Math.floor(start * rate), k = 0, soft = 0, low = 0; i < d.length && k < fall * 9 * rate; i++, k++) {
       const t = k / rate;
-      const white = Math.random() * 2 - 1;
-      low += (white - low) * 0.3;
-      d[i] += loud * Math.min(1, t / 0.0006) * Math.exp(-t / fall) * (sand * (white - low) + (1 - sand) * Math.sin(w * t));
+      soft += (Math.random() * 2 - 1 - soft) * 0.6;
+      low += (soft - low) * 0.25;
+      d[i] += loud * Math.min(1, t / 0.0006) * Math.exp(-t / fall) * (sand * (soft - low) * 1.6 + (1 - sand) * Math.sin(w * t));
     }
   }
   return b;
@@ -120,7 +122,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
   const breathing = bus(0.4);
   let breath: Breath | null = null;
 
-  const portal = bus(0.7);
+  const portal = bus(0.75);
   /** The last hit: it is damped when the phone closes again. */
   let ring: GainNode | null = null;
   let opened = -1;
@@ -133,7 +135,7 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     // Never the same one twice running.
     s.buffer = crumbs[(crumbled += 1 + Math.floor(Math.random() * 10)) % crumbs.length];
     const side = pan(clamp(x) * 1.6 - 0.8, dust);
-    const loud = gain(0.09 + 0.07 * Math.random(), side);
+    const loud = gain(0.12 + 0.1 * Math.random(), side);
     s.connect(loud);
     // Several can come loose in one frame.
     const start = at + LEAD + Math.random() * 0.03;
@@ -173,10 +175,14 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     mouth.gain.linearRampToValueAtTime(1, start + ATTACK);
     const round = pan(0, mouth);
     const blow = gain(0, round);
-    const open = filter("bandpass", 350, 0.7, blow);
+    const open = filter("bandpass", 300, 0.8, blow);
+    const sing = gain(0, round);
+    const strings = SING.map((n) => filter("bandpass", hz(n), 24, sing));
     const under = gain(0, mouth);
     const veil = filter("lowpass", 200, 0.4, under);
-    const sources: AudioScheduledSourceNode[] = [air(open, start)];
+    const wind = air(open, start);
+    strings.forEach((s) => wind.connect(s));
+    const sources: AudioScheduledSourceNode[] = [wind];
     PULL.forEach((n, i) => {
       const o = ctx.createOscillator();
       [o.type, o.frequency.value] = [i ? "triangle" : "sine", hz(n)];
@@ -186,14 +192,15 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
       free(o, [level]);
       sources.push(o);
     });
-    free(sources[0], [mouth, round, blow, open, under, veil]);
+    free(sources[0], [mouth, round, blow, open, sing, ...strings, under, veil]);
     const b: Breath = {
       start, hush: 0, way: way(start, 0, 0), mouth, round, sources, note: notes ? 0 : RISE.length, last: -1, seen: start,
       moves: [
-        [blow.gain, (u) => 0.6 * 10 ** (u - 1)],
-        [open.frequency, (u) => 350 * 13 ** u],
-        [round.pan, (u) => 0.6 * Math.sin(2 * Math.PI * u)],
-        [under.gain, (u) => 0.15 * 10 ** (0.9 * (u - 1))],
+        [blow.gain, (u) => 0.55 * 10 ** (1.2 * (u - 1))],
+        [sing.gain, (u) => 1.6 * 10 ** (1.5 * (u - 1))],
+        [open.frequency, (u) => 300 * 10 ** u],
+        [round.pan, (u) => 0.65 * Math.sin(3 * Math.PI * u)],
+        [under.gain, (u) => 0.14 * 10 ** (1.7 * (u - 1))],
         [veil.frequency, (u) => 200 * 6 ** u],
       ],
     };
@@ -230,12 +237,12 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
     breath = null;
     const all = (ring = gain(1, portal));
     // The hit. Its octaves carry it where a speaker is too small for the F under them.
-    tone("sine", hz(41), all, 0.6, t, 0.008, 1.1, hz(29));
-    tone("triangle", hz(41), all, 0.3, t, 0.01, 0.9);
+    tone("sine", hz(41), all, 0.5, t, 0.008, 0.9, hz(29));
+    tone("triangle", hz(41), all, 0.26, t, 0.01, 0.8);
     tone("triangle", hz(53), all, 0.2, t, 0.01, 0.8);
     // The portal blooms: the same chord, soft, a little behind it.
     const warm = filter("lowpass", 1500, 0.3, all);
-    for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.07, t, 0.22, 3);
+    for (const [note] of CHORD.slice(0, 5)) tone("triangle", hz(note), warm, 0.055, t, 0.22, 2.8);
     const sides = CHORD.map(([note, x], i) => {
       const side = pan(x, all);
       glass(note, side, 0.1, t + i * 0.012, 3.4);
@@ -248,11 +255,11 @@ export function opening(ctx: BaseAudioContext, { gain, filter, tone, glass, hz, 
       side.pan.linearRampToValueAtTime(x * 0.9, t + 0.5);
       const loud = gain(0, side);
       loud.gain.setValueAtTime(0, t);
-      loud.gain.linearRampToValueAtTime(0.32, t + 0.04);
-      loud.gain.setTargetAtTime(0, t + 0.04, 0.45);
+      loud.gain.linearRampToValueAtTime(0.6, t + 0.05);
+      loud.gain.setTargetAtTime(0, t + 0.05, 0.4);
       const low = filter("lowpass", 6000, 0.3, loud);
       low.frequency.setValueAtTime(6000, t);
-      low.frequency.exponentialRampToValueAtTime(350, t + 1.8);
+      low.frequency.exponentialRampToValueAtTime(350, t + 1.4);
       const n = air(low, t);
       n.stop(t + 3);
       free(n, [side, loud, low]);
