@@ -1,8 +1,6 @@
 // Spec 077 C19: the group chat as a wall, and the phone as a window onto its answers.
 import { seen, type M3, type Pose } from "../types";
 import { CHAT } from "../chat";
-import { BAYER } from "../../ramp";
-import { clamp, smooth } from "../../story";
 
 /** Which question stands at which place: everyone asks, nobody twice in a row. */
 const LINES = CHAT.flatMap((c, i) => [c.q, ...c.also].map((q) => ({ q, ask: i })));
@@ -60,49 +58,3 @@ export function window(p: Pose, own: number, up: number, d: number, [W, H]: [num
 }
 
 export const css = (m: M3) => `matrix3d(${[m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, m[8]].map((v) => +v.toFixed(8)).join()})`;
-
-/** When the phone starts to pull the chat in, how long until the last question sets off, and how long the furthest one
- *  is on its way, in shares of the first screen's scroll. */
-const [PULL, REACH, WAY] = [0.17, 0.44, 0.19];
-/** By here the last one has landed. */
-export const LANDED = PULL + REACH + WAY;
-
-/** When each question sets off and lands. `far` is how far each of them is from the phone: the nearest leave first and
- *  one at a time, so they can be read on their way, the rest in a stream behind them. */
-export function leaves(far: number[]): [from: number, to: number][] {
-  const most = Math.max(1, ...far);
-  const out: [number, number][] = [];
-  far.map((d, i) => [d, i]).sort((a, b) => a[0] - b[0]).forEach(([d, i], rank) => {
-    const from = PULL + REACH * Math.sqrt(rank / Math.max(1, far.length - 1));
-    out[i] = [from, from + WAY * (0.6 + 0.4 * (d / most))];
-  });
-  return out;
-}
-
-export type Fly = { x: number; y: number; turn: number; scale: number };
-/** Where something is at `p` that goes from `a` to `b`, both its middle. Slow to let go, then faster and faster, on a
- *  bend to one side like water going down, `side` of the way wide. It is small as it lands, and gone. Null while it hasn't left. */
-export function fly(p: number, [from, to]: [number, number], [ax, ay]: [number, number], [bx, by]: [number, number], side = 0.18): Fly | null {
-  const k = clamp((p - from) / (to - from));
-  if (!k) return null;
-  const e = k * k * (1.7 - 0.7 * k);
-  const bend = Math.sin(Math.PI * e) * side;
-  const [dx, dy] = [bx - ax, by - ay];
-  return { x: ax + dx * e + dy * bend, y: ay + dy * e - dx * bend, turn: Math.sin(Math.PI * k) * (dx < 0 ? -7 : 7), scale: (1 - 0.74 * e) * (1 - smooth(0.84, 1, k)) };
-}
-
-/** How long a cell of it burns before it is the screen. */
-export const HOT = 0.034;
-/** When each cell of the phone's own screen lights up: from every place where something lands, outwards. `lands`: a
- *  place in % of the screen, and when the first one lands there. */
-export function lights(cols: number, rows: number, lands: [x: number, y: number, at: number][]) {
-  const out = new Float32Array(cols * rows);
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++) {
-      const [x, y] = [(i + 0.5) / cols, (j + 0.5) / rows];
-      // The screen is about twice as tall as it is wide.
-      const first = Math.min(...lands.map(([lx, ly, at]) => at + 0.44 * Math.hypot((x - lx / 100) * 0.45, y - ly / 100)));
-      out[j * cols + i] = first + HOT * (BAYER[(j % 4) * 4 + (i % 4)] / 16);
-    }
-  return out;
-}

@@ -76,10 +76,6 @@
 .lens .sheet .row,
 .lens .sheet .row:last-child {
   box-shadow: inset 0 -5px var(--c);
-  transition: box-shadow 0.18s;
-}
-.lens .sheet .row.off {
-  box-shadow: inset 0 -5px transparent;
 }
 .lens .title .row > * {
   position: absolute;
@@ -286,11 +282,29 @@
 .lens .wall .guess {
   transition: opacity 160ms, scale 160ms;
 }
-/* On its way into the phone it follows the scroll, and nothing else. */
-.lens .q.off {
-  transition: none;
-  animation: none;
-  will-change: transform;
+/* It has come apart: its pixels are there now. */
+.lens .on.gone {
+  visibility: hidden;
+}
+/* Without them it fades. */
+.lens.bare-hands .on.gone {
+  visibility: visible;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+.lens .dust {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Next to the column the phone has stopped on. */
+.lens .sheet .on {
+  transition: opacity 260ms;
+}
+.lens .sheet .on.beside {
+  opacity: 0;
 }
 /* It makes way for LAR and what he says. */
 .lens .wall .shy {

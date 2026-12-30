@@ -27,6 +27,15 @@
     caches.match(path).then((hit) => hit || fetch(path)).catch(() => {});
   });
 
+  // Another page starts where it should, at its top or where the visitor left it. Only links within a page glide there:
+  // going back, the home page would fly past from its top (080 C2).
+  onNavigate((nav) => {
+    if (nav.from?.url.pathname !== nav.to?.url.pathname) document.documentElement.style.scrollBehavior = "auto";
+  });
+  afterNavigate(() => {
+    document.documentElement.style.scrollBehavior = "";
+  });
+
   // 058 C9: cross-fade between pages where the browser can, never under Reduce
   // Motion, and not when it already animated a swipe-back itself.
   onNavigate((nav) => {
