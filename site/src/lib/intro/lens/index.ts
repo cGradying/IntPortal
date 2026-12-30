@@ -405,7 +405,7 @@ export default {
     return {
       size(r) {
         room = r;
-        const { W, H, wide, pw, ph, end } = r;
+        const { W, H, wide, pw, ph } = r;
         stage.classList.toggle("stacked", !wide);
         size = wide ? Math.min(0.92, (r.fold - r.nav - 34) / ph) : clamp(192 / pw, 0.64, 1.35);
         const right = r.words[0] + r.words[2];
@@ -528,7 +528,7 @@ export default {
         if (back || !ms) told = nothing();
         return share(ms, seen, way);
       },
-      pose(p, now) {
+      pose(p, now, end) {
         began ||= now;
         const dt = Math.min(100, now - last);
         const first = !last;
@@ -575,8 +575,8 @@ export default {
         const turned = between(lens, mid, smooth(260, 1650, ms));
         const s = (ms - T.open) / 1000;
         // One push as it opens, and into its place.
-        const push = s > 0 ? 0.075 * Math.sin(Math.min(1, s * 2.1) * Math.PI) * Math.exp(-s * 0.9) : -0.03 * smooth(T.hush - 200, T.open, ms);
-        const goes = between(turned, room.end, smooth(T.open + 180, T.end - 40, ms));
+        const push = s > 0 ? 0.075 * Math.sin(Math.min(1, s * 2.1) * Math.PI) * Math.exp(-s * 0.9) - 0.03 * Math.exp(-s * 9) : -0.03 * smooth(T.hush - 200, T.open, ms);
+        const goes = between(turned, end, smooth(T.open + 180, T.end - 40, ms));
         return { ...goes, x: goes.x + shake * Math.sin(ms * 0.071), y: goes.y + shake * Math.cos(ms * 0.083), scale: goes.scale * (1 + push) };
       },
       draw(p, now, pose) {

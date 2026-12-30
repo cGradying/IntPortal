@@ -21,8 +21,6 @@ export type Room = {
   pad: number;
   /** The box round the page's words before the page scrolls, from the stage's top left: x, y, width, height. */
   words: [number, number, number, number];
-  /** Where the first chapter has it. `pose` ends here. */
-  end: Pose;
   /** How far the page scrolls before the first chapter, in px. */
   lead: number;
 };
@@ -34,7 +32,7 @@ export type Run = {
    *  last frame, below 0 on the first one and after a jump. The first chapter waits until it is 1. */
   time(px: number, seen: number, dt: number): number;
   /** `p`: how far the page has scrolled through the intro, 0 to 1; `now` in ms. */
-  pose(p: number, now: number): Pose;
+  pose(p: number, now: number, end: Pose): Pose;
   /** Everything else that moves, after the phone has its place. Called every frame while p < 1, and once at 1. */
   draw(p: number, now: number, pose: Pose): void;
   /** The phone's own light on the stage, 0 to 1; without it, it comes up with the first chapter. */

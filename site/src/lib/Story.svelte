@@ -114,6 +114,11 @@
   let cur = NaN;
   /** The page went on while the phone opened: the story catches up with it at a pace one can follow. */
   let behindhand = false;
+  /** How fast it goes after it, in units a ms, and for how long it has. */
+  let rush = 0;
+  let late = 0;
+  /** How far round the phone goes from one chapter to the next: 1 is all the way. */
+  let swings = 1;
   // How long the intro is changes what the same scroll position means.
   $effect(() => {
     void lead;
@@ -199,11 +204,13 @@
     }
 
     /** Where the phone is `q` chapters after the first one settled. */
+    /** On its way from one chapter to the next. */
+    const turns = (q: number) => at(q).t > 0 && at(q).t < 1;
     function pose(q: number): Pose {
       const { from, t } = at(q);
       const e = smooth(0, 1, t);
       const [a, b] = [rest(from), rest(Math.min(LAST, from + 1))];
-      const swing = Math.sin(Math.PI * e);
+      const swing = Math.sin(Math.PI * e) * swings;
       // At rest it leans back a little and keeps turning, so what comes off the screen has depth.
       const lean = (i: number) => (wide ? (i % 2 ? -1 : 1) * (CHAPTERS[i].id === "paste" ? 9 : 25 - 11 * played(q, i)) : (i % 2 ? -1 : 1) * (9 - 6 * played(q, i))) * smooth(0, 0.5, played(q, i));
       return {
@@ -267,7 +274,7 @@
       section.style.setProperty("--head", `${head}px`);
       // Where they are before an intro moves them.
       front = [hero.offsetLeft, hero.offsetTop, hero.offsetWidth, hero.offsetHeight];
-      opening.size({ W, H, fold: Math.min(H, innerHeight - head), nav: NAV, wide, pw, ph, pad, words: front, end: pose(0), lead: (section.offsetHeight - H) * (lead / (RUN + lead)) });
+      opening.size({ W, H, fold: Math.min(H, innerHeight - head), nav: NAV, wide, pw, ph, pad, words: front, lead: (section.offsetHeight - H) * (lead / (RUN + lead)) });
       painter?.size(W, H, [pw / 2, ph / 2]);
       motes?.size(W, H);
       cur = NaN;
@@ -336,7 +343,13 @@
       if (Number.isNaN(cur) || still.matches || Math.abs(to - cur) < 0.0004) cur = to;
       else {
         const step = (to - cur) * (1 - Math.exp(-dt / 80));
-        cur += behindhand ? Math.min(step, dt * 0.0026) : step;
+        // The page went on while the phone was opening. The story goes after it from standing still, and slower and less far
+        // round where the phone turns, so that it never whips. After two seconds that eases off, for a visitor who keeps scrolling.
+        late += dt;
+        const most = (0.0013 * (1 + 0.35 * Math.max(0, to - cur - 2)) * Math.exp(Math.max(0, late - 2200) / 700)) / (turns((cur - lead) / SPAN + 0.05) ? 3.5 : 1);
+        rush += (most - rush) * (1 - Math.exp(-dt / 160));
+        if (step <= dt * rush) behindhand = false;
+        cur += behindhand ? dt * rush : step;
       }
       const px = travel / units;
       const p = opening.time(to * px, cur * px, fresh ? -1 : dt);
@@ -344,7 +357,8 @@
       if (p < 1 && !still.matches) {
         behindhand = cur > lead;
         cur = Math.min(cur, lead);
-      } else if (to - cur < 0.3) behindhand = false;
+        rush = late = 0;
+      }
       // At rest only the ground moves, slowly: twenty times a second is enough. The first screen keeps moving.
       // What is still on its way when the page stops gets a moment to arrive.
       if (cur !== was) stirred = now;
@@ -358,6 +372,7 @@
 
       const q = (cur - lead) / SPAN;
       const { from, t } = at(q);
+      if (!turns(q)) swings = behindhand ? 0.35 : 1;
       const show = t > 0.5 ? from + 1 : from;
       if (show !== shown) [returns, shown, turned] = [show < shown, show, now];
       // A screen that is still sliding in keeps what is on it. Once it is there, its scene catches up with the page: on
@@ -372,7 +387,7 @@
       const e = smooth(0, 1, t);
       const a = rest(from);
       const b = rest(Math.min(LAST, from + 1));
-      let posed = p < 1 ? opening.pose(still.matches ? 0 : p, now) : pose(q);
+      let posed = p < 1 ? opening.pose(still.matches ? 0 : p, now, pose(q)) : pose(q);
       let alpha = 1;
       // With Reduce Motion the first screen is there or the first chapter is, never something in between. One
       // short fade takes one to the other, at its own speed, so no place to stop shows half of either.
