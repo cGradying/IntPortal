@@ -364,7 +364,8 @@
       // from its start, or, coming back to it, as it was left, with its parts coming off it again.
       const there = still.matches ? 1 : smooth(PUSH, PUSH + 360, now - turned);
       const play = (i: number) => {
-        const s = played(q, i);
+        // The page can be further on than the opening is: the first chapter waits for the end of it.
+        const s = played(q, i) * (i || still.matches ? 1 : smooth(0.86, 1, p));
         return i === shown && !returns ? Math.min(s, 0.15) + Math.max(0, s - 0.15) * there : s;
       };
       // The colour and the phone turn over the whole move; the words leave first and arrive last.

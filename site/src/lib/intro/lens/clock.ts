@@ -32,4 +32,4 @@ export function falls(far: number[]) {
 }
 /** How long a pixel may wait in its bubble once that has come apart, and how long it is on its way: at least, and up to so much more. */
 export const WAIT = 620;
-export const WAY = [820, 440];
+export const WAY = [900, 260];

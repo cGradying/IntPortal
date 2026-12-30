@@ -15,8 +15,10 @@ const NIGHT = [13, 8, 18];
 export function portal(canvas: HTMLCanvasElement) {
   const pen = canvas.getContext("2d")!;
   let image: ImageData;
-  /** Of every square: how far out it is (1 at the glass's edge), its place on the spiral, its dither, and its colour at rest. */
-  let [out, wind, turn, dither] = [0, 1, 2, 3].map(() => new Float32Array());
+  /** Of every square: how far out it is (1 at the glass's edge), how deep in the current, its dither, and its colour at rest. */
+  let [out, wind, dither] = [0, 1, 2].map(() => new Float32Array());
+  /** How the current sways, by column and by row. */
+  let [across, down] = [0, 1].map(() => new Float32Array());
   let rest = new Uint8ClampedArray();
   let shown = NaN;
 
@@ -25,15 +27,15 @@ export function portal(canvas: HTMLCanvasElement) {
       const [cols, rows] = [Math.max(1, Math.round(w / CELL)), Math.max(1, Math.round(h / CELL))];
       [canvas.width, canvas.height] = [cols, rows];
       image = pen.createImageData(cols, rows);
-      [out, wind, turn, dither] = [0, 1, 2, 3].map(() => new Float32Array(cols * rows));
+      [out, wind, dither] = [0, 1, 2].map(() => new Float32Array(cols * rows));
+      [across, down] = [new Float32Array(cols), new Float32Array(rows)];
       rest = new Uint8ClampedArray(cols * rows * 4).fill(255);
       for (let i = 0; i < out.length; i++) {
         const [cx, cy] = [i % cols, Math.floor(i / cols)];
         const [x, y] = [((cx + 0.5) / cols) * 2 - 1, ((cy + 0.5) / rows) * 2 - 1];
         out[i] = (Math.abs(x) ** 2.6 + Math.abs(y) ** 2.6) ** (1 / 2.6);
         const r = Math.hypot(x * (cols / rows), y);
-        turn[i] = Math.atan2(y, x * (cols / rows));
-        wind[i] = Math.log(r + 0.07);
+        wind[i] = 3.4 * Math.log(r + 0.16);
         dither[i] = (BAYER[(cy % 4) * 4 + (cx % 4)] + 0.5) / 16;
         // The night of the glass, with the portal's glow at its top.
         const glow = 0.55 * Math.max(0, 1 - Math.hypot((x * 0.5 - 0.1) / 1.2, (y * 0.5 + 0.5) / 0.46) / 0.7);
@@ -46,7 +48,11 @@ export function portal(canvas: HTMLCanvasElement) {
       shown = ms;
       const { data } = image;
       const s = (ms - T.gather) / 1000;
-      const spin = 2.4 * s + 2.1 * Math.max(0, s) ** 2;
+      // Light runs down into the middle, in soft folds like the pixels that bring it.
+      const runs = 2.2 * s + 1.1 * Math.max(0, s) ** 2;
+      const cols = across.length;
+      for (let i = 0; i < cols; i++) across[i] = 1.15 * Math.sin((i * CELL) / 46 + s * 1.3) + runs;
+      for (let i = 0; i < down.length; i++) down[i] = 1.35 * Math.sin((i * CELL) / 88 - s * 1.1);
       const full = smooth(T.gather + 200, T.hush, ms);
       const hush = smooth(T.hush, T.open - 20, ms);
       const k = clamp((ms - T.open) / OPENS);
@@ -67,9 +73,10 @@ export function portal(canvas: HTMLCanvasElement) {
           v = past < 1 ? past * 4.4 : -1;
         }
         if (v < 0 && full) {
-          // The spiral, brighter towards its middle and as more of them are in.
-          const arm = 0.5 + 0.5 * Math.sin(turn[i] * 2 + wind[i] * 5.2 + spin);
-          let light = full * (1.18 - r * (1.25 - 0.45 * full)) * (0.5 + 0.62 * arm) + full * full * 0.42 * Math.max(0, 1 - r * 2.2);
+          // Brighter towards the middle and as more of them are in.
+          const row = (i / cols) | 0;
+          const fold = 0.5 + 0.5 * Math.sin(wind[i] + across[i - row * cols] + down[row]);
+          let light = full * (1.18 - r * (1.25 - 0.45 * full)) * (0.62 + 0.46 * fold) + full * full * 0.42 * Math.max(0, 1 - r * 2.2);
           // One held breath: all of it goes into one point.
           if (hush) light = light * (1 - hush) + hush * Math.max(0, 1.5 - r * (9 - 3 * hush));
           if (iris) light *= 1 - k;

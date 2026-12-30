@@ -21,7 +21,7 @@ On the home page, the group chat falls apart into pixels, the pixels open a port
 
 - **C1. The page scrolls like a page first.** The title goes up with it and the group chat comes from below, at the page's own speed. The phone answers what passes behind it, as before. Now that the page moves, it stops on one whole column of the chat, and the answers next to that column leave, so none is a sliver at its side. At rest nothing changes: there the cut at its edge is the effect (077 C19).
 - **C2. Then it plays by itself.** Once the title is gone, the opening runs on its own clock, 3.7 seconds, whatever the wheel does. Scrolling on makes it faster, down to about one second, never slower, and never skips to a half-open app. A page opened again further down starts with the app already open. Scrolling back to the title plays it backwards, quickly.
-- **C3. The text falls apart.** Every bubble and answer turns into its own pixels where it stands, and they come loose, nearest the phone first. They circle the phone, some in front of it and some behind, heat up through the portal's colours, and go into the glass.
+- **C3. The text falls apart.** Every bubble and answer turns into its own pixels where it stands, and they come loose, nearest the phone first. They flow into the glass like one soft cloth, as fine dust, neighbours together, warming up through the portal's colours. Nothing circles the phone, nothing flies in straight rays, and LAR stays clear of it.
 - **C4. The portal opens.** The glass fills with the portal's fire. When the last pixels are in, there is one held moment, then it opens from the middle outwards. A ring of light runs over the page's dots, and the phone answers with one push.
 - **C5. The app opens in it.** Its own parts come in as the portal gets to them, from the middle outwards, and the phone goes to its place for the first chapter.
 - **C6. Nothing is cut.** From the moment it falls apart until the chapter has settled, no text is cut by the phone's edge, by the window or by another text. No bubble is ever on top of the app.
@@ -53,6 +53,7 @@ With Reduce Motion nothing falls apart: the first screen fades to the first chap
 
 ## Decisions
 
+- 2026-12-30, the owner on the first version, where the pixels circled the phone in a ring: "make the particle more smooth instead of like a orbit type". The ring, the spiral in the glass and the coarse grid the pixels moved on are gone.
 - 2026-12-30: two pieces of the old chapters are gone, because the app has neither: the "4h free today" chip and the wheel of points. Keep, port or drop is the owner's.
 - 2026-12-30: in the chapter on grades the sentence follows the target as it moves; the app writes it after Save.
 - On small screens a few bubbles of the chat stand elsewhere on the first screen than before, so that whole answers fit the glass.

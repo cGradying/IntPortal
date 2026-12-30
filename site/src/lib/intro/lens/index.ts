@@ -271,12 +271,14 @@ export default {
       return out;
     }
 
-    /** The phone on the stage: its middle, half its size, and its corners as they are seen. */
+    /** The phone on the stage: its middle, half its size, its corners as they are seen, and LAR beside it. */
     function outline(pose: Pose, by = 0) {
       const { W, H, wide, pw, ph } = room;
       const see = (x: number, y: number) => on(pose, wide ? 1400 : 900, x, y).map((v, i) => v + [W, H][i] / 2) as [number, number];
       const [x, y] = [pw / 2 + by, ph / 2 + by];
-      return { mid: see(0, 0), half: [(pw / 2) * pose.scale, (ph / 2) * pose.scale] as [number, number], quad: [see(-x, -y), see(x, -y), see(x, y), see(-x, y)] };
+      // On a small screen he has left by then.
+      const keep: [number, number, number] = wide ? [...see(-(pw / 2 + LAR.beside), ph * 0.47 - LAR.h * 0.5), LAR.half * 0.8 * pose.scale] : [-1e4, -1e4, 1];
+      return { keep, mid: see(0, 0), half: [(pw / 2) * pose.scale, (ph / 2) * pose.scale] as [number, number], quad: [see(-x, -y), see(x, -y), see(x, y), see(-x, y)] };
     }
     const inside = (quad: [number, number][], x: number, y: number) => quad.every(([ax, ay], i) => {
       const [bx, by] = quad[(i + 1) % 4];
@@ -566,7 +568,7 @@ export default {
         }
         if (!ms) return lens;
         const { nav, wide, ph, H, fold } = room;
-        // It turns to the front and goes to the middle while everything circles it, and trembles a little.
+        // It turns to the front and goes to the middle while everything flows into it, and trembles a little.
         const tall = Math.min(H, fold + nav) - nav;
         const mid: Pose = { x: 0, y: nav + tall / 2 - H / 2, rx: 0, ry: -7 * Math.cos(ms / 900), rz: 0, scale: Math.min(wide ? 0.9 : 1.6, (tall * 0.84) / ph, (0.8 * room.W) / room.pw) };
         const shake = 1.5 * smooth(1300, T.hush, ms) * +(ms < T.open);
