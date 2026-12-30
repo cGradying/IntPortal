@@ -1,6 +1,6 @@
 // Spec 077 C19, intro A, and 080: the group chat is a wall of questions, and the phone is a window: look through it and
 // every one of them is answered, and only there: out on the wall it stays a question. The page scrolls the title away
-// and brings the chat up; then all of it falls apart into pixels (swarm.ts), they open a portal on the phone's glass
+// and brings the chat up; then all of it falls apart into pixels (dust.ts), they open a portal on the phone's glass
 // (portal.ts), and the app is there. That part runs on its own clock (clock.ts). The title is a table whose last column
 // is the phone (title.ts). LAR talks beside the phone (077 C23); the chat makes way for him.
 import { clamp, smooth } from "../../story";
@@ -13,7 +13,7 @@ import Before from "./Before.svelte";
 import Wall from "./Wall.svelte";
 import { ENTER, falls, pace, share, T, tick, type Way } from "./clock";
 import { portal } from "./portal";
-import { crumble, swarm, type Cells, type Drawn } from "./swarm";
+import { crumble, dust, type Cells, type Drawn } from "./dust";
 import { column, css, lay, SLOTS, TALL, window as through, type Box, type Slot } from "./wall";
 import { twins } from "./title";
 import "./lens.css";
@@ -50,8 +50,8 @@ export default {
     const el = (s: string) => stage.querySelector<HTMLElement>(s)!;
     const [wall, sheet, words, talk] = [el(".wall"), el(".sheet"), el(".words"), el(".talk")];
     const glass = portal(stage.querySelector<HTMLCanvasElement>(".dark")!);
-    const points = stage.querySelector<HTMLCanvasElement>(".swarm")!;
-    let pixels = swarm(points, () => {
+    const points = stage.querySelector<HTMLCanvasElement>(".dust")!;
+    let pixels = dust(points, () => {
       // The browser has taken the graphics back, and would show the canvas as a white sheet.
       [pixels, points.hidden] = [null, true];
       stage.classList.add("bare-hands");

@@ -4,4 +4,4 @@
 </script>
 
 <Talk />
-<canvas class="swarm" aria-hidden="true"></canvas>
+<canvas class="dust" aria-hidden="true"></canvas>

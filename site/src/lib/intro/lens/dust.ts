@@ -145,7 +145,7 @@ const THROWS = Uint8Array.from({ length: 65536 * 4 }, () => Math.random() * 256)
 const SOON = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 1.4);
 
 /** `gone`: the browser has taken the graphics back. */
-export function swarm(canvas: HTMLCanvasElement, gone: () => void) {
+export function dust(canvas: HTMLCanvasElement, gone: () => void) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const program = gl.createProgram();

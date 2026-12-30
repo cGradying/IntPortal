@@ -203,9 +203,9 @@
       return [x - from.left + el.offsetLeft, y - from.top + el.offsetTop, Math.max(...all.map((b) => b.right)) - x, Math.max(...all.map((b) => b.bottom)) - y];
     }
 
-    /** Where the phone is `q` chapters after the first one settled. */
     /** On its way from one chapter to the next. */
     const turns = (q: number) => at(q).t > 0 && at(q).t < 1;
+    /** Where the phone is `q` chapters after the first one settled. */
     function pose(q: number): Pose {
       const { from, t } = at(q);
       const e = smooth(0, 1, t);
